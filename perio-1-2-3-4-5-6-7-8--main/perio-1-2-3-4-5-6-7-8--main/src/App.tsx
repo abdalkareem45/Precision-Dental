@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { Navbar, NavTab } from './components/Navbar';
 import { DentalLaboratory } from './components/DentalLaboratory';
 import { PeriodonticsByKareemTab } from './components/PeriodonticsByKareemTab';
@@ -29,6 +29,13 @@ import {
 
 import { BoneDefectType } from './components/MultiToothSandbox';
 import { NumberedLectureBar } from './components/NumberedLectureBar';
+import { ADDITIONAL_LECTURE_TABS } from './additionalPeriodontology/lectureTabs';
+
+const AdditionalPeriodontologyLecture = lazy(() =>
+  import('./components/AdditionalPeriodontologyLecture').then((module) => ({
+    default: module.AdditionalPeriodontologyLecture,
+  })),
+);
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('furcation');
@@ -74,6 +81,8 @@ export default function App() {
     }
   };
 
+  const activeAdditionalLecture = ADDITIONAL_LECTURE_TABS.find(({ id }) => id === activeTab);
+
   return (
     <div className="min-h-screen bg-[#0B1F4D] text-[#FAF8F3] flex flex-col font-sans selection:bg-[#C9A24B] selection:text-[#0B1F4D]">
       {/* Navigation Bar */}
@@ -96,6 +105,21 @@ export default function App() {
         {/* Dedicated Flagship Tab: Periodontics by Kareem - Lectures 1, 2, 3, 4 */}
         {activeTab === 'kareem_lectures' && (
           <PeriodonticsByKareemTab onNavigateTab={(tab) => handleNavSelect(tab as NavTab)} />
+        )}
+
+        {activeAdditionalLecture && (
+          <Suspense
+            fallback={
+              <div role="status" aria-live="polite" className="rounded-xl bg-white p-8 text-center text-sm text-[#52607A]">
+                Loading Periodontology lecture…
+              </div>
+            }
+          >
+            <AdditionalPeriodontologyLecture
+              lectureId={activeAdditionalLecture.lectureId}
+              curriculumNumber={activeAdditionalLecture.number}
+            />
+          </Suspense>
         )}
 
         {/* Lecture 1: Bone Loss and Patterns of Bone Destruction */}

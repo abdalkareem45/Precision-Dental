@@ -36,7 +36,14 @@ export type NavTab =
   | 'treatment'
   | 'quiz'
   | 'cases'
-  | 'dashboard';
+  | 'dashboard'
+  | 'additional_lecture_9'
+  | 'additional_lecture_10'
+  | 'additional_lecture_11'
+  | 'additional_lecture_12'
+  | 'additional_lecture_13'
+  | 'additional_lecture_14'
+  | 'additional_lecture_15';
 
 interface NavbarProps {
   activeTab: NavTab;

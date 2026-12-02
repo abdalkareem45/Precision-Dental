@@ -23,6 +23,8 @@ import {
   X
 } from 'lucide-react';
 import { NavTab } from './Navbar';
+import { LECTURES, LECTURE_QUIZZES } from '../additionalPeriodontology/data/lectures';
+import { ADDITIONAL_LECTURE_TABS } from '../additionalPeriodontology/lectureTabs';
 
 export type LectureCategory =
   | 'bone_destruction'
@@ -31,7 +33,8 @@ export type LectureCategory =
   | 'med_compromised'
   | 'staging_diagnostics'
   | 'treatment_rehab'
-  | 'biophysics';
+  | 'biophysics'
+  | 'additional_topics';
 
 export interface NumberedLecture {
   number: number;
@@ -51,7 +54,7 @@ export interface NumberedLecture {
   mcqCount: number;
 }
 
-export const NUMBERED_LECTURES: NumberedLecture[] = [
+const ORIGINAL_NUMBERED_LECTURES: NumberedLecture[] = [
   {
     number: 1,
     id: 'boneloss',
@@ -184,6 +187,35 @@ export const NUMBERED_LECTURES: NumberedLecture[] = [
   }
 ];
 
+const ADDITIONAL_NUMBERED_LECTURES: NumberedLecture[] = ADDITIONAL_LECTURE_TABS.map((tab) => {
+  const lecture = LECTURES.find((entry) => entry.id === tab.lectureId);
+  if (!lecture) {
+    throw new Error(`Missing Periodontology lecture metadata for "${tab.lectureId}".`);
+  }
+
+  return {
+    number: tab.number,
+    id: tab.id,
+    title: `Lecture ${tab.number}: ${lecture.title}`,
+    shortTitle: `Lec ${tab.number}: ${lecture.shortTitle}`,
+    subtitle: lecture.summary,
+    instructor: lecture.instructor,
+    university: lecture.courseLabel,
+    category: 'additional_topics',
+    categoryLabel: 'Additional Periodontology',
+    icon: <BookOpen className="w-4 h-4 text-[#C9A24B]" />,
+    color: 'from-[#C9A24B]/20 to-cyan-600/10 border-[#C9A24B]/40 text-[#E6C775]',
+    topics: lecture.objectives,
+    simulators: ['Interactive 2D/3D simulations', 'Lecture knowledge check'],
+    mcqCount: LECTURE_QUIZZES[lecture.id]?.length ?? 0,
+  };
+});
+
+export const NUMBERED_LECTURES: NumberedLecture[] = [
+  ...ORIGINAL_NUMBERED_LECTURES,
+  ...ADDITIONAL_NUMBERED_LECTURES,
+];
+
 type SortMode = 'number_asc' | 'number_desc' | 'faculty' | 'category';
 
 interface NumberedLectureBarProps {
@@ -259,7 +291,7 @@ export const NumberedLectureBar: React.FC<NumberedLectureBarProps> = ({
         <div className="flex items-center gap-3">
           <div className="relative">
             <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#dfbe6e] to-[#C9A24B] text-slate-950 font-black text-sm flex items-center justify-center shadow-lg font-mono">
-              8
+              15
             </span>
             <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-slate-950 animate-pulse" />
           </div>
@@ -269,7 +301,7 @@ export const NumberedLectureBar: React.FC<NumberedLectureBarProps> = ({
               <h3 className="text-xs sm:text-sm font-black text-white uppercase tracking-wider flex items-center gap-1.5">
                 <span>Numbered Curriculum Hub</span>
                 <span className="text-[10px] text-[#C9A24B] font-mono font-bold bg-[#C9A24B]/10 px-2 py-0.5 rounded-full border border-[#C9A24B]/30">
-                  Lectures 1 to 8 Sorted
+                  Lectures 1 to 15 Sorted
                 </span>
               </h3>
               {currentActiveLecture && (
@@ -316,9 +348,9 @@ export const NumberedLectureBar: React.FC<NumberedLectureBarProps> = ({
                   ? 'bg-[#C9A24B] text-slate-950 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
-              title="Sort 1 to 8 (Sequential Order)"
+              title="Sort 1 to 15 (Sequential Order)"
             >
-              1 → 8
+              1 → 15
             </button>
             <button
               onClick={() => setSortMode('number_desc')}
@@ -327,9 +359,9 @@ export const NumberedLectureBar: React.FC<NumberedLectureBarProps> = ({
                   ? 'bg-[#C9A24B] text-slate-950 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
-              title="Sort 8 to 1 (Reverse Order)"
+              title="Sort 15 to 1 (Reverse Order)"
             >
-              8 → 1
+              15 → 1
             </button>
             <button
               onClick={() => setSortMode('faculty')}
@@ -371,14 +403,15 @@ export const NumberedLectureBar: React.FC<NumberedLectureBarProps> = ({
           <Filter className="w-3 h-3 text-[#C9A24B]" /> Filter:
         </span>
         {[
-          { id: 'all', label: 'All 8 Lectures' },
+          { id: 'all', label: 'All 15 Lectures' },
           { id: 'bone_destruction', label: '1. Bone Loss' },
           { id: 'furcation_involvement', label: '2. Furcation I' },
           { id: 'cpg_guidelines', label: '3. CPG Guidelines' },
           { id: 'med_compromised', label: '4 & 5. Med Compromised' },
           { id: 'staging_diagnostics', label: '6. Staging & Matrix' },
           { id: 'treatment_rehab', label: '7. Stepwise & Stage IV' },
-          { id: 'biophysics', label: '8. Visual Mechanics' }
+          { id: 'biophysics', label: '8. Visual Mechanics' },
+          { id: 'additional_topics', label: '9–15. Additional Topics' }
         ].map((chip) => (
           <button
             key={chip.id}
@@ -395,7 +428,11 @@ export const NumberedLectureBar: React.FC<NumberedLectureBarProps> = ({
       </div>
 
       {/* Numbered Lecture Horizontal Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+      <div
+        role="group"
+        aria-label="Periodontology lecture tabs"
+        className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"
+      >
         {processedLectures.map((lec) => {
           let isActive = false;
           if (lec.number === 2) {
@@ -412,6 +449,8 @@ export const NumberedLectureBar: React.FC<NumberedLectureBarProps> = ({
 
           return (
             <button
+              type="button"
+              aria-pressed={isActive}
               key={`${lec.number}_${lec.id}_${lec.part || ''}`}
               onClick={() => onSelectTab(lec.id, lec.part)}
               className={`p-2.5 rounded-2xl border text-left transition-all relative flex flex-col justify-between group cursor-pointer ${
@@ -477,7 +516,7 @@ export const NumberedLectureBar: React.FC<NumberedLectureBarProps> = ({
 
       {processedLectures.length === 0 && (
         <div className="p-6 text-center text-slate-400 text-xs bg-slate-900/50 rounded-2xl border border-slate-800">
-          No lectures match the filter "{searchQuery}". Try searching for "furcation", "CEP", "diabetes", "bone", "Alaa", or "Maha".
+          No lectures match the filter "{searchQuery}". Try "furcation", "hypersensitivity", "GCF", "implants", "diabetes", or "bone".
         </div>
       )}
 
@@ -487,7 +526,7 @@ export const NumberedLectureBar: React.FC<NumberedLectureBarProps> = ({
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-[#C9A24B]" />
-              <span>Complete 5th-Year Periodontology Curriculum Matrix (Lectures 1–8)</span>
+              <span>Complete 5th-Year Periodontology Curriculum Matrix (Lectures 1–15)</span>
             </h4>
             <span className="text-[10px] text-slate-400 font-mono">
               University of Baghdad / EFP &amp; AAP Accredited

@@ -6,7 +6,7 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-582 files. Regenerate after adding lectures or other files.
+605 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
@@ -533,9 +533,45 @@ website/
 +-- perio-1-2-3-4-5-6-7-8--main/
 |   \-- perio-1-2-3-4-5-6-7-8--main/
 |       +-- public/
+|       |   +-- assets/
+|       |   |   \-- periodontology-lectures/
+|       |   |       +-- lecture-09-dentine-hypersensitivity.pdf
+|       |   |       +-- lecture-10-gingival-crevicular-fluid.pdf
+|       |   |       +-- lecture-11-controlled-release-antimicrobials.pdf
+|       |   |       +-- lecture-12-periodontal-epidemiology.pdf
+|       |   |       +-- lecture-13-mucosa-implant-interface.pdf
+|       |   |       +-- lecture-14-furcation-therapy-part-ii.pdf
+|       |   |       \-- lecture-15-tooth-mobility.pdf
 |       |   +-- periodontics-mechanics.css
 |       |   \-- periodontics-mechanics.html
 |       +-- src/
+|       |   +-- additionalPeriodontology/
+|       |   |   +-- components/
+|       |   |   |   +-- KnowledgeCheck.tsx
+|       |   |   |   +-- SandboxShell.tsx
+|       |   |   |   \-- ThreeViewport.tsx
+|       |   |   +-- data/
+|       |   |   |   \-- lectures.ts
+|       |   |   +-- lectures/
+|       |   |   |   +-- lecture-01/
+|       |   |   |   |   \-- Lecture01.tsx
+|       |   |   |   +-- lecture-02/
+|       |   |   |   |   \-- Lecture02.tsx
+|       |   |   |   +-- lecture-03/
+|       |   |   |   |   \-- Lecture03.tsx
+|       |   |   |   +-- lecture-04/
+|       |   |   |   |   \-- Lecture04.tsx
+|       |   |   |   +-- lecture-05/
+|       |   |   |   |   \-- Lecture05.tsx
+|       |   |   |   +-- lecture-06/
+|       |   |   |   |   \-- Lecture06.tsx
+|       |   |   |   \-- lecture-07/
+|       |   |   |       \-- Lecture07.tsx
+|       |   |   +-- three/
+|       |   |   |   \-- dentalMaterials.ts
+|       |   |   +-- types/
+|       |   |   |   \-- lecture.ts
+|       |   |   \-- lectureTabs.ts
 |       |   +-- components/
 |       |   |   +-- boneLoss/
 |       |   |   |   +-- AIPeriodontology.tsx
@@ -569,6 +605,7 @@ website/
 |       |   |   |   +-- MedCompQuizModule.tsx
 |       |   |   |   +-- MedicallyCompromised3D.tsx
 |       |   |   |   \-- MedicallyCompromisedMaster.tsx
+|       |   |   +-- AdditionalPeriodontologyLecture.tsx
 |       |   |   +-- AnatomyQuizModal.tsx
 |       |   |   +-- BoardQuizModule.tsx
 |       |   |   +-- BrandLogo.tsx
@@ -733,6 +770,7 @@ website/
 |   +-- package-lock.json
 |   +-- package.json
 |   +-- pages.test.mjs
+|   +-- periodontics.browser.test.mjs
 |   +-- prepare-modules.py
 |   +-- preview-server.mjs
 |   +-- prosthodontics.browser.test.mjs
