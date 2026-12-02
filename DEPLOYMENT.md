@@ -34,9 +34,11 @@ never fall back to old `.build-sources/` contents or local ZIPs.
 Endodontics contains nine integrated modules in `endo-1-main/`. Preserve that
 app rather than replacing it with the old nested copy or raw Lecture 2 export.
 Preserve the fixed Vite app in `pros-main/`, not the raw `pros/` export.
-The Oral Medicine Explorer is an additional linked track; it preserves the
-original collection. Its AI tutor is informational on GitHub Pages because the
-server required to run it is not deployed.
+The Oral Surgery app combines two foundational fracture lectures with seven
+interactive lectures from the supplied Oral Surgery studio. The Oral Medicine
+Explorer remains a separate linked track; it preserves its original collection.
+Its AI tutor is informational on GitHub Pages because the server required to
+run it is not deployed.
 
 The landing page is `index.html`, loading `./lunch.js` before `</body>`. Its
 keyboard-accessible subject links open `subject.html?id=LAUNCH_CODE`, which

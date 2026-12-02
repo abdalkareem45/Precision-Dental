@@ -6,7 +6,7 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-550 files. Regenerate after adding lectures or other files.
+582 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
@@ -173,8 +173,40 @@ website/
 |   +-- tsconfig.json
 |   \-- vite.config.ts
 +-- oral surgery/
+|   +-- public/
+|   |   \-- assets/
+|   |       \-- aistudio/
+|   |           +-- Benign_cystic_lesion_of_the_oral_cavity_d06d000f.pdf
+|   |           +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
+|   |           +-- Orofacial_pain_b40067f7.pdf
+|   |           +-- Preprosthetic_Surgery_c24d83c5.pdf
+|   |           +-- Trauma_1_new_a9fe0591.pdf
+|   |           +-- TRAUMA_2_caf9c057.pdf
+|   |           +-- trauma_3_b8e1f7e0.pdf
+|   |           \-- TRAUMA_4_ea84f2f4.pdf
 |   +-- src/
 |   |   +-- components/
+|   |   |   +-- three/
+|   |   |   |   +-- sandboxes/
+|   |   |   |   |   +-- CystThreeSandboxes.tsx
+|   |   |   |   |   +-- PainThreeSandboxes.tsx
+|   |   |   |   |   +-- PreprostheticThreeSandboxes.tsx
+|   |   |   |   |   +-- Trauma1ThreeSandboxes.tsx
+|   |   |   |   |   +-- Trauma2ThreeSandboxes.tsx
+|   |   |   |   |   +-- Trauma3ThreeSandboxes.tsx
+|   |   |   |   |   \-- Trauma4ThreeSandboxes.tsx
+|   |   |   |   +-- anatomyBuilders.ts
+|   |   |   |   +-- materials.ts
+|   |   |   |   \-- ThreeStage.tsx
+|   |   |   +-- twoD/
+|   |   |   |   +-- Lecture1Labs.tsx
+|   |   |   |   +-- Lecture2Labs.tsx
+|   |   |   |   +-- Lecture3Labs.tsx
+|   |   |   |   +-- Lecture4Labs.tsx
+|   |   |   |   +-- Lecture5Labs.tsx
+|   |   |   |   +-- Lecture6Labs.tsx
+|   |   |   |   \-- Lecture7Labs.tsx
+|   |   |   +-- BrandReferenceDrawer.tsx
 |   |   |   +-- DiagnosticSimulator.tsx
 |   |   |   +-- Lecture1.tsx
 |   |   |   +-- Lecture2.tsx
@@ -182,13 +214,21 @@ website/
 |   |   |   +-- LectureExam.tsx
 |   |   |   +-- LectureIntro.tsx
 |   |   |   +-- LectureManagement.tsx
+|   |   |   +-- LectureQuiz.tsx
 |   |   |   +-- LectureSpecial.tsx
 |   |   |   +-- Navigation.tsx
+|   |   |   +-- PrecisionLogo.tsx
 |   |   |   +-- QuizEngine.tsx
 |   |   |   \-- UI.tsx
+|   |   +-- data/
+|   |   |   \-- lecturesMeta.ts
+|   |   +-- types/
+|   |   |   \-- lecture.ts
 |   |   +-- App.tsx
 |   |   +-- index.css
-|   |   \-- main.tsx
+|   |   +-- LegacyApp.tsx
+|   |   +-- main.tsx
+|   |   \-- StudioApp.tsx
 |   +-- .env.example
 |   +-- .gitignore
 |   +-- index.html

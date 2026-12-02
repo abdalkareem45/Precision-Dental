@@ -1,20 +1,16 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Oral Surgery Lectures & Interactive Studio
 
-# Run and deploy your AI Studio app
+This app combines the original two fracture lectures with seven interactive
+lectures covering orofacial pain, preprosthetic surgery, maxillofacial trauma
+(I–IV), and benign cystic lesions. Choose a collection at the top of the app;
+the interactive studio includes 3D sandboxes, 2D labs, quizzes, and source PDFs.
 
-This contains everything you need to run your app locally.
+## Run locally
 
-View your app in AI Studio: https://ai.studio/apps/4c5f64fa-3610-4ede-8054-185d8a3eedec
+```sh
+npm install
+npm run dev
+```
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+The app is built for static hosting with a relative asset base. Its lecture
+content and PDF references work under the Oral Surgery GitHub Pages path.

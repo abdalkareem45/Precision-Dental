@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Precision Dental Oral Surgery Lectures & Interactive Studio",
+  "description": "Two foundational fracture lectures and seven interactive Oral Surgery lectures with 2D labs, 3D sandboxes, and clinical quizzes.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

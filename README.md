@@ -23,7 +23,7 @@ without updating the explicit source mapping.
 | --- | --- |
 | Crown & Bridge | `crown/` |
 | Endodontics | `endo-1-main/` |
-| Oral Surgery | `oral surgery/` |
+| Oral Surgery — 2 foundational + 7 interactive lectures | `oral surgery/` |
 | Oral Medicine — Original Lectures | `oral-med-12-main/oral-med-12-main/` |
 | Oral Medicine Explorer | `oral-med-explorer/` |
 | Orthodontics | `orthodontics-main/orthodontics-main/` |

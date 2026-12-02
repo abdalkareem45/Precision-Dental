@@ -71,3 +71,39 @@ for (const module of modules) {
     }
   });
 }
+
+test('Oral Surgery combines the foundational lectures and all seven studio lectures', { timeout: 45_000 }, async () => {
+  const module = modules.find(entry => entry.name === 'Oral Surgery');
+  assert.ok(module, 'Oral Surgery must remain in the subject map');
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${server.origin}${previewPrefix}${module.directory}/index.html`);
+    await page.getByRole('button', { name: /Interactive studio/ }).click();
+
+    const lectures = page.getByRole('navigation', { name: 'Oral Surgery Lectures' });
+    await lectures.waitFor();
+    assert.equal(await lectures.getByRole('link').count(), 7);
+    await lectures.getByRole('link').last().click();
+    assert.equal(new URL(page.url()).hash, '#lecture-7');
+    assert.equal(await lectures.getByRole('link', { name: /07\./ }).getAttribute('aria-current'), 'page');
+
+    await page.getByRole('button', { name: 'Brand & PDFs' }).click();
+    const dialog = page.getByRole('dialog', { name: /Brand System/ });
+    await dialog.waitFor();
+    assert.equal(await dialog.getByRole('link').count(), 7);
+    const firstPdf = await dialog.getByRole('link').first().getAttribute('href');
+    assert.ok(firstPdf);
+    const pdfResponse = await page.request.get(new URL(firstPdf, page.url()).href);
+    assert.equal(pdfResponse.status(), 200);
+    assert.equal((await pdfResponse.body()).subarray(0, 4).toString(), '%PDF');
+    const brandImage = dialog.getByRole('img', { name: /brand identity board/ });
+    await brandImage.evaluate(image => image.decode());
+
+    await dialog.getByRole('button', { name: 'Close Brand and PDF Reference' }).click();
+    await page.getByRole('button', { name: /Foundational lectures/ }).click();
+    assert.equal(new URL(page.url()).hash, '');
+    await page.getByRole('button', { name: /Lecture 1: Facial Fractures & ATLS/ }).waitFor();
+  } finally {
+    await page.close();
+  }
+});
