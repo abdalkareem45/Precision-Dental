@@ -48,6 +48,9 @@ that its AI tutor needs a server unavailable on static GitHub Pages. Keep npm
 `package-lock.json` files for **all ten apps**, not just these
 two, and for the build/test tools in `scripts/`.
 
+Preserve Pediatric Dentistry's original ten modules and its fourteen added
+interactive lectures (Lectures 12–25), each available from its own tab.
+
 ## Exclude from commits — do not delete
 
 The following stay local and are ignored; no cleanup deletion is required:

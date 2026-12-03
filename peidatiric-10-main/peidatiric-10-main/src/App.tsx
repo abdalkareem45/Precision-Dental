@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useMemo } from 'react';
 import { LectureId, LectureTab } from './types';
 import { BrandHeader } from './components/brand/BrandHeader';
 import { BrandLogo } from './components/brand/BrandLogo';
@@ -12,6 +12,13 @@ import { Lec10LuxationAvulsion } from './components/lectures/Lec10LuxationAvulsi
 import { Lec11RootFracturesBurns } from './components/lectures/Lec11RootFracturesBurns';
 import { LecSystemicSpecialNeeds } from './components/lectures/LecSystemicSpecialNeeds';
 import { GrandRoundsQuiz } from './components/lectures/GrandRoundsQuiz';
+import { ADDITIONAL_PEDIATRIC_TABS } from './data/additionalPediatricTabs';
+
+const AdditionalPediatricLecture = lazy(() =>
+  import('./components/lectures/AdditionalPediatricLecture').then((module) => ({
+    default: module.AdditionalPediatricLecture,
+  })),
+);
 import {
   BookOpen,
   Award,
@@ -109,7 +116,10 @@ export default function App() {
       iconName: 'Award',
       summary: 'Interactive clinical case scenarios testing emergency trauma diagnosis, drug dosing, and pediatric decisions.',
     },
+    ...ADDITIONAL_PEDIATRIC_TABS,
   ];
+
+  const additionalLecture = ADDITIONAL_PEDIATRIC_TABS.find((tab) => tab.id === activeTab);
 
   // Filtered tabs if search is active
   const filteredTabs = useMemo(() => {
@@ -153,7 +163,13 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+      <main
+        id="lecture-panel"
+        role="tabpanel"
+        aria-labelledby={`lecture-tab-${activeTab}`}
+        tabIndex={0}
+        className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C9A24B]"
+      >
         {/* If search query has results, show quick links */}
         {searchQuery.trim() && (
           <div className="mb-4 p-3 bg-white rounded-xl border border-[#C9A24B]/40 shadow-sm">
@@ -189,6 +205,17 @@ export default function App() {
         {activeTab === 'lec11' && <Lec11RootFracturesBurns />}
         {activeTab === 'systemic' && <LecSystemicSpecialNeeds />}
         {activeTab === 'quiz' && <GrandRoundsQuiz />}
+        {additionalLecture && (
+          <Suspense
+            fallback={
+              <div role="status" aria-live="polite" className="rounded-xl bg-white p-8 text-center text-sm text-[#52607A]">
+                Loading interactive pediatric lecture…
+              </div>
+            }
+          >
+            <AdditionalPediatricLecture lectureNumber={additionalLecture.lectureNumber} />
+          </Suspense>
+        )}
 
         {/* Bottom Module Pagination */}
         <div className="mt-8 pt-4 border-t border-gray-200 flex items-center justify-between">

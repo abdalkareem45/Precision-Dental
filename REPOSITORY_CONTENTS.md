@@ -6,7 +6,7 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-605 files. Regenerate after adding lectures or other files.
+638 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
@@ -487,6 +487,23 @@ website/
 |       \-- vite.config.ts
 +-- peidatiric-10-main/
 |   \-- peidatiric-10-main/
+|       +-- public/
+|       |   \-- assets/
+|       |       \-- pediatric-lectures/
+|       |           +-- lecture-12-source.pdf
+|       |           +-- lecture-13-source.pdf
+|       |           +-- lecture-14-source.pdf
+|       |           +-- lecture-15-source.pdf
+|       |           +-- lecture-16-source.pdf
+|       |           +-- lecture-17-source.pdf
+|       |           +-- lecture-18-source.pdf
+|       |           +-- lecture-19-source.pdf
+|       |           +-- lecture-20-source.pdf
+|       |           +-- lecture-21-source.pdf
+|       |           +-- lecture-22-source.pdf
+|       |           +-- lecture-23-source.pdf
+|       |           +-- lecture-24-source.pdf
+|       |           \-- lecture-25-source.pdf
 |       +-- src/
 |       |   +-- components/
 |       |   |   +-- 3d/
@@ -499,6 +516,7 @@ website/
 |       |   |   |   +-- BrandHeader.tsx
 |       |   |   |   \-- BrandLogo.tsx
 |       |   |   +-- lectures/
+|       |   |   |   +-- AdditionalPediatricLecture.tsx
 |       |   |   |   +-- GrandRoundsQuiz.tsx
 |       |   |   |   +-- Lec10LuxationAvulsion.tsx
 |       |   |   |   +-- Lec11RootFracturesBurns.tsx
@@ -509,14 +527,36 @@ website/
 |       |   |   |   +-- Lec8VitalPulpImmature.tsx
 |       |   |   |   +-- Lec9ReactionsToTrauma.tsx
 |       |   |   |   \-- LecSystemicSpecialNeeds.tsx
+|       |   |   +-- sandboxes2d/
+|       |   |   |   +-- AnatomyMap2D.tsx
+|       |   |   |   +-- CaseQuiz2D.tsx
+|       |   |   |   +-- DecisionLab2D.tsx
+|       |   |   |   +-- Sandbox2DRenderer.tsx
+|       |   |   |   \-- Simulator2D.tsx
+|       |   |   +-- three/
+|       |   |   |   +-- builders/
+|       |   |   |   |   +-- advances3D.ts
+|       |   |   |   |   +-- dentalPrimitives.ts
+|       |   |   |   |   +-- disturbancesAndBehavior3D.ts
+|       |   |   |   |   +-- index.ts
+|       |   |   |   |   \-- pharmacologyAndPerio3D.ts
+|       |   |   |   \-- ThreeStage.tsx
 |       |   |   \-- tools/
 |       |   |       +-- AhaProphylaxisCalculator.tsx
 |       |   |       +-- AvulsionEmergencyTimer.tsx
 |       |   |       +-- BinetIqCalculator.tsx
 |       |   |       +-- EllisDaveyExplorer.tsx
 |       |   |       \-- PlateletRiskGauge.tsx
+|       |   +-- data/
+|       |   |   +-- lectures/
+|       |   |   |   +-- disturbancesAndBehaviorData.ts
+|       |   |   |   +-- index.ts
+|       |   |   |   +-- pharmacologyAndPerioData.ts
+|       |   |   |   \-- shcnAndAdvancesData.ts
+|       |   |   \-- additionalPediatricTabs.ts
 |       |   +-- types/
-|       |   |   \-- index.ts
+|       |   |   +-- index.ts
+|       |   |   \-- lecture.ts
 |       |   +-- utils/
 |       |   |   \-- audio.ts
 |       |   +-- App.tsx
@@ -770,6 +810,7 @@ website/
 |   +-- package-lock.json
 |   +-- package.json
 |   +-- pages.test.mjs
+|   +-- pediatric-dentistry.browser.test.mjs
 |   +-- periodontics.browser.test.mjs
 |   +-- prepare-modules.py
 |   +-- preview-server.mjs

@@ -7,6 +7,20 @@ export type LectureId =
   | 'lec9' // Dental Trauma 4: Reaction of Tooth to Trauma & Ellis Davey
   | 'lec10' // Dental Trauma 5: Luxation & Avulsion Management
   | 'lec11' // Dental Trauma 6: Root Fractures & Oral Burns
+  | 'lec12' // Acquired & Developmental Disturbances
+  | 'lec13' // Inherited Dental Defects and Anomalies
+  | 'lec14' // Classifying Cooperative Behavior
+  | 'lec15' // Non-Pharmacological Behavior Guidance
+  | 'lec16' // Pharmacologic Management I
+  | 'lec17' // Pharmacologic Management II
+  | 'lec18' // Pediatric Gingivitis I
+  | 'lec19' // Pediatric Gingivitis II
+  | 'lec20' // Localized Aggressive Periodontitis
+  | 'lec21' // Special Health Care Needs I
+  | 'lec22' // Special Health Care Needs II
+  | 'lec23' // Advances in Caries Diagnosis
+  | 'lec24' // Pediatric Endodontics & Anesthesia
+  | 'lec25' // Bioactive Restoratives & Pediatric Surgery
   | 'systemic' // Lec 3, 4, 5 (A.M.): Children with Systemic Diseases
   | 'quiz'; // Interactive Grand Rounds & Clinical Cases
 

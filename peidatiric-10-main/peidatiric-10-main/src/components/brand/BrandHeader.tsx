@@ -89,19 +89,42 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
         </div>
 
         {/* Desktop / Tablet Scrollable Tabs Bar */}
-        <div className="hidden lg:flex items-center gap-1.5 mt-3 pt-2 border-t border-white/10 overflow-x-auto pb-1 scrollbar-thin">
+        <div
+          role="tablist"
+          aria-label="Pediatric Dentistry lecture tabs"
+          className="hidden lg:flex items-center gap-1.5 mt-3 pt-2 border-t border-white/10 overflow-x-auto pb-1 scrollbar-thin"
+        >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
+                type="button"
+                role="tab"
+                id={`lecture-tab-${tab.id}`}
+                aria-selected={isActive}
+                aria-controls="lecture-panel"
+                tabIndex={isActive ? 0 : -1}
                 key={tab.id}
                 onClick={() => {
                   soundFx.playClick();
                   onSelectTab(tab.id);
                 }}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                onKeyDown={(event) => {
+                  const currentIndex = tabs.findIndex((entry) => entry.id === tab.id);
+                  let nextIndex = currentIndex;
+                  if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+                  else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+                  else if (event.key === 'Home') nextIndex = 0;
+                  else if (event.key === 'End') nextIndex = tabs.length - 1;
+                  else return;
+                  event.preventDefault();
+                  const nextTab = tabs[nextIndex];
+                  onSelectTab(nextTab.id);
+                  document.getElementById(`lecture-tab-${nextTab.id}`)?.focus();
+                }}
+                className={`relative flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] ${
                   isActive
-                    ? 'bg-[#C9A24B] text-[#0B1F4D] shadow-md font-extrabold scale-[1.02]'
+                    ? 'bg-[#C9A24B] text-[#0B1F4D] shadow-md font-extrabold after:absolute after:inset-x-2 after:bottom-0 after:border-b-2 after:border-[#0B1F4D]'
                     : 'text-gray-300 hover:text-white hover:bg-white/10'
                 }`}
               >
@@ -138,6 +161,8 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
               return (
                 <button
                   key={tab.id}
+                  type="button"
+                  aria-pressed={isActive}
                   onClick={() => {
                     soundFx.playClick();
                     onSelectTab(tab.id);

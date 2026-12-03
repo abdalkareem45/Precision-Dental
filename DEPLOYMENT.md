@@ -39,6 +39,8 @@ interactive lectures from the supplied Oral Surgery studio. The Oral Medicine
 Explorer remains a separate linked track; it preserves its original collection.
 Its AI tutor is informational on GitHub Pages because the server required to
 run it is not deployed.
+Pediatric Dentistry preserves its original ten modules and includes fourteen
+additional interactive lectures, each on its own tab.
 
 The landing page is `index.html`, loading `./lunch.js` before `</body>`. Its
 keyboard-accessible subject links open `subject.html?id=LAUNCH_CODE`, which
