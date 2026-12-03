@@ -50,6 +50,8 @@ two, and for the build/test tools in `scripts/`.
 
 Preserve Pediatric Dentistry's original ten modules and its fourteen added
 interactive lectures (Lectures 12–25), each available from its own tab.
+Orthodontics preserves its original curriculum and adds 22 interactive lectures
+(Lectures 8–21 and 23–30) with direct tabs and source PDFs.
 
 ## Exclude from commits — do not delete
 

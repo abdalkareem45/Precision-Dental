@@ -13,9 +13,17 @@ import { Lecture3View } from './components/lecture3/Lecture3View';
 import { VirtualLabView } from './components/lab/VirtualLabView';
 import { ClinicalCaseSimulator } from './components/clinical/ClinicalCaseSimulator';
 import { ExamQuizModule } from './components/clinical/ExamQuizModule';
-import { additionalLectures, isAdditionalLecture, tabFromHash, tabHashes } from './navigation';
+import {
+  allAdditionalLectures,
+  isAdditionalLecture,
+  isOrthodonticsStudioLecture,
+  isOrthodonticsStudioLectureId,
+  tabFromHash,
+  tabHashes,
+} from './navigation';
 
 const AdditionalLecture = lazy(() => import('./lectures/lectures-04-07/App'));
+const OrthodonticsStudioLecture = lazy(() => import('./lectures/lectures-08-30/AdditionalOrthodonticsLecture'));
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<LectureTab>(() => tabFromHash(window.location.hash));
@@ -27,7 +35,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const lecture = additionalLectures.find(item => item.id === activeTab);
+    const lecture = allAdditionalLectures.find(item => item.id === activeTab);
     document.title = lecture
       ? `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`
       : 'Orthodontics | Precision Dental';
@@ -68,6 +76,17 @@ export default function App() {
           </Suspense>
         )}
 
+        {isOrthodonticsStudioLecture(activeTab) && (
+          <Suspense fallback={<p role="status" className="p-8 text-center">Loading lecture…</p>}>
+            <OrthodonticsStudioLecture
+              lectureId={activeTab}
+              onNavigate={id => {
+                if (isOrthodonticsStudioLectureId(id)) selectTab(id);
+              }}
+            />
+          </Suspense>
+        )}
+
         {activeTab === '3d_lab' && (
           <VirtualLabView />
         )}
@@ -94,7 +113,7 @@ export default function App() {
                 Department of Orthodontics · Precision Dental Academy
               </span>
               <span>
-                5th Year Academic Curriculum 2026–2027 · Lectures 1–7
+                Integrated lectures 1–21 and 23–30
               </span>
               <span className="font-arabic text-[#DFC17B] text-sm mt-0.5">
                 دقة الأسنان · تعليم تفاعلي ثلاثي الأبعاد

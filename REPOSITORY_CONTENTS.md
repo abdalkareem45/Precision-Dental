@@ -6,13 +6,19 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-638 files. Regenerate after adding lectures or other files.
+685 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
 +-- .github/
 |   \-- workflows/
 |       \-- deploy.yml
++-- .playwright-mcp/
+|   +-- page-2026-12-03T20-14-48-983Z.yml
+|   +-- page-2026-12-03T20-27-29-873Z.yml
+|   +-- page-2026-12-03T20-28-37-877Z.yml
+|   +-- page-2026-12-03T20-29-18-218Z.yml
+|   \-- page-2026-12-03T20-29-38-002Z.yml
 +-- .zed/
 |   \-- settings.json
 +-- crown/
@@ -396,12 +402,35 @@ website/
 |   \-- orthodontics-main/
 |       +-- public/
 |       |   \-- assets/
-|       |       \-- orthodontics-04-07/
-|       |           +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
-|       |           +-- Ortho.4._new_b8f99839.pdf
-|       |           +-- Ortho.5._neew_d0193574.pdf
-|       |           +-- Ortho.6._new_c554aea8.pdf
-|       |           \-- Ortho.7._new_c29a5c2c.pdf
+|       |       +-- orthodontics-04-07/
+|       |       |   +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
+|       |       |   +-- Ortho.4._new_b8f99839.pdf
+|       |       |   +-- Ortho.5._neew_d0193574.pdf
+|       |       |   +-- Ortho.6._new_c554aea8.pdf
+|       |       |   \-- Ortho.7._new_c29a5c2c.pdf
+|       |       \-- orthodontics-studio/
+|       |           +-- ortho__10__d9dd0dd0.pdf
+|       |           +-- ortho__11__9d877041.pdf
+|       |           +-- ortho__12__254f0995.pdf
+|       |           +-- ortho__13__630a6307.pdf
+|       |           +-- ortho__14__ae524802.pdf
+|       |           +-- ortho__15__a3bc6456.pdf
+|       |           +-- ortho__16__aa33ec2b.pdf
+|       |           +-- ortho__17__dc48953c.pdf
+|       |           +-- ortho__18__7ad660f2.pdf
+|       |           +-- ortho__19__1af5d1bd.pdf
+|       |           +-- ortho__20__5bfce389.pdf
+|       |           +-- ortho__21__d2a5e4b6.pdf
+|       |           +-- ortho__23__19b38231.pdf
+|       |           +-- ortho__24__2bfd8882.pdf
+|       |           +-- ortho__25__83cea326.pdf
+|       |           +-- ortho__26__0af06ba3.pdf
+|       |           +-- ortho__28__ebaab0e0.pdf
+|       |           +-- ortho__9__961a28d4.pdf
+|       |           +-- ortho_28__29__e1e8e360.pdf
+|       |           +-- ortho_8__22__f7d9a53e.pdf
+|       |           +-- ortho_lec_21__30__5f0d7512.pdf
+|       |           \-- ortho_lec_26__27___a70ac0c0.pdf
 |       +-- src/
 |       |   +-- components/
 |       |   |   +-- clinical/
@@ -425,51 +454,79 @@ website/
 |       |   |       +-- CephalometricCaliper.tsx
 |       |   |       \-- SmileAestheticAnalyzer.tsx
 |       |   +-- lectures/
-|       |   |   \-- lectures-04-07/
-|       |   |       +-- components/
-|       |   |       |   +-- common/
-|       |   |       |   |   +-- BrandLogo.tsx
-|       |   |       |   |   +-- KnowledgeCheck.tsx
-|       |   |       |   |   +-- SandboxShell.tsx
-|       |   |       |   |   \-- ThreeViewport.tsx
-|       |   |       |   \-- lectures/
-|       |   |       |       +-- lecture4/
-|       |   |       |       |   +-- Lecture4View.tsx
-|       |   |       |       |   +-- Tmd2DEtiologySandbox.tsx
-|       |   |       |       |   +-- Tmd2DPalpationSandbox.tsx
-|       |   |       |       |   +-- Tmd2DProtocolSandbox.tsx
-|       |   |       |       |   +-- Tmd2DSoundsSandbox.tsx
-|       |   |       |       |   \-- Tmd3DSandbox.tsx
-|       |   |       |       +-- lecture5/
-|       |   |       |       |   +-- Ceph2DAnteroposteriorSandbox.tsx
-|       |   |       |       |   +-- Ceph2DLandmarksSandbox.tsx
-|       |   |       |       |   +-- Ceph2DSoftTissueSuperimpositionSandbox.tsx
-|       |   |       |       |   +-- Ceph2DVerticalIncisorSandbox.tsx
-|       |   |       |       |   +-- Ceph3DSandbox.tsx
-|       |   |       |       |   \-- Lecture5View.tsx
-|       |   |       |       +-- lecture6/
-|       |   |       |       |   +-- Lecture6View.tsx
-|       |   |       |       |   +-- Opg2DAnatomySandbox.tsx
-|       |   |       |       |   +-- Opg2DCasesModalitiesSandbox.tsx
-|       |   |       |       |   +-- Opg2DGhostArtifactSandbox.tsx
-|       |   |       |       |   +-- Opg2DStepsSandbox.tsx
-|       |   |       |       |   \-- Opg3DSandbox.tsx
-|       |   |       |       \-- lecture7/
-|       |   |       |           +-- Lecture7View.tsx
-|       |   |       |           +-- Models2DBoltonSandbox.tsx
-|       |   |       |           +-- Models2DCareyHoweSandbox.tsx
-|       |   |       |           +-- Models2DMixedDentitionSandbox.tsx
-|       |   |       |           +-- Models2DPontKorkhausSandbox.tsx
-|       |   |       |           \-- Models3DSandbox.tsx
-|       |   |       +-- data/
-|       |   |       |   +-- assets.ts
-|       |   |       |   \-- lecturesMeta.ts
-|       |   |       +-- types/
-|       |   |       |   \-- lecture.ts
-|       |   |       +-- App.tsx
-|       |   |       +-- content.css
-|       |   |       +-- content.test.mjs
-|       |   |       \-- README.md
+|       |   |   +-- lectures-04-07/
+|       |   |   |   +-- components/
+|       |   |   |   |   +-- common/
+|       |   |   |   |   |   +-- BrandLogo.tsx
+|       |   |   |   |   |   +-- KnowledgeCheck.tsx
+|       |   |   |   |   |   +-- SandboxShell.tsx
+|       |   |   |   |   |   \-- ThreeViewport.tsx
+|       |   |   |   |   \-- lectures/
+|       |   |   |   |       +-- lecture4/
+|       |   |   |   |       |   +-- Lecture4View.tsx
+|       |   |   |   |       |   +-- Tmd2DEtiologySandbox.tsx
+|       |   |   |   |       |   +-- Tmd2DPalpationSandbox.tsx
+|       |   |   |   |       |   +-- Tmd2DProtocolSandbox.tsx
+|       |   |   |   |       |   +-- Tmd2DSoundsSandbox.tsx
+|       |   |   |   |       |   \-- Tmd3DSandbox.tsx
+|       |   |   |   |       +-- lecture5/
+|       |   |   |   |       |   +-- Ceph2DAnteroposteriorSandbox.tsx
+|       |   |   |   |       |   +-- Ceph2DLandmarksSandbox.tsx
+|       |   |   |   |       |   +-- Ceph2DSoftTissueSuperimpositionSandbox.tsx
+|       |   |   |   |       |   +-- Ceph2DVerticalIncisorSandbox.tsx
+|       |   |   |   |       |   +-- Ceph3DSandbox.tsx
+|       |   |   |   |       |   \-- Lecture5View.tsx
+|       |   |   |   |       +-- lecture6/
+|       |   |   |   |       |   +-- Lecture6View.tsx
+|       |   |   |   |       |   +-- Opg2DAnatomySandbox.tsx
+|       |   |   |   |       |   +-- Opg2DCasesModalitiesSandbox.tsx
+|       |   |   |   |       |   +-- Opg2DGhostArtifactSandbox.tsx
+|       |   |   |   |       |   +-- Opg2DStepsSandbox.tsx
+|       |   |   |   |       |   \-- Opg3DSandbox.tsx
+|       |   |   |   |       \-- lecture7/
+|       |   |   |   |           +-- Lecture7View.tsx
+|       |   |   |   |           +-- Models2DBoltonSandbox.tsx
+|       |   |   |   |           +-- Models2DCareyHoweSandbox.tsx
+|       |   |   |   |           +-- Models2DMixedDentitionSandbox.tsx
+|       |   |   |   |           +-- Models2DPontKorkhausSandbox.tsx
+|       |   |   |   |           \-- Models3DSandbox.tsx
+|       |   |   |   +-- data/
+|       |   |   |   |   +-- assets.ts
+|       |   |   |   |   \-- lecturesMeta.ts
+|       |   |   |   +-- types/
+|       |   |   |   |   \-- lecture.ts
+|       |   |   |   +-- App.tsx
+|       |   |   |   +-- content.css
+|       |   |   |   +-- content.test.mjs
+|       |   |   |   \-- README.md
+|       |   |   \-- lectures-08-30/
+|       |   |       +-- src/
+|       |   |       |   +-- components/
+|       |   |       |   |   +-- sandboxes2d/
+|       |   |       |   |   |   +-- CalculatorSandbox2D.tsx
+|       |   |       |   |   |   +-- CompareSandbox2D.tsx
+|       |   |       |   |   |   +-- DecisionSandbox2D.tsx
+|       |   |       |   |   |   +-- DiagramSandbox2D.tsx
+|       |   |       |   |   |   +-- DiagramVisualSvg.tsx
+|       |   |       |   |   |   +-- QuizSandbox2D.tsx
+|       |   |       |   |   |   +-- Sandbox2DContainer.tsx
+|       |   |       |   |   |   \-- SequenceSandbox2D.tsx
+|       |   |       |   |   +-- three/
+|       |   |       |   |   |   \-- ThreeSandboxCard.tsx
+|       |   |       |   |   \-- LectureView.tsx
+|       |   |       |   +-- data/
+|       |   |       |   |   \-- lectures/
+|       |   |       |   |       +-- group1.ts
+|       |   |       |   |       +-- group2.ts
+|       |   |       |   |       +-- group3.ts
+|       |   |       |   |       +-- group4.ts
+|       |   |       |   |       \-- index.ts
+|       |   |       |   +-- three/
+|       |   |       |   |   +-- materials.ts
+|       |   |       |   |   \-- scenes.ts
+|       |   |       |   \-- types/
+|       |   |       |       \-- lecture.ts
+|       |   |       \-- AdditionalOrthodonticsLecture.tsx
 |       |   +-- types/
 |       |   |   \-- ortho.ts
 |       |   +-- App.tsx
@@ -806,6 +863,7 @@ website/
 |   +-- module-source.test.mjs
 |   +-- modules.json
 |   +-- oral-medicine-explorer.browser.test.mjs
+|   +-- orthodontics-studio.browser.test.mjs
 |   +-- orthodontics.browser.test.mjs
 |   +-- package-lock.json
 |   +-- package.json

@@ -32,8 +32,8 @@ const subjects = [
   },
   {
     name: "Orthodontics",
-    lectures: 7,
-    overview: "Clinical examination, occlusion, TMDs, cephalometrics, panoramic imaging, study-model analyses, interactive sandboxes, and knowledge checks.",
+    lectures: 29,
+    overview: "29 integrated lectures covering clinical examination, imaging, treatment planning, malocclusion, digital orthodontics, interactive sandboxes, and knowledge checks.",
     launchCode: "8666a648e8a3f5a983a00b19e5cc39db2ef0d29c"
   },
   {

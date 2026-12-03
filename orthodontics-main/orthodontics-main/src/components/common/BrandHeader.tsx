@@ -5,7 +5,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import type { LectureTab } from '../../types/ortho';
-import { additionalLectures, tabHashes } from '../../navigation';
+import { allAdditionalLectures, tabHashes } from '../../navigation';
 import { BrandLogo } from './BrandLogo';
 import { ArrowLeft, Stethoscope } from 'lucide-react';
 
@@ -21,7 +21,7 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({ activeTab, onSelectTab
     { id: 'overview', label: 'Academy Hub' },
     { id: 'lecture1_2', label: 'Lec 1 & 2: History & Exam' },
     { id: 'lecture3', label: 'Lec 3: Occlusion' },
-    ...additionalLectures.map(lecture => ({ id: lecture.id, label: `Lec ${lecture.number}: ${lecture.title}` })),
+    ...allAdditionalLectures.map(lecture => ({ id: lecture.id, label: `Lec ${lecture.number}: ${lecture.title}` })),
     { id: '3d_lab', label: '3D & 2D Virtual Lab' },
     { id: 'cases', label: 'Clinical Cases' },
     { id: 'quiz', label: 'Board Review' },

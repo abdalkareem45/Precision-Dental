@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { LectureTab } from '../../types/ortho';
-import { additionalLectures, tabHashes } from '../../navigation';
+import { allAdditionalLectures, tabHashes } from '../../navigation';
 import {
   BookOpen,
   Sparkles,
@@ -44,7 +44,7 @@ export const AcademyOverview: React.FC<AcademyOverviewProps> = ({ onSelectTab })
 
           <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
             A next-generation clinical education system engineered to master orthodontic examination in three dimensions,
-            diagnostic problem lists, occlusion concepts, TMDs, cephalometrics, panoramic imaging, and study-model analyses across seven lectures.
+            diagnostic problem lists, occlusion concepts, TMDs, cephalometrics, panoramic imaging,             study-model analyses, and advanced treatment across 29 curriculum lectures.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -123,7 +123,7 @@ export const AcademyOverview: React.FC<AcademyOverviewProps> = ({ onSelectTab })
           </div>
         </div>
 
-        {additionalLectures.map(lecture => (
+        {allAdditionalLectures.map(lecture => (
           <a key={lecture.id} href={tabHashes[lecture.id]}
             onClick={event => { event.preventDefault(); onSelectTab(lecture.id); }}
             className="glass-panel glass-card-hover flex flex-col justify-between gap-4 rounded-2xl border border-[#C9A24B]/30 p-6 shadow-xl focus-visible:outline-2 focus-visible:outline-[#C9A24B]">

@@ -41,6 +41,8 @@ Its AI tutor is informational on GitHub Pages because the server required to
 run it is not deployed.
 Pediatric Dentistry preserves its original ten modules and includes fourteen
 additional interactive lectures, each on its own tab.
+Orthodontics keeps Lectures 1–7 and adds 22 interactive modules (Lectures 8–21
+and 23–30), available through individual lecture links.
 
 The landing page is `index.html`, loading `./lunch.js` before `</body>`. Its
 keyboard-accessible subject links open `subject.html?id=LAUNCH_CODE`, which

@@ -68,14 +68,14 @@ test('Endodontics advertises the original two lectures and seven curriculum modu
   assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'endo-1-main').lectures", context), 9);
 });
 
-test('Orthodontics advertises all seven integrated lectures', () => {
+test('Orthodontics advertises all 29 curriculum lectures', () => {
   const context = {
     document: { getElementById: () => ({ innerHTML: '' }) },
     window: { location: { href: '' } }
   };
   vm.createContext(context);
   vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === '8666a648e8a3f5a983a00b19e5cc39db2ef0d29c').lectures", context), 7);
+  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === '8666a648e8a3f5a983a00b19e5cc39db2ef0d29c').lectures", context), 29);
 });
 
 test('Crown advertises the original three lectures and nine new modules', () => {
