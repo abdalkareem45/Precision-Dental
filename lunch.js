@@ -8,14 +8,14 @@ const subjects = [
   },
   {
     name: "Endodontics",
-    lectures: 9,
-    overview: "Nine modules covering diagnosis, pain control, working length, radiography, manual and rotary instruments, filling materials, obturation, and emergencies with 3D labs, clinical cases, quizzes, and source PDFs.",
+    lectures: 13,
+    overview: "Thirteen lectures covering diagnosis, pain control, working length, radiography, instrumentation, obturation, restoration, endo-perio relations, microbiology, and bleaching, with interactive labs and source PDFs.",
     launchCode: "endo-1-main"
   },
   {
     name: "Oral Surgery",
-    lectures: 2,
-    overview: "ATLS protocols, facial and mandibular fracture classifications, 2D interactive skull maps, and IAN nerve pathways.",
+    lectures: 22,
+    overview: "Twenty-two lectures across foundational and interactive Oral Surgery, advanced Oral Surgery (Lectures 10–16), and Oral & Maxillofacial Surgery (Lectures 17–22), with source PDFs, 2D labs, 3D models, and quizzes.",
     launchCode: "fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160"
   },
   {

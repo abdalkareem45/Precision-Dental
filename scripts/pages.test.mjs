@@ -58,14 +58,24 @@ test('all subject cards navigate through subject.html', () => {
   }
 });
 
-test('Endodontics advertises the original two lectures and seven curriculum modules', () => {
+test('Endodontics advertises all 13 lectures', () => {
   const context = {
     document: { getElementById: () => ({ innerHTML: '' }) },
     window: { location: { href: '' } }
   };
   vm.createContext(context);
   vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'endo-1-main').lectures", context), 9);
+  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'endo-1-main').lectures", context), 13);
+});
+
+test('Oral Surgery advertises the two original collections and 13 added lectures', () => {
+  const context = {
+    document: { getElementById: () => ({ innerHTML: '' }) },
+    window: { location: { href: '' } }
+  };
+  vm.createContext(context);
+  vm.runInContext(launcher, context);
+  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160').lectures", context), 22);
 });
 
 test('Orthodontics advertises all 29 curriculum lectures', () => {

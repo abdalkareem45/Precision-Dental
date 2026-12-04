@@ -23,7 +23,7 @@ without updating the explicit source mapping.
 | --- | --- |
 | Crown & Bridge | `crown/` |
 | Endodontics | `endo-1-main/` |
-| Oral Surgery — 2 foundational + 7 interactive lectures | `oral surgery/` |
+| Oral Surgery — 22 lectures across foundational, interactive, and advanced studios | `oral surgery/` |
 | Oral Medicine — Original Lectures | `oral-med-12-main/oral-med-12-main/` |
 | Oral Medicine Explorer | `oral-med-explorer/` |
 | Orthodontics | `orthodontics-main/orthodontics-main/` |
@@ -40,8 +40,8 @@ Also commit:
   inventory generator, styles, preview/test helpers, tests, and npm manifest/lock.
 - `.github/` workflows, `.zed/` editor settings, and `.gitignore`.
 
-Preserve Endodontics' nine-module app (original Lectures 1–2 plus seven curriculum
-modules) in `endo-1-main/` and the
+Preserve Endodontics' 13-lecture app (original Lectures 1–2, Lectures 3–9, and
+the four added studio lectures) in `endo-1-main/` and the
 fixed Prosthodontics Vite app in `pros-main/`. The Oral Medicine Explorer is a
 separate linked track; it preserves the original collection and clearly notes
 that its AI tutor needs a server unavailable on static GitHub Pages. Keep npm
@@ -52,6 +52,9 @@ Preserve Pediatric Dentistry's original ten modules and its fourteen added
 interactive lectures (Lectures 12–25), each available from its own tab.
 Orthodontics preserves its original curriculum and adds 22 interactive lectures
 (Lectures 8–21 and 23–30) with direct tabs and source PDFs.
+Oral Surgery preserves its two foundational lectures and original seven-lecture
+studio, then adds Oral Surgery Lectures 10–16 and OMFS Lectures 17–22 in their
+own tabbed studios with source PDFs.
 
 ## Exclude from commits — do not delete
 

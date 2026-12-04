@@ -1,7 +1,7 @@
 # Precision Dental — Endodontics
 
 This is the maintained React/TypeScript source for the Endodontics subject.
-It contains **nine lecture modules** within one subject:
+It contains **13 lecture modules** within one subject:
 
 - Lecture 1 — Endodontic Diagnosis: `src/Lecture01.tsx`, `src/components/`,
   `src/data/`, and `src/types/` (preserved from `endo-1-main.zip`).
@@ -13,13 +13,18 @@ It contains **nine lecture modules** within one subject:
   labs, two 2D studios, a quiz, a clinical case, and its source PDF. See the
   [curriculum integration notes](src/lectures/curriculum/README.md).
   Source numbering is retained; the archive does not contain Lecture 6.
+- Four added studio modules (Lectures 10–13) in
+  `src/lectures/additional-10-13/`, covering restorative treatment,
+  endodontic-periodontal relations, microbiology, and bleaching. Each has a
+  dedicated tab and source PDF.
 
 `src/App.tsx` provides the lecture selector and persistent subject navigation.
 Lecture components are lazy-loaded. Refresh-safe links use `#lecture-1` and
 `#lecture-2`, plus `#lecture-3`, `#lecture-4`, `#lecture-4b`, `#lecture-5`,
-`#lecture-7`, `#lecture-8`, and `#lecture-9`; unknown or empty hashes show the
+`#lecture-7`, `#lecture-8`, `#lecture-9`, and `#lecture-10` through
+`#lecture-13`; unknown or empty hashes show the
 lecture selector. The root landing page's Endodontics card links to this subject
-and shows 9 modules. Original lecture routes and tools are preserved.
+and shows 13 modules. Original lecture routes and tools are preserved.
 
 ## Edit and preview
 
@@ -52,7 +57,7 @@ Browser checks cover lecture selection, Lecture 1 notes, all Lecture 2 topics,
 quiz scoring/reset, clinical decisions/reset, mobile topic navigation and layout,
 hash-link refresh, onset/expiry timeline boundaries, pressure feedback, paused
 oscilloscope markers, and local assets under a repository-prefixed URL.
-The subject startup checks cover all nine subjects.
+The subject startup checks cover all ten subjects.
 They check software behavior, not clinical accuracy or validation of medical
 simulator models. Clinical content and dosing claims require qualified review.
 

@@ -1,9 +1,10 @@
 # Oral Surgery Lectures & Interactive Studio
 
-This app combines the original two fracture lectures with seven interactive
-lectures covering orofacial pain, preprosthetic surgery, maxillofacial trauma
-(I–IV), and benign cystic lesions. Choose a collection at the top of the app;
-the interactive studio includes 3D sandboxes, 2D labs, quizzes, and source PDFs.
+This app combines 22 lectures across four collections: two foundational
+fracture lectures, the original seven-lecture interactive studio, Oral Surgery
+Lectures 10–16, and OMFS Lectures 17–22. Each lecture range has its own
+horizontal tab navigation. The interactive studios include 3D sandboxes, 2D
+labs, quizzes, and source PDFs.
 
 ## Run locally
 

@@ -5,6 +5,7 @@ import { LECTURES as CURRICULUM_LECTURES } from './lectures/curriculum/data/lect
 const Lecture01 = lazy(() => import('./Lecture01'));
 const Lecture02 = lazy(() => import('./lectures/lecture-02/App'));
 const Curriculum = lazy(() => import('./lectures/curriculum/App'));
+const AdditionalLecture = lazy(() => import('./lectures/AdditionalEndodonticsLecture'));
 
 const lectures = [
   {
@@ -40,6 +41,38 @@ const lectures = [
       </main>
     ),
   })),
+  {
+    id: 'lecture-10',
+    number: 10,
+    title: 'Restoration of Endodontically Treated Teeth',
+    description: 'Explore post-core restorations, ferrule biomechanics, and clinical protocols.',
+    icon: Box,
+    component: () => <AdditionalLecture lectureNumber={10} />,
+  },
+  {
+    id: 'lecture-11',
+    number: 11,
+    title: 'Endodontic-Periodontal Relation',
+    description: 'Explore pulpal-periodontal pathways, lesion diagnosis, and management.',
+    icon: Box,
+    component: () => <AdditionalLecture lectureNumber={11} />,
+  },
+  {
+    id: 'lecture-12',
+    number: 12,
+    title: 'Microbiology in Endodontics',
+    description: 'Study root canal biofilms, infection pathways, and antimicrobial strategies.',
+    icon: Box,
+    component: () => <AdditionalLecture lectureNumber={12} />,
+  },
+  {
+    id: 'lecture-13',
+    number: 13,
+    title: 'Tooth Discoloration and Bleaching',
+    description: 'Explore discoloration causes, bleaching chemistry, and safe clinical protocols.',
+    icon: Box,
+    component: () => <AdditionalLecture lectureNumber={13} />,
+  },
 ];
 
 function selectedLecture() {

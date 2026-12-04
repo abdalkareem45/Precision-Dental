@@ -6,7 +6,7 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-685 files. Regenerate after adding lectures or other files.
+794 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
@@ -18,7 +18,11 @@ website/
 |   +-- page-2026-12-03T20-27-29-873Z.yml
 |   +-- page-2026-12-03T20-28-37-877Z.yml
 |   +-- page-2026-12-03T20-29-18-218Z.yml
-|   \-- page-2026-12-03T20-29-38-002Z.yml
+|   +-- page-2026-12-03T20-29-38-002Z.yml
+|   +-- page-2026-12-03T22-36-46-981Z.yml
+|   +-- page-2026-12-03T22-41-32-708Z.yml
+|   +-- page-2026-12-03T22-42-17-598Z.yml
+|   \-- page-2026-12-03T22-42-35-979Z.yml
 +-- .zed/
 |   \-- settings.json
 +-- crown/
@@ -92,16 +96,22 @@ website/
 +-- endo-1-main/
 |   +-- public/
 |   |   \-- assets/
-|   |       \-- endo-curriculum/
+|   |       +-- endo-curriculum/
+|   |       |   \-- aistudio/
+|   |       |       +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
+|   |       |       +-- Endodontic_Radiography_lec_4_3d110457.pdf
+|   |       |       +-- Lecture_4.pdf_intra_canal_bd9ce3c6.pdf
+|   |       |       +-- Lecture_5__2__d85cde41.pdf
+|   |       |       +-- Lecture_7_0b8100ae.pdf
+|   |       |       +-- Lecture_8_4641b218.pdf
+|   |       |       +-- Lecture_9_74931c72.pdf
+|   |       |       \-- workinglength.pdf_lec_3_3b4f5f88.pdf
+|   |       \-- endo-studio/
 |   |           \-- aistudio/
-|   |               +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
-|   |               +-- Endodontic_Radiography_lec_4_3d110457.pdf
-|   |               +-- Lecture_4.pdf_intra_canal_bd9ce3c6.pdf
-|   |               +-- Lecture_5__2__d85cde41.pdf
-|   |               +-- Lecture_7_0b8100ae.pdf
-|   |               +-- Lecture_8_4641b218.pdf
-|   |               +-- Lecture_9_74931c72.pdf
-|   |               \-- workinglength.pdf_lec_3_3b4f5f88.pdf
+|   |               +-- endo_10_65a2396e.pdf
+|   |               +-- endo_11_22d06132.pdf
+|   |               +-- endo_13_e634a21f.pdf
+|   |               \-- micro_lec_12_endo_bdc4d217.pdf
 |   +-- src/
 |   |   +-- components/
 |   |   |   +-- CaseSimulator.tsx
@@ -121,6 +131,65 @@ website/
 |   |   |   +-- lectureData.ts
 |   |   |   \-- painMnemonics.ts
 |   |   +-- lectures/
+|   |   |   +-- additional-10-13/
+|   |   |   |   +-- components/
+|   |   |   |   |   +-- shared/
+|   |   |   |   |   |   +-- QuizSandbox.tsx
+|   |   |   |   |   |   \-- SandboxFrame.tsx
+|   |   |   |   |   +-- three/
+|   |   |   |   |   |   \-- ThreeSandboxStage.tsx
+|   |   |   |   |   \-- BrandMark.tsx
+|   |   |   |   +-- data/
+|   |   |   |   |   \-- lecturesMeta.ts
+|   |   |   |   +-- lectures/
+|   |   |   |   |   +-- lecture-10/
+|   |   |   |   |   |   +-- components/
+|   |   |   |   |   |   |   +-- DentinHydration2DSandbox.tsx
+|   |   |   |   |   |   |   +-- FerruleFatigue2DSandbox.tsx
+|   |   |   |   |   |   |   +-- PostCalibrator2DSandbox.tsx
+|   |   |   |   |   |   |   +-- PostFerrule3DSandbox.tsx
+|   |   |   |   |   |   |   +-- ProcedureQuiz2DSandbox.tsx
+|   |   |   |   |   |   |   \-- ToothLossStrategy3DSandbox.tsx
+|   |   |   |   |   |   +-- data/
+|   |   |   |   |   |   |   \-- lecture10Data.ts
+|   |   |   |   |   |   \-- Lecture10View.tsx
+|   |   |   |   |   +-- lecture-11/
+|   |   |   |   |   |   +-- components/
+|   |   |   |   |   |   |   +-- DifferentialMatrix2DSandbox.tsx
+|   |   |   |   |   |   |   +-- EndoPerioLesions3DSandbox.tsx
+|   |   |   |   |   |   |   +-- PalatogingivalGroove2DSandbox.tsx
+|   |   |   |   |   |   |   +-- PerforationResection3DSandbox.tsx
+|   |   |   |   |   |   |   +-- TriageQuiz2DSandbox.tsx
+|   |   |   |   |   |   |   \-- VirtualProbe2DSandbox.tsx
+|   |   |   |   |   |   +-- data/
+|   |   |   |   |   |   |   \-- lecture11Data.ts
+|   |   |   |   |   |   \-- Lecture11View.tsx
+|   |   |   |   |   +-- lecture-12/
+|   |   |   |   |   |   +-- components/
+|   |   |   |   |   |   |   +-- BiofilmMatrix3DSandbox.tsx
+|   |   |   |   |   |   |   +-- CanalGradient3DSandbox.tsx
+|   |   |   |   |   |   |   +-- InfectionRoutes2DSandbox.tsx
+|   |   |   |   |   |   |   +-- MedicamentsAntibiotics2DSandbox.tsx
+|   |   |   |   |   |   |   +-- MicrobeClassifierQuiz2DSandbox.tsx
+|   |   |   |   |   |   |   \-- PadMechanism2DSandbox.tsx
+|   |   |   |   |   |   +-- data/
+|   |   |   |   |   |   |   \-- lecture12Data.ts
+|   |   |   |   |   |   \-- Lecture12View.tsx
+|   |   |   |   |   \-- lecture-13/
+|   |   |   |   |       +-- components/
+|   |   |   |   |       |   +-- BleachingRedox2DSandbox.tsx
+|   |   |   |   |       |   +-- ContraindicationsQuiz2DSandbox.tsx
+|   |   |   |   |       |   +-- Discoloration3DSandbox.tsx
+|   |   |   |   |       |   +-- DiscolorationMatrix2DSandbox.tsx
+|   |   |   |   |       |   +-- ProtocolEffects2DSandbox.tsx
+|   |   |   |   |       |   \-- WalkingBleach3DSandbox.tsx
+|   |   |   |   |       +-- data/
+|   |   |   |   |       |   \-- lecture13Data.ts
+|   |   |   |   |       \-- Lecture13View.tsx
+|   |   |   |   +-- types/
+|   |   |   |   |   \-- lecture.ts
+|   |   |   |   \-- utils/
+|   |   |   |       \-- dentalGeometry.ts
 |   |   |   +-- curriculum/
 |   |   |   |   +-- components/
 |   |   |   |   |   +-- sandboxes2d/
@@ -154,15 +223,16 @@ website/
 |   |   |   |   +-- curriculum.css
 |   |   |   |   +-- progress.ts
 |   |   |   |   \-- README.md
-|   |   |   \-- lecture-02/
-|   |   |       +-- components/
-|   |   |       |   +-- GrandVisualizerSandbox.tsx
-|   |   |       |   +-- MandibularSandbox.tsx
-|   |   |       |   +-- MaxillarySupplementalSandbox.tsx
-|   |   |       |   +-- NeurophysiologySandbox.tsx
-|   |   |       |   +-- PharmacologySandbox.tsx
-|   |   |       |   \-- ReferredPainSandbox.tsx
-|   |   |       \-- App.tsx
+|   |   |   +-- lecture-02/
+|   |   |   |   +-- components/
+|   |   |   |   |   +-- GrandVisualizerSandbox.tsx
+|   |   |   |   |   +-- MandibularSandbox.tsx
+|   |   |   |   |   +-- MaxillarySupplementalSandbox.tsx
+|   |   |   |   |   +-- NeurophysiologySandbox.tsx
+|   |   |   |   |   +-- PharmacologySandbox.tsx
+|   |   |   |   |   \-- ReferredPainSandbox.tsx
+|   |   |   |   \-- App.tsx
+|   |   |   \-- AdditionalEndodonticsLecture.tsx
 |   |   +-- types/
 |   |   |   \-- endodontics.ts
 |   |   +-- App.tsx
@@ -181,15 +251,30 @@ website/
 +-- oral surgery/
 |   +-- public/
 |   |   \-- assets/
-|   |       \-- aistudio/
-|   |           +-- Benign_cystic_lesion_of_the_oral_cavity_d06d000f.pdf
-|   |           +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
-|   |           +-- Orofacial_pain_b40067f7.pdf
-|   |           +-- Preprosthetic_Surgery_c24d83c5.pdf
-|   |           +-- Trauma_1_new_a9fe0591.pdf
-|   |           +-- TRAUMA_2_caf9c057.pdf
-|   |           +-- trauma_3_b8e1f7e0.pdf
-|   |           \-- TRAUMA_4_ea84f2f4.pdf
+|   |       +-- aistudio/
+|   |       |   +-- Benign_cystic_lesion_of_the_oral_cavity_d06d000f.pdf
+|   |       |   +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
+|   |       |   +-- Orofacial_pain_b40067f7.pdf
+|   |       |   +-- Preprosthetic_Surgery_c24d83c5.pdf
+|   |       |   +-- Trauma_1_new_a9fe0591.pdf
+|   |       |   +-- TRAUMA_2_caf9c057.pdf
+|   |       |   +-- trauma_3_b8e1f7e0.pdf
+|   |       |   \-- TRAUMA_4_ea84f2f4.pdf
+|   |       +-- omfs-17-22/
+|   |       |   +-- lec_18_91bffb56.pdf
+|   |       |   +-- lec_19_351ece34.pdf
+|   |       |   +-- lec_20_cfbb4a83.pdf
+|   |       |   +-- lec_21_d1244ac9.pdf
+|   |       |   +-- lec_22_ba98fd5a.pdf
+|   |       |   \-- Vascular_Anomalies_lec_17_b6946538.pdf
+|   |       \-- oral-surgery-10-16/
+|   |           +-- dental_implant_lec_14_79ae178e.pdf
+|   |           +-- Laser_lec_10_2a20dc30.pdf
+|   |           +-- Odontogenic_Diseases_lec_11_bb5c335d.pdf
+|   |           +-- oral_cancer_12_641813c2.pdf
+|   |           +-- oral_cancer_2_lec_13_5864a136.pdf
+|   |           +-- Principles_of_reconstructive_lec_15_72aeccf0.pdf
+|   |           \-- Principles_of_reconstructive_surgery_2_lec_16_94033353.pdf
 |   +-- src/
 |   |   +-- components/
 |   |   |   +-- three/
@@ -228,6 +313,77 @@ website/
 |   |   |   \-- UI.tsx
 |   |   +-- data/
 |   |   |   \-- lecturesMeta.ts
+|   |   +-- omfs-17-22/
+|   |   |   +-- components/
+|   |   |   |   +-- three/
+|   |   |   |   |   +-- proceduralTextures.ts
+|   |   |   |   |   \-- ThreeSandboxViewport.tsx
+|   |   |   |   +-- PrecisionLogo.tsx
+|   |   |   |   \-- SandboxShells.tsx
+|   |   |   +-- data/
+|   |   |   |   \-- lecturesMeta.ts
+|   |   |   +-- lectures/
+|   |   |   |   +-- lecture17/
+|   |   |   |   |   +-- Lecture17View.tsx
+|   |   |   |   |   +-- Sandbox3D17A.tsx
+|   |   |   |   |   +-- Sandbox3D17B.tsx
+|   |   |   |   |   \-- Sandboxes2D17.tsx
+|   |   |   |   +-- lecture18/
+|   |   |   |   |   +-- Lecture18View.tsx
+|   |   |   |   |   +-- Sandbox3D18A.tsx
+|   |   |   |   |   +-- Sandbox3D18B.tsx
+|   |   |   |   |   \-- Sandboxes2D18.tsx
+|   |   |   |   +-- lecture19/
+|   |   |   |   |   +-- Lecture19View.tsx
+|   |   |   |   |   +-- Sandbox3D19A.tsx
+|   |   |   |   |   +-- Sandbox3D19B.tsx
+|   |   |   |   |   \-- Sandboxes2D19.tsx
+|   |   |   |   +-- lecture20/
+|   |   |   |   |   +-- Lecture20View.tsx
+|   |   |   |   |   +-- Sandbox3D20A.tsx
+|   |   |   |   |   +-- Sandbox3D20B.tsx
+|   |   |   |   |   \-- Sandboxes2D20.tsx
+|   |   |   |   +-- lecture21/
+|   |   |   |   |   +-- Lecture21View.tsx
+|   |   |   |   |   +-- Sandbox3D21A.tsx
+|   |   |   |   |   +-- Sandbox3D21B.tsx
+|   |   |   |   |   \-- Sandboxes2D21.tsx
+|   |   |   |   \-- lecture22/
+|   |   |   |       +-- Lecture22View.tsx
+|   |   |   |       +-- Sandbox3D22A.tsx
+|   |   |   |       +-- Sandbox3D22B.tsx
+|   |   |   |       \-- Sandboxes2D22.tsx
+|   |   |   +-- types/
+|   |   |   |   \-- lecture.ts
+|   |   |   \-- App.tsx
+|   |   +-- oral-surgery-10-16/
+|   |   |   +-- components/
+|   |   |   |   +-- LectureShell.tsx
+|   |   |   |   +-- PrecisionLogo.tsx
+|   |   |   |   +-- QuizPanel.tsx
+|   |   |   |   \-- ThreeViewport.tsx
+|   |   |   +-- data/
+|   |   |   |   \-- lecturesData.ts
+|   |   |   +-- lectures/
+|   |   |   |   +-- lecture-10/
+|   |   |   |   |   \-- Lecture10View.tsx
+|   |   |   |   +-- lecture-11/
+|   |   |   |   |   \-- Lecture11View.tsx
+|   |   |   |   +-- lecture-12/
+|   |   |   |   |   \-- Lecture12View.tsx
+|   |   |   |   +-- lecture-13/
+|   |   |   |   |   \-- Lecture13View.tsx
+|   |   |   |   +-- lecture-14/
+|   |   |   |   |   \-- Lecture14View.tsx
+|   |   |   |   +-- lecture-15/
+|   |   |   |   |   \-- Lecture15View.tsx
+|   |   |   |   \-- lecture-16/
+|   |   |   |       \-- Lecture16View.tsx
+|   |   |   +-- types/
+|   |   |   |   \-- lecture.ts
+|   |   |   +-- utils/
+|   |   |   |   \-- threeHelpers.ts
+|   |   |   \-- App.tsx
 |   |   +-- types/
 |   |   |   \-- lecture.ts
 |   |   +-- App.tsx
@@ -855,6 +1011,7 @@ website/
 |   +-- crown.browser.test.mjs
 |   +-- dependency-fixes.mjs
 |   +-- dependency-fixes.test.mjs
+|   +-- endodontics-additional.browser.test.mjs
 |   +-- endodontics-curriculum.browser.test.mjs
 |   +-- endodontics.browser.test.mjs
 |   +-- landing.css
@@ -863,6 +1020,7 @@ website/
 |   +-- module-source.test.mjs
 |   +-- modules.json
 |   +-- oral-medicine-explorer.browser.test.mjs
+|   +-- oral-surgery-studios.browser.test.mjs
 |   +-- orthodontics-studio.browser.test.mjs
 |   +-- orthodontics.browser.test.mjs
 |   +-- package-lock.json
