@@ -313,16 +313,22 @@ async function progressDialog(page, lectures) {
 test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and assessments under a repository prefix', { timeout: 300_000 }, async t => {
   const data = await metadata();
   const server = await startPreviewServer();
-  t.after(server.close);
   const browser = await chromium.launch({ ...browserOptions, timeout: 20_000 });
-  t.after(() => browser.close());
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', colorScheme: 'light' });
   const page = await context.newPage();
   page.setDefaultTimeout(8_000);
   page.setDefaultNavigationTimeout(20_000);
   const errors = [];
   t.after(async () => {
-    await context.close();
+    try {
+      await context.close();
+    } finally {
+      try {
+        await browser.close();
+      } finally {
+        await server.close();
+      }
+    }
     assert.deepEqual(errors, [], 'Browser errors, WebGL failures, or missing local assets');
   });
   page.on('pageerror', error => errors.push(`${page.url()}: ${error.stack || error.message}`));
@@ -519,5 +525,6 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
   await navigation(page).getByRole('link', { name: 'Endodontics', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: 'Endodontics', exact: true }).waitFor();
   await navigation(page).getByRole('link', { name: 'All subjects', exact: true }).click();
+  await page.locator('#subjects-grid > a').first().waitFor();
   assert.equal(new URL(page.url()).pathname, `${previewPrefix}index.html`);
 });
