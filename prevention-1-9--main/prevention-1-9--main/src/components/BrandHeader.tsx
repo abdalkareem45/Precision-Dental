@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BrandLogo } from './BrandLogo';
 import { LECTURES_DATA } from '../data/lecturesData';
+import { ALL_LECTURES } from '../data/lectures';
 import { 
   BookOpen, 
   Search, 
@@ -14,6 +15,23 @@ import {
   Layers,
   HelpCircle
 } from 'lucide-react';
+
+const LECTURE_NAV_ITEMS = [
+  ...Object.values(LECTURES_DATA).map(({ meta }) => ({
+    id: meta.id,
+    title: meta.title,
+    subtitle: meta.arabicTitle,
+    detail: `${meta.professor} · ${meta.readTime}`,
+    shortLabel: `Lec ${meta.id}`,
+  })),
+  ...ALL_LECTURES.map((lecture) => ({
+    id: lecture.number,
+    title: lecture.title,
+    subtitle: lecture.category,
+    detail: lecture.lecturer,
+    shortLabel: lecture.shortLabel,
+  })),
+];
 
 interface BrandHeaderProps {
   activeLectureId: number;
@@ -29,8 +47,6 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
   onOpenClinicalPearls,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const activeLecture = LECTURES_DATA[activeLectureId];
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAF8F3]/95 backdrop-blur-md border-b border-[#E6E8EC] shadow-xs">
@@ -90,46 +106,7 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
       {/* Universal Navigation Bar for ALL Screen Sizes (Desktop, Tablet, Mobile) */}
       <nav className="border-t border-[#E6E8EC] bg-white shadow-2xs relative">
         <div className="max-w-7xl mx-auto px-2 sm:px-4">
-          {/* Top Row on Mobile/Tablet: Quick Jump Numbers 1 to 9 & Dropdown */}
-          <div className="flex md:hidden items-center justify-between gap-1.5 py-2 px-1 border-b border-[#E6E8EC]/60">
-            {/* Direct Numbered Buttons 1 to 9 */}
-            <div className="flex items-center gap-1 overflow-x-auto scrollbar-none py-0.5">
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
-                const isActive = num === activeLectureId;
-                return (
-                  <button
-                    key={num}
-                    onClick={() => onSelectLecture(num)}
-                    className={`flex items-center justify-center w-8 h-8 rounded-lg font-bold text-xs transition-all shrink-0 ${
-                      isActive
-                        ? 'bg-[#0B1F4D] text-[#C9A24B] ring-2 ring-[#C9A24B] shadow-xs scale-105'
-                        : 'bg-[#FAF8F3] text-[#0B1F4D] hover:bg-[#E6E8EC] border border-[#E6E8EC]'
-                    }`}
-                    aria-label={`Go to Lecture ${num}`}
-                  >
-                    L{num}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Quick Dropdown Picker */}
-            <div className="shrink-0 pl-1">
-              <select
-                value={activeLectureId}
-                onChange={(e) => onSelectLecture(Number(e.target.value))}
-                className="bg-[#FAF8F3] text-[#0B1F4D] text-xs font-bold py-1.5 px-2 rounded-lg border border-[#C9A24B]/40 focus:outline-hidden focus:ring-2 focus:ring-[#0B1F4D] max-w-[130px] truncate"
-              >
-                {Object.values(LECTURES_DATA).map((lec) => (
-                  <option key={lec.meta.id} value={lec.meta.id}>
-                    Lec {lec.meta.id}: {lec.meta.title.split(':')[0]}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Full Tab Bar with Left/Right Scroll Chevrons for Smooth Access to Lec 9 */}
+          {/* One scrollable tab row keeps all 25 lectures reachable on every screen size. */}
           <div className="relative flex items-center py-1.5">
             {/* Scroll Left Button */}
             <button
@@ -138,7 +115,7 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
                 if (el) el.scrollBy({ left: -200, behavior: 'smooth' });
               }}
               className="p-1.5 rounded-lg text-slate-500 hover:text-[#0B1F4D] hover:bg-[#E6E8EC] shrink-0 hidden sm:flex items-center justify-center"
-              title="Scroll tabs left"
+              title="Scroll lecture tabs left"
               aria-label="Scroll left"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -147,17 +124,40 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
             {/* Scrollable Tabs Container */}
             <div
               id="lecture-tabs-container"
+              role="tablist"
+              aria-label="Preventive Dentistry lectures 1 to 25"
               className="flex items-center gap-1.5 overflow-x-auto scroll-smooth scrollbar-thin py-1 px-1 flex-1"
+              onKeyDown={(event) => {
+                const focusedIndex = LECTURE_NAV_ITEMS.findIndex(
+                  (lecture) => `lec-tab-${lecture.id}` === document.activeElement?.id,
+                );
+                const selectedIndex = LECTURE_NAV_ITEMS.findIndex((lecture) => lecture.id === activeLectureId);
+                const currentIndex = focusedIndex >= 0 ? focusedIndex : selectedIndex;
+                let nextIndex = currentIndex;
+                if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % LECTURE_NAV_ITEMS.length;
+                else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + LECTURE_NAV_ITEMS.length) % LECTURE_NAV_ITEMS.length;
+                else if (event.key === 'Home') nextIndex = 0;
+                else if (event.key === 'End') nextIndex = LECTURE_NAV_ITEMS.length - 1;
+                else return;
+
+                event.preventDefault();
+                document.getElementById(`lec-tab-${LECTURE_NAV_ITEMS[nextIndex].id}`)?.focus();
+              }}
             >
-              {Object.values(LECTURES_DATA).map((lecture) => {
-                const isActive = lecture.meta.id === activeLectureId;
+              {LECTURE_NAV_ITEMS.map((lecture) => {
+                const isActive = lecture.id === activeLectureId;
                 return (
                   <button
-                    key={lecture.meta.id}
-                    id={`lec-tab-${lecture.meta.id}`}
+                    key={lecture.id}
+                    id={`lec-tab-${lecture.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    tabIndex={isActive ? 0 : -1}
+                    title={lecture.title}
                     onClick={() => {
-                      onSelectLecture(lecture.meta.id);
-                      const tab = document.getElementById(`lec-tab-${lecture.meta.id}`);
+                      onSelectLecture(lecture.id);
+                      const tab = document.getElementById(`lec-tab-${lecture.id}`);
                       tab?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
                     }}
                     className={`group flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 shrink-0 border ${
@@ -173,18 +173,10 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
                           : 'bg-[#E6E8EC] text-[#1B3A8C] group-hover:bg-[#C9A24B]/30'
                       }`}
                     >
-                      {lecture.meta.id}
+                      {lecture.id}
                     </span>
-                    <span>
-                      {lecture.meta.id === 1 && '1. Foundations & Levels'}
-                      {lecture.meta.id === 2 && '2. Dental Sealants'}
-                      {lecture.meta.id === 3 && '3. Minimal Intervention'}
-                      {lecture.meta.id === 4 && '4. Diet & Stephan Curve'}
-                      {lecture.meta.id === 5 && '5. Sweeteners & Foods'}
-                      {lecture.meta.id === 6 && '6. Topical Fluorides'}
-                      {lecture.meta.id === 7 && '7. Nutrition & Growth'}
-                      {lecture.meta.id === 8 && '8. Perio & Cancer'}
-                      {lecture.meta.id === 9 && '9. Peri-Implant Diseases'}
+                    <span className="max-w-[150px] truncate">
+                      {lecture.title}
                     </span>
                   </button>
                 );
@@ -198,7 +190,7 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
                 if (el) el.scrollBy({ left: 200, behavior: 'smooth' });
               }}
               className="p-1.5 rounded-lg text-slate-500 hover:text-[#0B1F4D] hover:bg-[#E6E8EC] shrink-0 hidden sm:flex items-center justify-center"
-              title="Scroll tabs right to Lecture 9"
+              title="Scroll lecture tabs right"
               aria-label="Scroll right"
             >
               <ChevronRight className="w-4 h-4" />
@@ -229,15 +221,15 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
 
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               <p className="text-xs font-bold tracking-wider text-[#1B3A8C] uppercase mb-2">
-                All 9 Course Lectures
+                All 25 Course Lectures
               </p>
-              {Object.values(LECTURES_DATA).map((lec) => {
-                const isActive = lec.meta.id === activeLectureId;
+              {LECTURE_NAV_ITEMS.map((lecture) => {
+                const isActive = lecture.id === activeLectureId;
                 return (
                   <button
-                    key={lec.meta.id}
+                    key={lecture.id}
                     onClick={() => {
-                      onSelectLecture(lec.meta.id);
+                      onSelectLecture(lecture.id);
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left p-3 rounded-xl flex items-start gap-3 transition-all ${
@@ -253,15 +245,15 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
                           : 'bg-[#E6E8EC] text-[#1B3A8C]'
                       }`}
                     >
-                      {lec.meta.id}
+                      {lecture.id}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-bold text-xs leading-snug truncate">{lec.meta.title}</p>
-                      <p className={`text-[11px] font-arabic truncate mt-0.5 ${isActive ? 'text-[#FAF8F3]/80' : 'text-[#1B3A8C]'}`}>
-                        {lec.meta.arabicTitle}
+                      <p className="font-bold text-xs leading-snug">{lecture.title}</p>
+                      <p className={`text-[11px] truncate mt-0.5 ${isActive ? 'text-[#FAF8F3]/80' : 'text-[#1B3A8C]'}`}>
+                        {lecture.subtitle}
                       </p>
                       <p className={`text-[10px] mt-1 ${isActive ? 'text-[#C9A24B]' : 'text-slate-500'}`}>
-                        {lec.meta.professor} • {lec.meta.readTime}
+                        {lecture.detail}
                       </p>
                     </div>
                   </button>

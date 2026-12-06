@@ -50,8 +50,8 @@ const subjects = [
   },
   {
     name: "Preventive Dentistry",
-    lectures: 9,
-    overview: "Caries risk assessment, remineralization protocols, sealant placement, fluoridation mechanisms, and oral hygiene strategies.",
+    lectures: 25,
+    overview: "Twenty-five individual lecture tabs covering the original preventive dentistry curriculum plus interactive labs, quizzes, clinical concepts, and source PDFs.",
     launchCode: "prevention-main"
   },
   {

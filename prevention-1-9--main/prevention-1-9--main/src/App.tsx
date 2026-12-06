@@ -4,6 +4,9 @@ import { BrandHeader } from './components/BrandHeader';
 import { SearchModal } from './components/SearchModal';
 import { ClinicalPearlsModal } from './components/ClinicalPearlsModal';
 import { LectureQuiz } from './components/LectureQuiz';
+import { LectureWorkspace } from './components/LectureWorkspace';
+import { ALL_LECTURES } from './data/lectures';
+import { LectureId as VisualLectureId } from './types/lecture';
 
 // 3D Visuals
 import { HealthDimensions3D } from './components/visuals/3d/HealthDimensions3D';
@@ -45,8 +48,11 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'3d' | '2d' | 'notes' | 'quiz'>('3d');
   const [searchModalOpen, setSearchModalOpen] = useState<boolean>(false);
   const [pearlsModalOpen, setPearlsModalOpen] = useState<boolean>(false);
+  const [completedLectureIds, setCompletedLectureIds] = useState<VisualLectureId[]>([]);
 
-  const currentLecture = LECTURES_DATA[activeLectureId];
+  const currentLecture = LECTURES_DATA[activeLectureId] ?? LECTURES_DATA[1];
+  const activeVisualLecture =
+    ALL_LECTURES.find((lecture) => lecture.number === activeLectureId) ?? ALL_LECTURES[0];
 
   // Scroll to top when changing lecture
   useEffect(() => {
@@ -60,9 +66,19 @@ export default function App() {
   };
 
   const handleNextLecture = () => {
-    if (activeLectureId < 9) {
+    if (activeLectureId < 25) {
       setActiveLectureId(activeLectureId + 1);
     }
+  };
+
+  const toggleVisualLectureComplete = (id: VisualLectureId) => {
+    setCompletedLectureIds((completed) =>
+      completed.includes(id) ? completed.filter((completedId) => completedId !== id) : [...completed, id],
+    );
+  };
+
+  const completeVisualLectureQuiz = (id: VisualLectureId) => {
+    setCompletedLectureIds((completed) => completed.includes(id) ? completed : [...completed, id]);
   };
 
   return (
@@ -75,8 +91,15 @@ export default function App() {
         onOpenClinicalPearls={() => setPearlsModalOpen(true)}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      {activeLectureId <= 9 ? (
+      /* Main Content Area for the original nine lectures */
+      <main
+        id="lecture-panel"
+        role="tabpanel"
+        aria-labelledby={`lec-tab-${activeLectureId}`}
+        tabIndex={0}
+        className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6"
+      >
         {/* Lecture Hero Banner */}
         <div className="bg-white rounded-3xl p-5 sm:p-8 border border-[#E6E8EC] shadow-sm relative overflow-hidden">
           {/* Subtle decorative gold ribbon background */}
@@ -86,7 +109,7 @@ export default function App() {
             <div className="space-y-2 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#0B1F4D] text-[#C9A24B] shadow-xs">
-                  LECTURE {currentLecture.meta.id} OF 9
+                  LECTURE {currentLecture.meta.id} OF 25
                 </span>
                 <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#FAF8F3] text-[#1B3A8C] border border-[#E6E8EC]">
                   {currentLecture.meta.readTime}
@@ -121,15 +144,15 @@ export default function App() {
                 <span className="hidden sm:inline">Lec {activeLectureId - 1}</span>
               </button>
               <span className="text-xs font-mono font-extrabold text-[#FAF8F3] bg-[#0B1F4D] px-3 py-1.5 rounded-xl shadow-2xs">
-                {activeLectureId} / 9
+                {activeLectureId} / 25
               </span>
               <button
                 onClick={handleNextLecture}
-                disabled={activeLectureId === 9}
+                disabled={activeLectureId === 25}
                 className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-[#0B1F4D] text-[#FAF8F3] hover:bg-[#1B3A8C] disabled:opacity-40 transition-colors shadow-xs"
                 title="Next Lecture"
               >
-                <span className="hidden sm:inline">{activeLectureId < 9 ? `Lec ${activeLectureId + 1}` : 'Complete'}</span>
+                <span className="hidden sm:inline">{activeLectureId < 25 ? `Lec ${activeLectureId + 1}` : 'Complete'}</span>
                 <ChevronRight className="w-4 h-4 text-[#C9A24B]" />
               </button>
             </div>
@@ -350,13 +373,13 @@ export default function App() {
               Curriculum Navigation
             </span>
             <span className="text-xs font-bold text-[#0B1F4D]">
-              Lecture {activeLectureId} of 9
+              Lecture {activeLectureId} of 25
             </span>
           </div>
 
           <button
             onClick={handleNextLecture}
-            disabled={activeLectureId === 9}
+            disabled={activeLectureId === 25}
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#0B1F4D] text-[#FAF8F3] hover:bg-[#1B3A8C] disabled:opacity-40 transition-colors shadow-xs"
           >
             <span className="hidden sm:inline">Next Lecture</span>
@@ -364,6 +387,48 @@ export default function App() {
           </button>
         </div>
       </main>
+      ) : (
+        <main
+          id="lecture-panel"
+          role="tabpanel"
+          aria-labelledby={`lec-tab-${activeLectureId}`}
+          tabIndex={0}
+          className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-6"
+        >
+          <div className="rounded-2xl border border-[#E6E8EC] bg-white p-5 sm:p-7">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#1B3A8C]">
+              Preventive Dentistry · Lecture {activeVisualLecture.number} of 25
+            </p>
+            <h2 className="mt-2 text-2xl font-extrabold text-[#0B1F4D]">{activeVisualLecture.title}</h2>
+            <p className="mt-1 text-sm text-slate-600">{activeVisualLecture.category} · {activeVisualLecture.lecturer}</p>
+          </div>
+          <LectureWorkspace
+            lecture={activeVisualLecture}
+            isDark={false}
+            isCompleted={completedLectureIds.includes(activeVisualLecture.id)}
+            onToggleComplete={toggleVisualLectureComplete}
+            onQuizComplete={completeVisualLectureQuiz}
+          />
+          <div className="flex items-center justify-between rounded-2xl border border-[#E6E8EC] bg-white p-4">
+            <button
+              type="button"
+              onClick={handlePrevLecture}
+              className="rounded-xl px-4 py-2 text-xs font-bold text-[#0B1F4D] hover:bg-[#FAF8F3]"
+            >
+              <ChevronLeft className="mr-1 inline h-4 w-4" /> Previous lecture
+            </button>
+            <span className="text-xs font-bold text-[#0B1F4D]">Lecture {activeLectureId} of 25</span>
+            <button
+              type="button"
+              onClick={handleNextLecture}
+              disabled={activeLectureId === 25}
+              className="rounded-xl bg-[#0B1F4D] px-4 py-2 text-xs font-bold text-white hover:bg-[#1B3A8C] disabled:opacity-40"
+            >
+              Next lecture <ChevronRight className="ml-1 inline h-4 w-4" />
+            </button>
+          </div>
+        </main>
+      )}
 
       {/* Global Modals */}
       <SearchModal
@@ -390,7 +455,7 @@ export default function App() {
         </button>
 
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-none px-1 py-0.5">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
+          {Array.from({ length: 25 }, (_, index) => index + 1).map((num) => {
             const isCurrent = num === activeLectureId;
             return (
               <button
@@ -410,7 +475,7 @@ export default function App() {
 
         <button
           onClick={handleNextLecture}
-          disabled={activeLectureId === 9}
+          disabled={activeLectureId === 25}
           className="p-1.5 rounded-lg bg-[#C9A24B] text-[#0B1F4D] disabled:opacity-30 disabled:bg-white/10 disabled:text-white shrink-0 font-bold"
           title="Next"
         >
