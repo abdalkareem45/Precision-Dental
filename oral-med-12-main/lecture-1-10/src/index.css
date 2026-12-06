@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --pd-royal: #1B3A8C;
+  --pd-navy: #0B1F4D;
+  --pd-gold: #C9A24B;
+  --pd-ivory: #FAF8F3;
+  --pd-marble: #E6E8EC;
+  --pd-surface: #FFFFFF;
+}
+
+.dark {
+  --pd-royal: #4B74E0;
+  --pd-navy: #F4F6FA;
+  --pd-gold: #D9B664;
+  --pd-ivory: #071128;
+  --pd-marble: #1B2B4B;
+  --pd-surface: #0D1B3A;
+}
+
+@layer base {
+  html {
+    font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-arabic {
+    font-family: 'Tajawal', sans-serif;
+  }
+}
+
+/* Smooth custom scrollbars for iPad & desktop tab strips */
+.pd-scroll-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.pd-scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pd-scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(27, 58, 140, 0.22);
+  border-radius: 9999px;
+}
+
+.dark .pd-scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(201, 162, 75, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

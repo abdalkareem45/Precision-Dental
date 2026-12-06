@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const modules = JSON.parse(await readFile(path.join(root, 'scripts/modules.json'), 'utf8'));
+const visibleModules = modules.filter(module => module.includeInLanding !== false);
 const launcher = await readFile(path.join(root, 'lunch.js'), 'utf8');
 const subject = await readFile(path.join(root, 'subject.html'), 'utf8');
 const redirectScript = subject.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -39,9 +40,9 @@ test('landing cards use keyboard-accessible native links', () => {
     document: { getElementById: () => grid },
     window: { location: { href: '' } },
   });
-  assert.equal([...grid.innerHTML.matchAll(/<a\s/g)].length, modules.length);
+  assert.equal([...grid.innerHTML.matchAll(/<a\s/g)].length, visibleModules.length);
   assert.ok(!grid.innerHTML.includes('onclick='));
-  for (const module of modules) assert.ok(grid.innerHTML.includes(`./subject.html?id=${module.directory}`));
+  for (const module of visibleModules) assert.ok(grid.innerHTML.includes(`./subject.html?id=${module.directory}`));
 });
 
 test('all subject cards navigate through subject.html', () => {
@@ -51,8 +52,8 @@ test('all subject cards navigate through subject.html', () => {
   };
   vm.createContext(context);
   vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext('subjects.length', context), modules.length);
-  for (const module of modules) {
+  assert.equal(vm.runInContext('subjects.length', context), visibleModules.length);
+  for (const module of visibleModules) {
     context.navigateToSubject(module.directory);
     assert.equal(context.window.location.href, `./subject.html?id=${module.directory}`);
   }
@@ -108,20 +109,19 @@ test('Prosthodontics advertises all 22 lecture modules', () => {
   assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'pros-main').lectures", context), 22);
 });
 
-test('both Oral Medicine lecture collections stay available as separate ten-lecture tracks', () => {
+test('Oral Medicine advertises one unified 29-lecture track', () => {
   const context = {
     document: { getElementById: () => ({ innerHTML: '' }) },
     window: { location: { href: '' } }
   };
   vm.createContext(context);
   vm.runInContext(launcher, context);
-  for (const id of ['oral-med-12-main', 'oral-med-explorer']) {
-    assert.equal(vm.runInContext(`subjects.find(subject => subject.launchCode === '${id}').lectures`, context), 10);
-  }
+  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'oral-med-12-main').lectures", context), 29);
+  assert.equal(vm.runInContext("subjects.some(subject => subject.launchCode === 'oral-med-explorer')", context), false);
 });
 
 test('redirects retain the GitHub Pages repository prefix', () => {
-  for (const module of modules) {
+  for (const module of visibleModules) {
     assert.equal(redirect(module.directory).destination,
       `https://example.github.io/precision-dental/${module.directory}/index.html`);
   }

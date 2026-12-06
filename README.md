@@ -1,8 +1,8 @@
 # Precision Dental
 
-A static dental-learning website with a shared subject launcher and ten Vite
-apps, deployed to GitHub Pages. All ten apps are maintained as extracted source;
-ZIP files are local backups, not build inputs.
+A static dental-learning website with a shared subject launcher and nine subjects,
+deployed to GitHub Pages from twelve Vite build targets. All targets are
+maintained as extracted source; ZIP files are local backups, not build inputs.
 
 - [Deployment, testing, and security guide](DEPLOYMENT.md)
 - [Full intended-source inventory](REPOSITORY_CONTENTS.md), generated with
@@ -24,8 +24,7 @@ without updating the explicit source mapping.
 | Crown & Bridge | `crown/` |
 | Endodontics | `endo-1-main/` |
 | Oral Surgery — 22 lectures across foundational, interactive, and advanced studios | `oral surgery/` |
-| Oral Medicine — Original Lectures | `oral-med-12-main/oral-med-12-main/` |
-| Oral Medicine Explorer | `oral-med-explorer/` |
+| Oral Medicine — Lectures 1–29 | `oral-med-12-main/portal/` |
 | Orthodontics | `orthodontics-main/orthodontics-main/` |
 | Pediatric Dentistry | `peidatiric-10-main/peidatiric-10-main/` |
 | Periodontics | `perio-1-2-3-4-5-6-7-8--main/perio-1-2-3-4-5-6-7-8--main/` |
@@ -40,13 +39,13 @@ Also commit:
   inventory generator, styles, preview/test helpers, tests, and npm manifest/lock.
 - `.github/` workflows, `.zed/` editor settings, and `.gitignore`.
 
-Preserve Endodontics' 13-lecture app (original Lectures 1–2, Lectures 3–9, and
-the four added studio lectures) in `endo-1-main/` and the
-fixed Prosthodontics Vite app in `pros-main/`. The Oral Medicine Explorer is a
-separate linked track; it preserves the original collection and clearly notes
-that its AI tutor needs a server unavailable on static GitHub Pages. Keep npm
-`package-lock.json` files for **all ten apps**, not just these
-two, and for the build/test tools in `scripts/`.
+Oral Medicine is one launcher subject with a unified 29-tab portal. Its lecture
+apps are maintained in `oral-med-12-main/lecture-1-10/`,
+`oral-med-12-main/lecture-11-20/`, and `oral-med-12-main/lecture-21-29/`;
+Lecture 14 has a reserved tab because its source was not included in the supplied
+archives. The separate Oral Medicine Explorer and previous lecture app have been
+removed. Keep npm `package-lock.json` files for all twelve Vite build targets and
+for the build/test tools in `scripts/`.
 
 Preserve Pediatric Dentistry's original ten modules and its fourteen added
 interactive lectures (Lectures 12–25), each available from its own tab.
@@ -115,14 +114,14 @@ inventory:
 node scripts/list-repository.mjs
 ```
 
-Review `REPOSITORY_CONTENTS.md`, then explicitly stage all ten root folders and
-supporting files (including the quoted folder with a space):
+Review `REPOSITORY_CONTENTS.md`, then explicitly stage all mapped app folders
+and supporting files (including the quoted folder with a space):
 
 ```sh
 git --no-optional-locks status
 git --no-pager branch --show-current
 git --no-pager remote -v
-git add -- index.html lunch.js subject.html .gitignore README.md DEPLOYMENT.md REPOSITORY_CONTENTS.md scripts .github .zed crown endo-1-main "oral surgery" oral-med-12-main oral-med-explorer orthodontics-main peidatiric-10-main perio-1-2-3-4-5-6-7-8--main prevention-1-9--main pros-main
+git add -- index.html lunch.js subject.html .gitignore README.md DEPLOYMENT.md REPOSITORY_CONTENTS.md scripts .github .zed crown endo-1-main "oral surgery" oral-med-12-main orthodontics-main peidatiric-10-main perio-1-2-3-4-5-6-7-8--main prevention-1-9--main pros-main
 git --no-pager diff --cached --stat
 git --no-pager diff --cached --name-status
 git --no-pager diff --cached

@@ -6,7 +6,7 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-842 files. Regenerate after adding lectures or other files.
+887 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
@@ -391,79 +391,194 @@ website/
 |   +-- tsconfig.json
 |   \-- vite.config.ts
 +-- oral-med-12-main/
-|   \-- oral-med-12-main/
+|   +-- lecture-1-10/
+|   |   +-- public/
+|   |   |   \-- assets/
+|   |   |       \-- aistudio/
+|   |   |           +-- 1_36165713.pdf
+|   |   |           +-- 10_e75e6ba1.pdf
+|   |   |           +-- 2_46dabbf2.pdf
+|   |   |           +-- 3_5193f14e.pdf
+|   |   |           +-- 4_141bfc41.pdf
+|   |   |           +-- 5_9e792a21.pdf
+|   |   |           +-- 6_bac30f50.pdf
+|   |   |           +-- 7_4f13f7cb.pdf
+|   |   |           +-- 8_ccf66081.pdf
+|   |   |           +-- 9_15f9f771.pdf
+|   |   |           \-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
+|   |   +-- src/
+|   |   |   +-- components/
+|   |   |   |   +-- three/
+|   |   |   |   |   +-- scenes/
+|   |   |   |   |   |   +-- index.ts
+|   |   |   |   |   |   +-- lec1To3Scenes.ts
+|   |   |   |   |   |   +-- lec4To6Scenes.ts
+|   |   |   |   |   |   +-- lec7To8Scenes.ts
+|   |   |   |   |   |   \-- lec9To10Scenes.ts
+|   |   |   |   |   +-- dentalMaterials.ts
+|   |   |   |   |   \-- ThreeViewport.tsx
+|   |   |   |   +-- BrandLogo.tsx
+|   |   |   |   +-- Header.tsx
+|   |   |   |   \-- LectureTabs.tsx
+|   |   |   +-- data/
+|   |   |   |   \-- lecturesMeta.ts
+|   |   |   +-- lectures/
+|   |   |   |   +-- components/
+|   |   |   |   |   \-- SandboxPrimitives.tsx
+|   |   |   |   +-- Lec01Sandboxes.tsx
+|   |   |   |   +-- Lec02Sandboxes.tsx
+|   |   |   |   +-- Lec03Sandboxes.tsx
+|   |   |   |   +-- Lec04Sandboxes.tsx
+|   |   |   |   +-- Lec05Sandboxes.tsx
+|   |   |   |   +-- Lec06Sandboxes.tsx
+|   |   |   |   +-- Lec07Sandboxes.tsx
+|   |   |   |   +-- Lec08Sandboxes.tsx
+|   |   |   |   +-- Lec09Sandboxes.tsx
+|   |   |   |   +-- Lec10Sandboxes.tsx
+|   |   |   |   \-- LectureShell.tsx
+|   |   |   +-- types/
+|   |   |   |   \-- lecture.ts
+|   |   |   +-- App.tsx
+|   |   |   +-- index.css
+|   |   |   \-- main.tsx
+|   |   +-- .env.example
+|   |   +-- .gitignore
+|   |   +-- index.html
+|   |   +-- package-lock.json
+|   |   +-- package.json
+|   |   +-- tsconfig.json
+|   |   \-- vite.config.ts
+|   +-- lecture-11-20/
+|   |   +-- public/
+|   |   |   \-- assets/
+|   |   |       \-- aistudio/
+|   |   |           +-- 11_and_12_9bc03851.pdf
+|   |   |           +-- 12_4cbe5ae2.pdf
+|   |   |           +-- 13_5a091e97.pdf
+|   |   |           +-- 15_fc1f2612.txt
+|   |   |           +-- 16_and_17_8242a562.pdf
+|   |   |           +-- 18_and_19_baba599a.pdf
+|   |   |           +-- 20_6d68ea00.pdf
+|   |   |           \-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
+|   |   +-- src/
+|   |   |   +-- components/
+|   |   |   |   +-- AppHeader.tsx
+|   |   |   |   +-- LectureScaffold.tsx
+|   |   |   |   +-- LectureTabBar.tsx
+|   |   |   |   +-- PrecisionLogo.tsx
+|   |   |   |   +-- SandboxShell.tsx
+|   |   |   |   \-- ThreeViewport.tsx
+|   |   |   +-- data/
+|   |   |   |   \-- lecturesMeta.ts
+|   |   |   +-- lectures/
+|   |   |   |   +-- lec11_12/
+|   |   |   |   |   \-- Lecture11_12.tsx
+|   |   |   |   +-- lec12/
+|   |   |   |   |   \-- Lecture12.tsx
+|   |   |   |   +-- lec13/
+|   |   |   |   |   \-- Lecture13.tsx
+|   |   |   |   +-- lec15/
+|   |   |   |   |   \-- Lecture15.tsx
+|   |   |   |   +-- lec16_17/
+|   |   |   |   |   \-- Lecture16_17.tsx
+|   |   |   |   +-- lec18_19/
+|   |   |   |   |   \-- Lecture18_19.tsx
+|   |   |   |   \-- lec20/
+|   |   |   |       \-- Lecture20.tsx
+|   |   |   +-- types/
+|   |   |   |   \-- lecture.ts
+|   |   |   +-- App.tsx
+|   |   |   +-- index.css
+|   |   |   \-- main.tsx
+|   |   +-- .env.example
+|   |   +-- .gitignore
+|   |   +-- index.html
+|   |   +-- package-lock.json
+|   |   +-- package.json
+|   |   +-- tsconfig.json
+|   |   \-- vite.config.ts
+|   +-- lecture-21-29/
+|   |   +-- public/
+|   |   |   \-- assets/
+|   |   |       \-- aistudio/
+|   |   |           +-- 21_90250fed.pdf
+|   |   |           +-- 22_2f8eec07.pdf
+|   |   |           +-- 23_98e8d311.pdf
+|   |   |           +-- 24_efce5588.pdf
+|   |   |           +-- 25_2f7f9d28.pdf
+|   |   |           +-- 26_b1b9b534.pdf
+|   |   |           +-- 27_8470159f.pdf
+|   |   |           +-- 28_9b72dc20.pdf
+|   |   |           +-- 29_adf18638.pdf
+|   |   |           \-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
+|   |   +-- src/
+|   |   |   +-- components/
+|   |   |   |   +-- sandboxes2d/
+|   |   |   |   |   +-- index.tsx
+|   |   |   |   |   +-- Lec21Sandboxes2D.tsx
+|   |   |   |   |   +-- Lec22Sandboxes2D.tsx
+|   |   |   |   |   +-- Lec23Sandboxes2D.tsx
+|   |   |   |   |   +-- Lec24Sandboxes2D.tsx
+|   |   |   |   |   +-- Lec25Sandboxes2D.tsx
+|   |   |   |   |   +-- Lec26Sandboxes2D.tsx
+|   |   |   |   |   +-- Lec27Sandboxes2D.tsx
+|   |   |   |   |   +-- Lec28Sandboxes2D.tsx
+|   |   |   |   |   \-- Lec29Sandboxes2D.tsx
+|   |   |   |   +-- three/
+|   |   |   |   |   +-- anatomyHelpers.ts
+|   |   |   |   |   \-- ThreeSandboxShell.tsx
+|   |   |   |   +-- PrecisionDentalLogo.tsx
+|   |   |   |   \-- QuizPanel.tsx
+|   |   |   +-- data/
+|   |   |   |   \-- lecturesData.ts
+|   |   |   +-- lectures/
+|   |   |   |   \-- scenes3d/
+|   |   |   |       +-- index.ts
+|   |   |   |       +-- lec21Scenes.ts
+|   |   |   |       +-- lec22Scenes.ts
+|   |   |   |       +-- lec23Scenes.ts
+|   |   |   |       +-- lec24Scenes.ts
+|   |   |   |       +-- lec25Scenes.ts
+|   |   |   |       +-- lec26Scenes.ts
+|   |   |   |       +-- lec27Scenes.ts
+|   |   |   |       +-- lec28Scenes.ts
+|   |   |   |       \-- lec29Scenes.ts
+|   |   |   +-- types/
+|   |   |   |   \-- lecture.ts
+|   |   |   +-- App.tsx
+|   |   |   +-- index.css
+|   |   |   \-- main.tsx
+|   |   +-- .env.example
+|   |   +-- .gitignore
+|   |   +-- index.html
+|   |   +-- package-lock.json
+|   |   +-- package.json
+|   |   +-- tsconfig.json
+|   |   \-- vite.config.ts
+|   +-- oral-med-12-main/
+|   |   \-- src/
+|   |       +-- components/
+|   |       |   +-- 2d/
+|   |       |   +-- 3d/
+|   |       |   +-- brand/
+|   |       |   +-- dashboard/
+|   |       |   +-- lecture1/
+|   |       |   +-- modules/
+|   |       |   +-- navigation/
+|   |       |   +-- procedures/
+|   |       |   +-- sandboxes/
+|   |       |   +-- study/
+|   |       |   \-- ui/
+|   |       +-- context/
+|   |       +-- data/
+|   |       +-- services/
+|   |       \-- types/
+|   \-- portal/
 |       +-- src/
-|       |   +-- components/
-|       |   |   +-- 2d/
-|       |   |   |   \-- OralCavity2D.tsx
-|       |   |   +-- 3d/
-|       |   |   |   +-- HsvVirion3D.tsx
-|       |   |   |   +-- OralCavity3D.tsx
-|       |   |   |   +-- OralLesion3D.tsx
-|       |   |   |   +-- Periodontal3D.tsx
-|       |   |   |   +-- RamsayReye3D.tsx
-|       |   |   |   +-- SkinTarget3D.tsx
-|       |   |   |   +-- TrigeminalHead3D.tsx
-|       |   |   |   +-- Virion3D.tsx
-|       |   |   |   \-- ZosterDermatome3D.tsx
-|       |   |   +-- brand/
-|       |   |   |   \-- PrecisionDentalLogo.tsx
-|       |   |   +-- dashboard/
-|       |   |   |   \-- MainDashboard.tsx
-|       |   |   +-- lecture1/
-|       |   |   |   +-- AntiviralNodeGraph.tsx
-|       |   |   |   +-- DiascopyMorphologyLab.tsx
-|       |   |   |   +-- HsvInteractiveSuite.tsx
-|       |   |   |   +-- Lecture1MasterView.tsx
-|       |   |   |   +-- Lecture1QuizView.tsx
-|       |   |   |   \-- VzvInteractiveSuite.tsx
-|       |   |   +-- modules/
-|       |   |   |   +-- DiseaseModuleView.tsx
-|       |   |   |   \-- Virion3DModuleExplorer.tsx
-|       |   |   +-- navigation/
-|       |   |   |   +-- ClinicalHeader.tsx
-|       |   |   |   \-- SidebarNavigation.tsx
-|       |   |   +-- procedures/
-|       |   |   |   +-- CmvDiagnosticDecisionTree.tsx
-|       |   |   |   +-- CoxsackieDiagnosticDecisionTree.tsx
-|       |   |   |   +-- NugDebridementSimulator.tsx
-|       |   |   |   +-- PatchTestSimulator.tsx
-|       |   |   |   \-- SjsScortenCalculator.tsx
-|       |   |   +-- sandboxes/
-|       |   |   |   +-- DiagnosticReasoningSandbox.tsx
-|       |   |   |   +-- HistopathologySandbox.tsx
-|       |   |   |   +-- MicrobiologyLabSandbox.tsx
-|       |   |   |   +-- OralDiseaseSimulatorSandbox.tsx
-|       |   |   |   \-- TreatmentPlanningSandbox.tsx
-|       |   |   +-- study/
-|       |   |   |   +-- ActiveRecallQuiz.tsx
-|       |   |   |   +-- AIAssistantModal.tsx
-|       |   |   |   +-- DifferentialMatrix.tsx
-|       |   |   |   +-- FeynmanTeachBack.tsx
-|       |   |   |   \-- FlashcardsViewer.tsx
-|       |   |   \-- ui/
-|       |   |       +-- ClinicalImageModal.tsx
-|       |   |       \-- TopNavigation.tsx
-|       |   +-- context/
-|       |   |   +-- LearningContext.tsx
-|       |   |   \-- VirionSceneContext.tsx
-|       |   +-- data/
-|       |   |   +-- clinicalCases.ts
-|       |   |   +-- flashcardsData.ts
-|       |   |   +-- lecture1Data.ts
-|       |   |   +-- lectureData.ts
-|       |   |   \-- quizData.ts
-|       |   +-- services/
-|       |   |   \-- geminiService.ts
-|       |   +-- types/
-|       |   |   \-- index.ts
 |       |   +-- App.tsx
 |       |   +-- index.css
 |       |   \-- main.tsx
-|       +-- .env.example
-|       +-- .gitignore
 |       +-- index.html
-|       +-- metadata.json
 |       +-- package-lock.json
 |       +-- package.json
 |       +-- tsconfig.json
@@ -472,78 +587,17 @@ website/
 |   +-- public/
 |   |   \-- assets/
 |   |       \-- aistudio/
-|   |           +-- 2025_tmj_4cbe5ae2.pdf
-|   |           +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
-|   |           +-- FACIAL_PAIN_1_2_LEC_8242a562.pdf
-|   |           +-- lec_1_intro_36165713.pdf
-|   |           +-- lec_7_4f13f7cb.pdf
-|   |           +-- lecture_2_2025_46dabbf2.pdf
-|   |           +-- lecture_3_2025_5193f14e.pdf
-|   |           +-- lecture_4_2025_141bfc41.pdf
-|   |           +-- lecture_5_2024_9e792a21.pdf
-|   |           +-- lecture_7_2025_5a091e97.pdf
-|   |           +-- lecture_sex_2024docx_bac30f50.pdf
-|   |           +-- Pigmented_lesions_of_oral_mucosa_1_6d68ea00.pdf
-|   |           +-- Red_and_White_Lesions_of_the_Oral_Mucosa__2_and_3_ccf66081.pdf
-|   |           +-- The_first_and_second_lecture_of_salivary_gland___baba599a.pdf
-|   |           \-- Ulcerative__Vesicular__Bullous_Lesions_3_and_4_9bc03851.pdf
-|   +-- src/
-|   |   +-- assets/
-|   |   |   \-- images/
-|   |   |       +-- hero_precision_oral_med_1795805794805.jpg
-|   |   |       +-- topic_hematology_coagulation_1795805797541.jpg
-|   |   |       +-- topic_oral_mucosa_lesions_1795805797106.jpg
-|   |   |       +-- topic_orofacial_neuralgia_1795805795788.jpg
-|   |   |       +-- topic_salivary_glands_1795805796401.jpg
-|   |   |       \-- topic_tmj_kinematics_1795805795480.jpg
-|   |   +-- components/
-|   |   |   +-- lecture/
-|   |   |   |   +-- AssessmentCenter.tsx
-|   |   |   |   +-- ClinicalCasesSection.tsx
-|   |   |   |   +-- HistopathologyLab.tsx
-|   |   |   |   +-- InteractiveHero.tsx
-|   |   |   |   +-- KnowledgeMap.tsx
-|   |   |   |   +-- Lab2DSection.tsx
-|   |   |   |   +-- Lab3DSection.tsx
-|   |   |   |   +-- LectureWorkspace.tsx
-|   |   |   |   +-- RevisionCenter.tsx
-|   |   |   |   \-- VisualModulesSection.tsx
-|   |   |   +-- three/
-|   |   |   |   +-- sceneBuilders.ts
-|   |   |   |   \-- ThreeSandboxViewport.tsx
-|   |   |   +-- AiTutorDrawer.tsx
-|   |   |   +-- BrandLogo.tsx
-|   |   |   +-- ErrorBoundary.tsx
-|   |   |   +-- HomeDashboard.tsx
-|   |   |   +-- ThreeCanvasBoundary.tsx
-|   |   |   \-- TopNavbar.tsx
-|   |   +-- data/
-|   |   |   \-- lectures/
-|   |   |       +-- index.ts
-|   |   |       +-- lecture01.ts
-|   |   |       +-- lecture02.ts
-|   |   |       +-- lecture03.ts
-|   |   |       +-- lecture04.ts
-|   |   |       +-- lecture05.ts
-|   |   |       +-- lecture06.ts
-|   |   |       +-- lecture07.ts
-|   |   |       +-- lecture08.ts
-|   |   |       +-- lecture09.ts
-|   |   |       \-- lecture10.ts
-|   |   +-- hooks/
-|   |   |   \-- useCanvasResize.ts
-|   |   +-- store/
-|   |   |   \-- useLearningStore.ts
-|   |   +-- types/
-|   |   |   \-- lecture.ts
-|   |   +-- App.tsx
-|   |   +-- index.css
-|   |   \-- main.tsx
-|   +-- index.html
-|   +-- package-lock.json
-|   +-- package.json
-|   +-- tsconfig.json
-|   \-- vite.config.ts
+|   \-- src/
+|       +-- assets/
+|       |   \-- images/
+|       +-- components/
+|       |   +-- lecture/
+|       |   \-- three/
+|       +-- data/
+|       |   \-- lectures/
+|       +-- hooks/
+|       +-- store/
+|       \-- types/
 +-- orthodontics-main/
 |   \-- orthodontics-main/
 |       +-- public/
@@ -931,8 +985,40 @@ website/
 |       \-- vite.config.ts
 +-- prevention-1-9--main/
 |   \-- prevention-1-9--main/
+|       +-- public/
+|       |   \-- assets/
+|       |       \-- aistudio/
+|       |           +-- lec_11_6f294360.pdf
+|       |           +-- lec_12_dc66dcf9.pdf
+|       |           +-- lec_13_8990df40.pdf
+|       |           +-- lec_14_4349f029.pdf
+|       |           +-- lec_15_819d3196.pdf
+|       |           +-- lec_16_179ebe1d.pdf
+|       |           +-- lec_17_e85e8b17.pdf
+|       |           +-- lec_18_1d36785d.pdf
+|       |           +-- lec_20_68b7e255.pdf
+|       |           +-- lec_21_b27a2e72.pdf
+|       |           +-- lec_22_4c2daf0a.pdf
+|       |           +-- lec_23_604b4616.pdf
+|       |           +-- lec_24_82dad501.pdf
+|       |           +-- lec_25_df91297b.pdf
+|       |           +-- lec19_1c3952f2.pdf
+|       |           \-- lect__10_4c0ca8c9.pdf
 |       +-- src/
 |       |   +-- components/
+|       |   |   +-- sandboxes2d/
+|       |   |   |   +-- Sandbox2DPrimitives.tsx
+|       |   |   |   +-- Sandbox2DRenderer.tsx
+|       |   |   |   +-- SandboxesLec10to13.tsx
+|       |   |   |   +-- SandboxesLec14to17.tsx
+|       |   |   |   +-- SandboxesLec18to21.tsx
+|       |   |   |   \-- SandboxesLec22to25.tsx
+|       |   |   +-- three/
+|       |   |   |   +-- buildersBiofilmAndHygiene.ts
+|       |   |   |   +-- buildersSystemicAndEcology.ts
+|       |   |   |   +-- buildersToothAndLaser.ts
+|       |   |   |   +-- sceneMaterials.ts
+|       |   |   |   \-- ThreeSandboxViewport.tsx
 |       |   |   +-- visuals/
 |       |   |   |   +-- 2d/
 |       |   |   |   |   +-- Lec1Visuals.tsx
@@ -958,12 +1044,18 @@ website/
 |       |   |   +-- BrandLogo.tsx
 |       |   |   +-- ClinicalPearlsModal.tsx
 |       |   |   +-- LectureQuiz.tsx
+|       |   |   +-- LectureWorkspace.tsx
+|       |   |   +-- QuizPanel.tsx
 |       |   |   +-- SearchModal.tsx
 |       |   |   \-- ThreeCanvasContainer.tsx
 |       |   +-- data/
+|       |   |   +-- lectures.ts
+|       |   |   +-- lectures10to17.ts
+|       |   |   +-- lectures18to25.ts
 |       |   |   \-- lecturesData.ts
 |       |   +-- types/
-|       |   |   \-- dental.ts
+|       |   |   +-- dental.ts
+|       |   |   \-- lecture.ts
 |       |   +-- App.tsx
 |       |   +-- index.css
 |       |   \-- main.tsx
@@ -1079,7 +1171,7 @@ website/
 |   +-- module-source.mjs
 |   +-- module-source.test.mjs
 |   +-- modules.json
-|   +-- oral-medicine-explorer.browser.test.mjs
+|   +-- oral-medicine.browser.test.mjs
 |   +-- oral-surgery-studios.browser.test.mjs
 |   +-- orthodontics-studio.browser.test.mjs
 |   +-- orthodontics.browser.test.mjs

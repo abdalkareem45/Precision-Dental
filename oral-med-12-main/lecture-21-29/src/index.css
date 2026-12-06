@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --pd-royal: #1B3A8C;
+    --pd-navy: #0B1F4D;
+    --pd-gold: #C9A24B;
+    --pd-ivory: #FAF8F3;
+    --pd-marble: #E6E8EC;
+    font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.font-mono-tabular {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth touch-friendly scrollbar for lecture tab rail on iPad/laptop */
+.pd-scroll-rail {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 162, 75, 0.45) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pd-scroll-rail::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+
+.pd-scroll-rail::-webkit-scrollbar-thumb {
+  background-color: rgba(201, 162, 75, 0.45);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

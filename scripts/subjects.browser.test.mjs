@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import { browserOptions, previewPrefix, startPreviewServer } from './preview-server.mjs';
 
 const modules = JSON.parse(await readFile(new URL('./modules.json', import.meta.url), 'utf8'));
+const visibleModules = modules.filter(module => module.includeInLanding !== false);
 let server;
 let browser;
 before(async () => {
@@ -20,7 +21,7 @@ test('landing page uses compiled styles and accessible links on mobile', { timeo
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     await page.goto(`${server.origin}${previewPrefix}index.html`);
-    assert.equal(await page.locator('#subjects-grid > a').count(), 10);
+    assert.equal(await page.locator('#subjects-grid > a').count(), 9);
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(250, 248, 243)');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
     const endodontics = page.locator('#subjects-grid > a').filter({ hasText: 'Endodontics' });
@@ -47,7 +48,7 @@ test('standalone Periodontics mechanics page uses local production styles', { ti
   }
 });
 
-for (const module of modules) {
+for (const module of visibleModules) {
   test(`${module.name} production entry renders without runtime errors`, { timeout: 45_000 }, async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors = [];
