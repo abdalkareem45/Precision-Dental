@@ -55,6 +55,8 @@ Orthodontics preserves its original curriculum and adds 22 interactive lectures
 Oral Surgery preserves its two foundational lectures and original seven-lecture
 studio, then adds Oral Surgery Lectures 10–16 and OMFS Lectures 17–22 in their
 own tabbed studios with source PDFs.
+Periodontics keeps its existing 15 lectures and adds eight interactive
+periodontology modules as Lectures 16–23, each with its own curriculum tab.
 
 ## Exclude from commits — do not delete
 

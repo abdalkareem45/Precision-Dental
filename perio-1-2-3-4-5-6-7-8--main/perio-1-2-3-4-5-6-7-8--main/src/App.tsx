@@ -30,6 +30,8 @@ import {
 import { BoneDefectType } from './components/MultiToothSandbox';
 import { NumberedLectureBar } from './components/NumberedLectureBar';
 import { ADDITIONAL_LECTURE_TABS } from './additionalPeriodontology/lectureTabs';
+import { INTERACTIVE_PERIODONTICS_TABS } from './interactivePeriodontics/lectureTabs';
+import { InteractivePeriodonticsLecture } from './components/InteractivePeriodonticsLecture';
 
 const AdditionalPeriodontologyLecture = lazy(() =>
   import('./components/AdditionalPeriodontologyLecture').then((module) => ({
@@ -82,6 +84,7 @@ export default function App() {
   };
 
   const activeAdditionalLecture = ADDITIONAL_LECTURE_TABS.find(({ id }) => id === activeTab);
+  const activeInteractivePeriodonticsLecture = INTERACTIVE_PERIODONTICS_TABS.find(({ id }) => id === activeTab);
 
   return (
     <div className="min-h-screen bg-[#0B1F4D] text-[#FAF8F3] flex flex-col font-sans selection:bg-[#C9A24B] selection:text-[#0B1F4D]">
@@ -120,6 +123,13 @@ export default function App() {
               curriculumNumber={activeAdditionalLecture.number}
             />
           </Suspense>
+        )}
+
+        {activeInteractivePeriodonticsLecture && (
+          <InteractivePeriodonticsLecture
+            lectureId={activeInteractivePeriodonticsLecture.lectureId}
+            curriculumNumber={activeInteractivePeriodonticsLecture.number}
+          />
         )}
 
         {/* Lecture 1: Bone Loss and Patterns of Bone Destruction */}

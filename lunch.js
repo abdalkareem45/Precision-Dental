@@ -44,8 +44,8 @@ const subjects = [
   },
   {
     name: "Periodontics",
-    lectures: 8,
-    overview: "Staging & grading calculators, 3D furcation/mobility/plaque simulators, permanent odontograms, and visual mechanics labs.",
+    lectures: 23,
+    overview: "Twenty-three lecture tabs combining the original periodontology curriculum, seven added lectures, and eight interactive modules on wound healing, occlusal trauma, regeneration, surgery, and peri-implant tissues.",
     launchCode: "perio-1-2-3-4-5-6-7-8--main"
   },
   {

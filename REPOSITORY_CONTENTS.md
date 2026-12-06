@@ -6,7 +6,7 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-794 files. Regenerate after adding lectures or other files.
+829 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
@@ -22,7 +22,17 @@ website/
 |   +-- page-2026-12-03T22-36-46-981Z.yml
 |   +-- page-2026-12-03T22-41-32-708Z.yml
 |   +-- page-2026-12-03T22-42-17-598Z.yml
-|   \-- page-2026-12-03T22-42-35-979Z.yml
+|   +-- page-2026-12-03T22-42-35-979Z.yml
+|   +-- page-2026-12-04T23-01-14-027Z.yml
+|   +-- page-2026-12-04T23-01-53-079Z.yml
+|   +-- page-2026-12-04T23-32-14-314Z.yml
+|   +-- page-2026-12-04T23-33-26-922Z.yml
+|   +-- page-2026-12-04T23-33-31-719Z.yml
+|   +-- page-2026-12-04T23-33-41-989Z.yml
+|   +-- page-2026-12-04T23-33-47-847Z.yml
+|   +-- page-2026-12-04T23-34-06-727Z.yml
+|   +-- page-2026-12-04T23-34-19-480Z.yml
+|   \-- page-2026-12-04T23-34-35-331Z.yml
 +-- .zed/
 |   \-- settings.json
 +-- crown/
@@ -787,6 +797,15 @@ website/
 |   \-- perio-1-2-3-4-5-6-7-8--main/
 |       +-- public/
 |       |   +-- assets/
+|       |   |   +-- periodontics-interactive/
+|       |   |   |   +-- new_1_80f07bdd.pdf
+|       |   |   |   +-- new_2_237efe0b.pdf
+|       |   |   |   +-- new_3_2cfab8ee.pdf
+|       |   |   |   +-- new_4_68a53d88.pdf
+|       |   |   |   +-- new_5_6b4b82d6.pdf
+|       |   |   |   +-- new_6_a0bfd245.pdf
+|       |   |   |   +-- plastic_surgery_saif_a38f7b58.pdf
+|       |   |   |   \-- surgery_1_saif_c0882ff8.pdf
 |       |   |   \-- periodontology-lectures/
 |       |   |       +-- lecture-09-dentine-hypersensitivity.pdf
 |       |   |       +-- lecture-10-gingival-crevicular-fluid.pdf
@@ -868,6 +887,7 @@ website/
 |       |   |   +-- DentalLaboratory.tsx
 |       |   |   +-- GuidedLessonModal.tsx
 |       |   |   +-- InteractivePanoramicCorrelator.tsx
+|       |   |   +-- InteractivePeriodonticsLecture.tsx
 |       |   |   +-- InteractiveTimelinePlanner.tsx
 |       |   |   +-- MultiToothSandbox.tsx
 |       |   |   +-- Navbar.tsx
@@ -891,6 +911,29 @@ website/
 |       |   +-- data/
 |       |   |   +-- curriculumData.ts
 |       |   |   \-- permanentTeethData.ts
+|       |   +-- interactivePeriodontics/
+|       |   |   +-- components/
+|       |   |   |   +-- three/
+|       |   |   |   |   +-- dentalAnatomy.ts
+|       |   |   |   |   \-- ThreeStage.tsx
+|       |   |   |   +-- ui/
+|       |   |   |   |   \-- SandboxShell.tsx
+|       |   |   |   +-- ClinicalDisclaimer.tsx
+|       |   |   |   \-- QuizPanel.tsx
+|       |   |   +-- data/
+|       |   |   |   \-- lecturesMeta.ts
+|       |   |   +-- lectures/
+|       |   |   |   +-- Lecture01WoundHealing.tsx
+|       |   |   |   +-- Lecture02OcclusalTrauma.tsx
+|       |   |   |   +-- Lecture03RegenerationGtr.tsx
+|       |   |   |   +-- Lecture04SurgicalFlaps.tsx
+|       |   |   |   +-- Lecture05SuturingDressings.tsx
+|       |   |   |   +-- Lecture06PlasticSurgery.tsx
+|       |   |   |   +-- Lecture07SmileDepigmentation.tsx
+|       |   |   |   \-- Lecture08PeriImplant.tsx
+|       |   |   +-- types/
+|       |   |   |   \-- lecture.ts
+|       |   |   \-- lectureTabs.ts
 |       |   +-- types/
 |       |   |   \-- periodontics.ts
 |       |   +-- utils/

@@ -43,7 +43,15 @@ export type NavTab =
   | 'additional_lecture_12'
   | 'additional_lecture_13'
   | 'additional_lecture_14'
-  | 'additional_lecture_15';
+  | 'additional_lecture_15'
+  | 'archive_lecture_16'
+  | 'archive_lecture_17'
+  | 'archive_lecture_18'
+  | 'archive_lecture_19'
+  | 'archive_lecture_20'
+  | 'archive_lecture_21'
+  | 'archive_lecture_22'
+  | 'archive_lecture_23';
 
 interface NavbarProps {
   activeTab: NavTab;

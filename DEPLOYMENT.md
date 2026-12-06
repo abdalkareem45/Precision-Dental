@@ -43,6 +43,9 @@ Pediatric Dentistry preserves its original ten modules and includes fourteen
 additional interactive lectures, each on its own tab.
 Orthodontics keeps Lectures 1–7 and adds 22 interactive modules (Lectures 8–21
 and 23–30), available through individual lecture links.
+Periodontics preserves its existing 15 lectures and adds eight interactive
+modules as Lectures 16–23, each available from its own curriculum tab with
+source PDFs.
 
 The landing page is `index.html`, loading `./lunch.js` before `</body>`. Its
 keyboard-accessible subject links open `subject.html?id=LAUNCH_CODE`, which
