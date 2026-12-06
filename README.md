@@ -57,6 +57,9 @@ studio, then adds Oral Surgery Lectures 10–16 and OMFS Lectures 17–22 in the
 own tabbed studios with source PDFs.
 Periodontics keeps its existing 15 lectures and adds eight interactive
 periodontology modules as Lectures 16–23, each with its own curriculum tab.
+Prosthodontics preserves Lectures 1–3 and its interactive Lectures 4–10, then
+adds the atlas modules for Lectures 11–23. The combined Prosthodontics app has 22
+individual lecture links; Lectures 13–14 are presented together as one module.
 
 ## Exclude from commits — do not delete
 
@@ -70,6 +73,7 @@ The following stay local and are ignored; no cleanup deletion is required:
 | `/endo-1-main/endo-1-main/` | Duplicate nested Endodontics export |
 | `bun.lock`, `.aistudio` | Unused lockfile/export metadata |
 | `.build-sources/` | Obsolete temporary sources, never a build fallback |
+| `.playwright-mcp/` | Local browser snapshots and interaction traces |
 | `_site/`, `dist/`, `node_modules/` | Generated site, app output, installed dependencies |
 | Vite caches/wrappers, build metadata, OS files | Generated/local-only content |
 | `.env`, `.env.*` other than reviewed `.env.example` | Local configuration and secrets |
@@ -103,10 +107,9 @@ embed private API keys. Review public assets and staged source for secrets.
 
 ## Inventory and staging
 
-This extracted workspace currently has no `.git` directory. For optional
-first-time setup, see [DEPLOYMENT.md](DEPLOYMENT.md#first-time-git-setup-optional).
-The staging commands below require an initialized Git repository. First generate
-the inventory:
+For optional first-time Git setup, see
+[DEPLOYMENT.md](DEPLOYMENT.md#first-time-git-setup-optional). First generate the
+inventory:
 
 ```sh
 node scripts/list-repository.mjs

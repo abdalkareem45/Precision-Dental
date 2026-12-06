@@ -98,14 +98,14 @@ test('Crown advertises the original three lectures and nine new modules', () => 
   assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'f367df11cf62a3147e0a171e3f35c4a0333a68f9').lectures", context), 12);
 });
 
-test('Prosthodontics advertises the original three lectures and seven studio modules', () => {
+test('Prosthodontics advertises all 22 lecture modules', () => {
   const context = {
     document: { getElementById: () => ({ innerHTML: '' }) },
     window: { location: { href: '' } }
   };
   vm.createContext(context);
   vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'pros-main').lectures", context), 10);
+  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'pros-main').lectures", context), 22);
 });
 
 test('both Oral Medicine lecture collections stay available as separate ten-lecture tracks', () => {

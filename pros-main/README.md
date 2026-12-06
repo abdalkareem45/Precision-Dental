@@ -1,20 +1,14 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Prosthodontics
 
-# Run and deploy your AI Studio app
+The Prosthodontics app combines the original foundation Lectures 1–3, the
+interactive simulation studio for Lectures 4–10, and twelve Prosthodontics Atlas
+modules covering Lectures 11–23. All 22 modules have an individual link in the
+shared lecture navigation; Lectures 13–14 are one combined module.
 
-This contains everything you need to run your app locally.
+The atlas modules retain their interactive 3D/2D labs, quizzes, and source PDFs
+in `public/assets/prostho-atlas/`. Quiz results and the shared light/dark theme
+are saved locally in the browser.
 
-View your app in AI Studio: https://ai.studio/apps/22a65089-d85d-45fa-aa97-0e83501c4304
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Run `npm install` and `npm run dev` from this directory. Use `npm run lint` for
+the TypeScript check, or run the root GitHub Pages build and tests described in
+[`../DEPLOYMENT.md`](../DEPLOYMENT.md).

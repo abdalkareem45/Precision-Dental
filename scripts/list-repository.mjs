@@ -5,7 +5,7 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const excludedNames = new Set([
   '.git', 'node_modules', 'dist', 'build', '.build-sources', '_site', '.vite',
-  '.aistudio', '__pycache__', '.DS_Store', 'Thumbs.db', 'bun.lock', 'bun.lockb',
+  '.aistudio', '.playwright-mcp', '__pycache__', '.DS_Store', 'Thumbs.db', 'bun.lock', 'bun.lockb',
   '.vite.pages.config.mts',
 ]);
 const excludedPaths = new Set(['endo-2-', 'pros', 'endo-1-main/endo-1-main']);

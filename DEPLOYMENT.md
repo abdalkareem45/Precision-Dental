@@ -46,6 +46,9 @@ and 23–30), available through individual lecture links.
 Periodontics preserves its existing 15 lectures and adds eight interactive
 modules as Lectures 16–23, each available from its own curriculum tab with
 source PDFs.
+Prosthodontics combines Lectures 1–3, the interactive Lectures 4–10, and twelve
+atlas modules covering Lectures 11–23. Each of its 22 modules has an individual
+lecture link; Lectures 13–14 share one combined module.
 
 The landing page is `index.html`, loading `./lunch.js` before `</body>`. Its
 keyboard-accessible subject links open `subject.html?id=LAUNCH_CODE`, which

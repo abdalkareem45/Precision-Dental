@@ -56,8 +56,8 @@ const subjects = [
   },
   {
     name: "Prosthodontics",
-    lectures: 10,
-    overview: "Ten lectures covering edentulous classification, single dentures, jaw relations, posterior palatal seal, denture complications, immediate dentures, and maxillofacial prostheses with simulations, cases, quizzes, and source PDFs.",
+    lectures: 22,
+    overview: "Twenty-two individual lecture tabs covering foundational prosthodontics, complete dentures, occlusion, implants, overdentures, geriatric dentistry, and neutral zone concepts with interactive labs, quizzes, clinical cases, and source PDFs.",
     launchCode: "pros-main"
   }
 ];

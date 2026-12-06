@@ -44,6 +44,19 @@ async function metadata() {
   return data;
 }
 
+async function atlasCatalog() {
+  const { build } = createRequire(new URL('package.json', source))('esbuild');
+  const { outputFiles } = await build({
+    stdin: {
+      contents: `export { LECTURES_CATALOG } from './src/data/lecturesCatalog';`,
+      resolveDir: fileURLToPath(source), loader: 'ts',
+    },
+    bundle: true, write: false, platform: 'node', format: 'esm',
+  });
+  const data = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+  return data.LECTURES_CATALOG;
+}
+
 async function ready(page, lecture) {
   await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
   await root(page).waitFor();
@@ -73,7 +86,7 @@ async function jump(page, label, number) {
 async function noOverflow(page, label) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   // Inner navs may deliberately scroll; their contents must not widen the document.
-  const overflow = await page.locator('html, body, main, nav[aria-label="Prosthodontics lectures"], .prostho-studio, [id^="prostho-studio-scene-"], [role="dialog"] > div')
+  const overflow = await page.locator('html, body, main, .prostho-studio, [id^="prostho-studio-scene-"], [role="dialog"] > div')
     .evaluateAll(elements => elements.filter(element => element.getClientRects().length && element.clientWidth && element.scrollWidth > element.clientWidth + 2)
       .map(element => ({ tag: element.tagName, id: element.id, class: element.className, width: element.clientWidth, scroll: element.scrollWidth })));
   assert.deepEqual(overflow, [], `${label}: horizontal overflow ${JSON.stringify(overflow)}`);
@@ -290,11 +303,13 @@ async function legacy(page, mobile) {
   }
 }
 
-test('Prosthodontics: ten-lecture navigation, seven rendered studios, metadata-driven labs and persistent progress', { timeout: 300_000 }, async t => {
+test('Prosthodontics: 22 lecture links, 12 atlas modules, seven rendered studios, metadata-driven labs and persistent progress', { timeout: 300_000 }, async t => {
   await access(new URL('../_site/pros-main/index.html', import.meta.url)).catch(error => {
     throw new Error('Run the full Pages build first: _site/pros-main/index.html is required', { cause: error });
   });
   const data = await metadata();
+  const atlas = await atlasCatalog();
+  assert.equal(atlas.length, 12, 'Lectures 11–23 are represented by twelve atlas modules');
   const server = await startPreviewServer();
   let browser;
   let context;
@@ -351,7 +366,28 @@ test('Prosthodontics: ten-lecture navigation, seven rendered studios, metadata-d
     assert.equal(await nav(page).getByRole('link', { name: `Lecture ${number}`, exact: true }).getAttribute('href'), `#lecture-${number}`);
     assert.equal(await page.locator(`main a[href="#lecture-${number}"]`).count(), 1);
   }
+  for (const lecture of atlas) {
+    const label = lecture.tabLabel.replace(/^Lec/, 'Lecture');
+    assert.equal(await nav(page).getByRole('link', { name: label, exact: true }).getAttribute('href'), `#${lecture.id}`);
+    assert.equal(await page.locator(`main a[href="#${lecture.id}"]`).count(), 1, `${lecture.id}: individual overview link`);
+  }
   await noOverflow(page, 'Desktop overview');
+  for (const lecture of atlas) {
+    const label = lecture.tabLabel.replace(/^Lec/, 'Lecture');
+    await nav(page).getByRole('link', { name: label, exact: true }).click();
+    await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
+    assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
+    const pdf = page.getByRole('link', { name: 'Source PDF', exact: true });
+    assert.equal(await pdf.getAttribute('href'), lecture.sourcePdfUrl, `${lecture.id}: source PDF is module-specific`);
+    assert.equal(await pdf.getAttribute('target'), '_blank');
+    assert.ok((await pdf.getAttribute('rel')).includes('noopener'));
+    const response = await context.request.get(new URL(lecture.sourcePdfUrl, page.url()).href);
+    assert.equal(response.status(), 200, `${lecture.id}: source PDF is deployed`);
+    assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
+    await response.dispose();
+  }
+  await nav(page).getByRole('link', { name: 'Prosthodontics', exact: true }).click();
+  await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
   // Seed only unrelated keys, once: never overwrite progress/theme on subsequent reloads.
   const unrelated = { theme: 'light', precision_dental_case_records: '[]', 'prosthodontics-browser-test-unrelated': 'retain-me' };
   await page.evaluate(({ key, unrelated }) => {

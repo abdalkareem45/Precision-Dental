@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: Inter, Montserrat, system-ui, sans-serif;
@@ -18,6 +19,11 @@
     margin: 0; overflow-x: hidden;
   }
   * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  :focus-visible { outline: 2px solid #C9A24B; outline-offset: 2px; }
+  .font-mono-tabular {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }

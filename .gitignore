@@ -18,6 +18,7 @@ npm-debug.log*
 # Editor/OS metadata
 .DS_Store
 Thumbs.db
+/.playwright-mcp/
 
 # Original archives and unmodified duplicate extractions (keep backups outside Git)
 /*.zip
@@ -32,5 +33,5 @@ bun.lockb
 __pycache__/
 *.pyc
 
-# Keep all nine active source trees and their npm lockfiles tracked.
+# Keep all ten active source trees and their npm lockfiles tracked.
 # Only _site/ is uploaded to GitHub Pages.

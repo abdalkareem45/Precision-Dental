@@ -6,33 +6,13 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-829 files. Regenerate after adding lectures or other files.
+842 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
 +-- .github/
 |   \-- workflows/
 |       \-- deploy.yml
-+-- .playwright-mcp/
-|   +-- page-2026-12-03T20-14-48-983Z.yml
-|   +-- page-2026-12-03T20-27-29-873Z.yml
-|   +-- page-2026-12-03T20-28-37-877Z.yml
-|   +-- page-2026-12-03T20-29-18-218Z.yml
-|   +-- page-2026-12-03T20-29-38-002Z.yml
-|   +-- page-2026-12-03T22-36-46-981Z.yml
-|   +-- page-2026-12-03T22-41-32-708Z.yml
-|   +-- page-2026-12-03T22-42-17-598Z.yml
-|   +-- page-2026-12-03T22-42-35-979Z.yml
-|   +-- page-2026-12-04T23-01-14-027Z.yml
-|   +-- page-2026-12-04T23-01-53-079Z.yml
-|   +-- page-2026-12-04T23-32-14-314Z.yml
-|   +-- page-2026-12-04T23-33-26-922Z.yml
-|   +-- page-2026-12-04T23-33-31-719Z.yml
-|   +-- page-2026-12-04T23-33-41-989Z.yml
-|   +-- page-2026-12-04T23-33-47-847Z.yml
-|   +-- page-2026-12-04T23-34-06-727Z.yml
-|   +-- page-2026-12-04T23-34-19-480Z.yml
-|   \-- page-2026-12-04T23-34-35-331Z.yml
 +-- .zed/
 |   \-- settings.json
 +-- crown/
@@ -998,6 +978,19 @@ website/
 +-- pros-main/
 |   +-- public/
 |   |   \-- assets/
+|   |       +-- prostho-atlas/
+|   |       |   +-- pros_11_8ae85f39.pdf
+|   |       |   +-- pros_12_ace8d69e.pdf
+|   |       |   +-- pros_13_and_14_bf1498f3.pdf
+|   |       |   +-- pros_15_dc1e99a6.pdf
+|   |       |   +-- pros_16_fcd7780a.pdf
+|   |       |   +-- pros_17_f3e8bf7b.pdf
+|   |       |   +-- pros_18_45d6dd2a.pdf
+|   |       |   +-- pros_19_1504bd69.pdf
+|   |       |   +-- pros_20_0a6171df.pdf
+|   |       |   +-- pros_21_5e15d31f.pdf
+|   |       |   +-- pros_22_7f48eae6.pdf
+|   |       |   \-- pros_23_a359145b.pdf
 |   |       \-- prostho-studio/
 |   |           +-- pros_4_website_2fa347ec.pdf
 |   |           +-- pros_5_website_7589ac99.pdf
@@ -1005,37 +998,61 @@ website/
 |   |           +-- pros_7_and_8_website_43ed1976.pdf
 |   |           \-- pros_9_and_10_website_a6e40e0e.pdf
 |   +-- src/
+|   |   +-- components/
+|   |   |   +-- InteractiveQuizDeck.tsx
+|   |   |   +-- LectureLayout.tsx
+|   |   |   +-- PrecisionLogo.tsx
+|   |   |   +-- SandboxCard.tsx
+|   |   |   \-- ThreeViewport.tsx
+|   |   +-- data/
+|   |   |   \-- lecturesCatalog.ts
 |   |   +-- lectures/
-|   |   |   \-- simulation-studio/
-|   |   |       +-- components/
-|   |   |       |   +-- ChallengeQuizSection.tsx
-|   |   |       |   +-- ClinicalCasesSection.tsx
-|   |   |       |   +-- ConceptSection.tsx
-|   |   |       |   +-- HeroScene.tsx
-|   |   |       |   +-- PrecisionLogo.tsx
-|   |   |       |   +-- ProgressModal.tsx
-|   |   |       |   +-- StoryboardBlueprintSection.tsx
-|   |   |       |   +-- ThreeDProsthoSandbox.tsx
-|   |   |       |   +-- TopNav.tsx
-|   |   |       |   \-- TwoDSandboxes.tsx
-|   |   |       +-- data/
-|   |   |       |   +-- lectures.ts
-|   |   |       |   +-- lecturesPart1.ts
-|   |   |       |   \-- lecturesPart2.ts
-|   |   |       +-- tests/
-|   |   |       |   +-- run.mjs
-|   |   |       |   \-- suite.tsx
-|   |   |       +-- types/
-|   |   |       |   \-- prosthodontics.ts
-|   |   |       +-- utils/
-|   |   |       |   +-- assets.ts
-|   |   |       |   +-- progress.ts
-|   |   |       |   +-- resources.ts
-|   |   |       |   \-- webglModels.ts
-|   |   |       +-- App.tsx
-|   |   |       +-- index.css
-|   |   |       +-- index.ts
-|   |   |       \-- README.md
+|   |   |   +-- simulation-studio/
+|   |   |   |   +-- components/
+|   |   |   |   |   +-- ChallengeQuizSection.tsx
+|   |   |   |   |   +-- ClinicalCasesSection.tsx
+|   |   |   |   |   +-- ConceptSection.tsx
+|   |   |   |   |   +-- HeroScene.tsx
+|   |   |   |   |   +-- PrecisionLogo.tsx
+|   |   |   |   |   +-- ProgressModal.tsx
+|   |   |   |   |   +-- StoryboardBlueprintSection.tsx
+|   |   |   |   |   +-- ThreeDProsthoSandbox.tsx
+|   |   |   |   |   +-- TopNav.tsx
+|   |   |   |   |   \-- TwoDSandboxes.tsx
+|   |   |   |   +-- data/
+|   |   |   |   |   +-- lectures.ts
+|   |   |   |   |   +-- lecturesPart1.ts
+|   |   |   |   |   \-- lecturesPart2.ts
+|   |   |   |   +-- tests/
+|   |   |   |   |   +-- run.mjs
+|   |   |   |   |   \-- suite.tsx
+|   |   |   |   +-- types/
+|   |   |   |   |   \-- prosthodontics.ts
+|   |   |   |   +-- utils/
+|   |   |   |   |   +-- assets.ts
+|   |   |   |   |   +-- progress.ts
+|   |   |   |   |   +-- resources.ts
+|   |   |   |   |   \-- webglModels.ts
+|   |   |   |   +-- App.tsx
+|   |   |   |   +-- index.css
+|   |   |   |   +-- index.ts
+|   |   |   |   \-- README.md
+|   |   |   +-- Lec11Retention.tsx
+|   |   |   +-- Lec12StabilitySupport.tsx
+|   |   |   +-- Lec13_14RRR.tsx
+|   |   |   +-- Lec15Occlusion.tsx
+|   |   |   +-- Lec16Esthetics.tsx
+|   |   |   +-- Lec17Implantology.tsx
+|   |   |   +-- Lec18CopyDenture.tsx
+|   |   |   +-- Lec19ImplantMaterials.tsx
+|   |   |   +-- Lec20Overdentures.tsx
+|   |   |   +-- Lec21Attachments.tsx
+|   |   |   +-- Lec22Geriatric.tsx
+|   |   |   \-- Lec23NeutralZone.tsx
+|   |   +-- types/
+|   |   |   \-- lecture.ts
+|   |   +-- utils/
+|   |   |   \-- dentalGeometry.ts
 |   |   +-- App.tsx
 |   |   +-- index.css
 |   |   +-- main.tsx
