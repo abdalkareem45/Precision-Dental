@@ -98,7 +98,7 @@ after(async () => {
   await server?.close();
 });
 
-test('Periodontics keeps all 23 lecture tabs and loads each added lecture and source PDF', { timeout: 120_000 }, async () => {
+async function withPeriodonticsPage(runChecks) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -114,6 +114,27 @@ test('Periodontics keeps all 23 lecture tabs and loads each added lecture and so
     });
     const tabs = page.getByRole('group', { name: 'Periodontology lecture tabs' });
     await tabs.waitFor();
+    await runChecks(page, tabs);
+    assert.deepEqual(errors, [], 'Periodontics lectures load without browser or asset errors');
+  } finally {
+    await page.close();
+  }
+}
+
+async function verifySourcePdfs(page, directory, pdfs, linkName) {
+  const pdfLinks = page.getByRole('link', { name: linkName });
+  assert.equal(await pdfLinks.count(), pdfs.length);
+  for (const [index, filename] of pdfs.entries()) {
+    const href = await pdfLinks.nth(index).getAttribute('href');
+    assert.equal(href, `./assets/${directory}/${filename}`);
+    const response = await page.request.get(new URL(href, page.url()).href);
+    assert.equal(response.status(), 200);
+    assert.equal((await response.body()).subarray(0, 4).toString(), '%PDF');
+  }
+}
+
+test('Periodontics preserves all 15 existing lecture tabs and source PDFs', { timeout: 180_000 }, async () => {
+  await withPeriodonticsPage(async (page, tabs) => {
     assert.equal(await tabs.getByRole('button').count(), 23);
     const existingLecture = tabs.getByRole('button', { name: /Lec 2: Furcation Part/ });
     assert.equal(await existingLecture.getAttribute('aria-pressed'), 'true');
@@ -124,33 +145,21 @@ test('Periodontics keeps all 23 lecture tabs and loads each added lecture and so
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
       assert.equal(await tab.getAttribute('aria-pressed'), 'true');
 
-      const pdf = page.getByRole('link', { name: 'Open source lecture PDF' });
-      const href = await pdf.getAttribute('href');
-      assert.equal(href, `./assets/periodontology-lectures/${lecture.pdf}`);
-      const response = await page.request.get(new URL(href, page.url()).href);
-      assert.equal(response.status(), 200);
-      assert.equal((await response.body()).subarray(0, 4).toString(), '%PDF');
+      await verifySourcePdfs(page, 'periodontology-lectures', [lecture.pdf], 'Open source lecture PDF');
     }
+  });
+});
 
+test('Periodontics adds eight interactive lecture tabs with their source PDFs', { timeout: 180_000 }, async () => {
+  await withPeriodonticsPage(async (page, tabs) => {
+    assert.equal(await tabs.getByRole('button').count(), 23);
     for (const lecture of archivedLectures) {
       const tab = tabs.getByRole('button', { name: new RegExp(`Lec ${lecture.number}:`) });
       await tab.click();
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
       assert.equal(await tab.getAttribute('aria-pressed'), 'true');
 
-      const pdfLinks = page.getByRole('link', { name: 'Open source PDF' });
-      assert.equal(await pdfLinks.count(), lecture.pdfs.length);
-      for (const [index, filename] of lecture.pdfs.entries()) {
-        const href = await pdfLinks.nth(index).getAttribute('href');
-        assert.equal(href, `./assets/periodontics-interactive/${filename}`);
-        const response = await page.request.get(new URL(href, page.url()).href);
-        assert.equal(response.status(), 200);
-        assert.equal((await response.body()).subarray(0, 4).toString(), '%PDF');
-      }
+      await verifySourcePdfs(page, 'periodontics-interactive', lecture.pdfs, 'Open source PDF');
     }
-
-    assert.deepEqual(errors, [], 'Periodontics lectures load without browser or asset errors');
-  } finally {
-    await page.close();
-  }
+  });
 });
