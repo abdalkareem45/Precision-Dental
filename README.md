@@ -33,7 +33,10 @@ without updating the explicit source mapping.
 
 Also commit:
 
-- Root pages: `index.html`, `lunch.js`, and `subject.html`.
+- Root pages and catalogue: `index.html`, `lunch.js`, `subject.html`,
+  `subject-page.html`, `subjects.json`, `site.css`, and `theme.js`. The build
+  renders subject descriptions into the homepage and publishes branded hubs at
+  readable routes such as `/crown-and-bridge/`.
 - Documentation: `README.md`, `DEPLOYMENT.md`, and `REPOSITORY_CONTENTS.md`.
 - `scripts/`: explicit mapping in `modules.json`, source validator, build scripts,
   inventory generator, styles, preview/test helpers, tests, and npm manifest/lock.

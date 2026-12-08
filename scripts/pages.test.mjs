@@ -8,10 +8,17 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const modules = JSON.parse(await readFile(path.join(root, 'scripts/modules.json'), 'utf8'));
+const subjects = JSON.parse(await readFile(path.join(root, 'subjects.json'), 'utf8'));
 const visibleModules = modules.filter(module => module.includeInLanding !== false);
 const launcher = await readFile(path.join(root, 'lunch.js'), 'utf8');
 const subject = await readFile(path.join(root, 'subject.html'), 'utf8');
 const redirectScript = subject.match(/<script>([\s\S]*?)<\/script>/)[1];
+const escapeHtml = value => String(value)
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;')
+  .replaceAll("'", '&#39;');
 
 function redirect(id) {
   let destination;
@@ -28,99 +35,55 @@ function redirect(id) {
   return { destination, status };
 }
 
-test('landing page loads lunch.js once and no longer duplicates the subject data', async () => {
+test('homepage source reserves a static subject-card slot and loads enhancements', async () => {
   const html = await readFile(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /<script src="\.\/lunch\.js"><\/script>\s*<\/body>/);
-  assert.equal(html.includes('const subjects'), false);
+  assert.match(html, /<script src="\.\/lunch\.js"><\/script>\s*<script src="\.\/theme\.js"><\/script>/);
+  assert.equal(html.split('<!-- SUBJECT_CARDS -->').length, 2);
 });
 
-test('landing cards use keyboard-accessible native links', () => {
-  const grid = { innerHTML: '' };
+test('subject catalogue has nine subjects, unique slugs, and 200 lectures', () => {
+  assert.equal(subjects.length, 9);
+  assert.equal(subjects.reduce((sum, item) => sum + item.lectures, 0), 200);
+  assert.equal(subjects.find(item => item.slug === 'pediatric-dentistry').lectures, 25);
+  assert.equal(new Set(subjects.map(item => item.slug)).size, subjects.length);
+  assert.equal(subjects.length, visibleModules.length);
+});
+
+test('homepage search filters static cards and announces result counts', () => {
+  const cards = [
+    { textContent: 'Oral Surgery Facial trauma', hidden: false },
+    { textContent: 'Endodontics Root canal', hidden: false }
+  ];
+  const listeners = {};
+  const input = {
+    value: '',
+    addEventListener: (name, callback) => { listeners[name] = callback; }
+  };
+  const status = { textContent: '' };
+  const emptyState = { hidden: true };
+  const elements = { 'subject-search': input, 'search-status': status, 'no-results': emptyState };
+
   vm.runInNewContext(launcher, {
-    document: { getElementById: () => grid },
-    window: { location: { href: '' } },
+    document: {
+      getElementById: id => elements[id],
+      querySelectorAll: selector => selector === '.subject-card' ? cards : []
+    }
   });
-  assert.equal([...grid.innerHTML.matchAll(/<a\s/g)].length, visibleModules.length);
-  assert.ok(!grid.innerHTML.includes('onclick='));
-  for (const module of visibleModules) assert.ok(grid.innerHTML.includes(`./subject.html?id=${module.directory}`));
+
+  input.value = 'trauma';
+  listeners.input();
+  assert.equal(cards[0].hidden, false);
+  assert.equal(cards[1].hidden, true);
+  assert.equal(status.textContent, '1 subject found');
+  assert.equal(emptyState.hidden, true);
+
+  input.value = 'not a subject';
+  listeners.input();
+  assert.equal(status.textContent, '0 subjects found');
+  assert.equal(emptyState.hidden, false);
 });
 
-test('all subject cards navigate through subject.html', () => {
-  const context = {
-    document: { getElementById: () => ({ innerHTML: '' }) },
-    window: { location: { href: '' } }
-  };
-  vm.createContext(context);
-  vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext('subjects.length', context), visibleModules.length);
-  for (const module of visibleModules) {
-    context.navigateToSubject(module.directory);
-    assert.equal(context.window.location.href, `./subject.html?id=${module.directory}`);
-  }
-});
-
-test('Endodontics advertises all 13 lectures', () => {
-  const context = {
-    document: { getElementById: () => ({ innerHTML: '' }) },
-    window: { location: { href: '' } }
-  };
-  vm.createContext(context);
-  vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'endo-1-main').lectures", context), 13);
-});
-
-test('Oral Surgery advertises the two original collections and 13 added lectures', () => {
-  const context = {
-    document: { getElementById: () => ({ innerHTML: '' }) },
-    window: { location: { href: '' } }
-  };
-  vm.createContext(context);
-  vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160').lectures", context), 22);
-});
-
-test('Orthodontics advertises all 29 curriculum lectures', () => {
-  const context = {
-    document: { getElementById: () => ({ innerHTML: '' }) },
-    window: { location: { href: '' } }
-  };
-  vm.createContext(context);
-  vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === '8666a648e8a3f5a983a00b19e5cc39db2ef0d29c').lectures", context), 29);
-});
-
-test('Crown advertises the original three lectures and nine new modules', () => {
-  const context = {
-    document: { getElementById: () => ({ innerHTML: '' }) },
-    window: { location: { href: '' } }
-  };
-  vm.createContext(context);
-  vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'f367df11cf62a3147e0a171e3f35c4a0333a68f9').lectures", context), 12);
-});
-
-test('Prosthodontics advertises all 22 lecture modules', () => {
-  const context = {
-    document: { getElementById: () => ({ innerHTML: '' }) },
-    window: { location: { href: '' } }
-  };
-  vm.createContext(context);
-  vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'pros-main').lectures", context), 22);
-});
-
-test('Oral Medicine advertises one unified 29-lecture track', () => {
-  const context = {
-    document: { getElementById: () => ({ innerHTML: '' }) },
-    window: { location: { href: '' } }
-  };
-  vm.createContext(context);
-  vm.runInContext(launcher, context);
-  assert.equal(vm.runInContext("subjects.find(subject => subject.launchCode === 'oral-med-12-main').lectures", context), 29);
-  assert.equal(vm.runInContext("subjects.some(subject => subject.launchCode === 'oral-med-explorer')", context), false);
-});
-
-test('redirects retain the GitHub Pages repository prefix', () => {
+test('legacy subject links preserve the GitHub Pages repository prefix', () => {
   for (const module of visibleModules) {
     assert.equal(redirect(module.directory).destination,
       `https://example.github.io/precision-dental/${module.directory}/index.html`);
@@ -135,16 +98,43 @@ test('invalid subject IDs cannot redirect outside the site', () => {
   }
 });
 
+test('production homepage exposes all subject details and friendly routes in HTML', async () => {
+  const site = path.join(root, '_site');
+  const html = await readFile(path.join(site, 'index.html'), 'utf8');
+  assert.match(html, /Explore 200 lectures across 9 subjects/);
+  assert.doesNotMatch(html, /\{\{(?:SUBJECT_CARDS|TOTAL_LECTURES|SUBJECT_COUNT)\}\}/);
+  for (const item of subjects) {
+    assert.ok(html.includes(`href="./${item.slug}/"`), `${item.name}: missing friendly route`);
+    assert.ok(html.includes(escapeHtml(item.name)), `${item.name}: missing static name`);
+    assert.ok(html.includes(item.description), `${item.name}: missing static description`);
+  }
+});
+
+test('each subject has a branded landing page linking to its production app', async () => {
+  const site = path.join(root, '_site');
+  for (const item of subjects) {
+    const pageDirectory = path.join(site, item.slug);
+    const page = await readFile(path.join(pageDirectory, 'index.html'), 'utf8');
+    assert.ok(page.includes(`<title>${escapeHtml(item.name)} | Precision Dental</title>`));
+    assert.ok(page.includes(item.description));
+    assert.ok(page.includes(`../${item.directory}/index.html`));
+    assert.match(page, /aria-label="Breadcrumbs"/);
+    assert.match(page, /For educational purposes only/);
+    for (const asset of ['../landing.css', '../site.css', '../theme.js']) {
+      assert.ok(existsSync(path.resolve(pageDirectory, asset)), `${item.name}: missing ${asset}`);
+    }
+  }
+});
+
 test('production artifact contains every module and no source/dependency archives', async () => {
   const site = path.join(root, '_site');
   assert.ok(existsSync(path.join(site, '.nojekyll')), 'Run the complete build first');
-  for (const file of ['index.html', 'subject.html', 'lunch.js', 'landing.css']) {
+  for (const file of ['index.html', 'subject.html', 'lunch.js', 'landing.css', 'site.css', 'theme.js', 'subjects.json']) {
     assert.ok(existsSync(path.join(site, file)), `Missing ${file}`);
   }
   for (const module of modules) {
     const directory = path.join(site, module.directory);
     const html = await readFile(path.join(directory, 'index.html'), 'utf8');
-    // Check Vite's generated entry asset references, not external/CDN URLs.
     for (const match of html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)=["']([^"']+)["']/g)) {
       const reference = match[1];
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(reference)) continue;

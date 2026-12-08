@@ -10,8 +10,49 @@ import { migrateLegacyMechanicsHtml, migrateLegacyViteConfig, migrateThreeSource
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(root, '_site');
 const modules = JSON.parse(await readFile(path.join(root, 'scripts/modules.json'), 'utf8'));
+const subjects = JSON.parse(await readFile(path.join(root, 'subjects.json'), 'utf8'));
 const ignored = new Set(['node_modules', '.git', 'dist', '__MACOSX', '.vite']);
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
+function renderSubjectCards() {
+  const cards = subjects.map(subject => {
+    const name = escapeHtml(subject.name);
+    const description = escapeHtml(subject.description);
+    const slug = escapeHtml(subject.slug);
+    const count = escapeHtml(subject.lectures);
+    return `        <article class="subject-card">
+          <a class="subject-card-link" href="./${slug}/">
+            <span class="card-topline"><span class="card-count">${count} ${subject.lectures === 1 ? 'lecture' : 'lectures'}</span><span class="card-mark" aria-hidden="true">+</span></span>
+            <h3>${name}</h3>
+            <p>${description}</p>
+            <span class="card-action">Explore subject <span aria-hidden="true">→</span></span>
+          </a>
+        </article>`;
+  }).join('\n');
+
+  const totalLectures = subjects.reduce((total, subject) => total + subject.lectures, 0);
+  return { cards, totalLectures };
+}
+
+function renderSubjectLanding(template, subject) {
+  const values = {
+    '{{NAME}}': escapeHtml(subject.name),
+    '{{DESCRIPTION}}': escapeHtml(subject.description),
+    '{{DIRECTORY}}': escapeHtml(subject.directory),
+    '{{LECTURES}}': escapeHtml(subject.lectures),
+    '{{LECTURE_LABEL}}': subject.lectures === 1 ? 'lecture' : 'lectures'
+  };
+  return Object.entries(values).reduce((html, [placeholder, value]) => html.replaceAll(placeholder, value), template);
+}
 
 function npm(args, cwd) {
   // Use cmd explicitly on Windows because npm is normally a .cmd shim.
@@ -124,13 +165,53 @@ try {
   for (const module of modules) {
     await resolveModuleSource(root, module);
   }
+  const visibleModuleDirectories = new Set(
+    modules.filter(module => module.includeInLanding !== false).map(module => module.directory)
+  );
+  const subjectSlugs = new Set();
+  for (const subject of subjects) {
+    if (!visibleModuleDirectories.has(subject.directory)) {
+      throw new Error(`No visible production module is mapped for ${subject.name}`);
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(subject.slug) || subjectSlugs.has(subject.slug)) {
+      throw new Error(`Invalid or duplicate subject URL slug: ${subject.slug}`);
+    }
+    subjectSlugs.add(subject.slug);
+  }
+  const homeTemplate = await readFile(path.join(root, 'index.html'), 'utf8');
+  const cardMarker = '<!-- SUBJECT_CARDS -->';
+  if (homeTemplate.split(cardMarker).length !== 2) {
+    throw new Error('Homepage must contain exactly one SUBJECT_CARDS marker');
+  }
+  const { cards, totalLectures } = renderSubjectCards();
+  const homePage = homeTemplate
+    .replace(cardMarker, cards)
+    .replaceAll('{{TOTAL_LECTURES}}', String(totalLectures))
+    .replaceAll('{{SUBJECT_COUNT}}', String(subjects.length));
+  if (/\{\{(?:SUBJECT_CARDS|TOTAL_LECTURES|SUBJECT_COUNT)\}\}/.test(homePage)) {
+    throw new Error('Homepage still has unrendered subject catalogue placeholders');
+  }
+  const subjectTemplate = await readFile(path.join(root, 'subject-page.html'), 'utf8');
+  const requiredPlaceholders = ['{{NAME}}', '{{DESCRIPTION}}', '{{DIRECTORY}}', '{{LECTURES}}', '{{LECTURE_LABEL}}'];
+  if (!requiredPlaceholders.every(placeholder => subjectTemplate.includes(placeholder))) {
+    throw new Error('Subject page template is missing its required placeholders');
+  }
   if (!existsSync(path.join(root, 'scripts/node_modules/@tailwindcss/cli/package.json'))) {
     npm(['ci', '--prefix', 'scripts', '--no-audit', '--no-fund'], root);
   }
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
-  for (const file of ['index.html', 'lunch.js', 'subject.html']) {
+  for (const file of ['lunch.js', 'subject.html', 'subjects.json', 'site.css', 'theme.js']) {
     await cp(path.join(root, file), path.join(output, file));
+  }
+  await writeFile(path.join(output, 'index.html'), homePage);
+  for (const subject of subjects) {
+    const directory = path.join(output, subject.slug);
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      path.join(directory, 'index.html'),
+      renderSubjectLanding(subjectTemplate, subject)
+    );
   }
   npm(['exec', '--prefix', 'scripts', '--', 'tailwindcss', '-i', 'scripts/landing.css', '-o', '_site/landing.css', '--minify'], root);
   for (const module of modules) await buildModule(module);

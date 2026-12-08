@@ -6,7 +6,7 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-887 files. Regenerate after adding lectures or other files.
+891 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
@@ -1192,5 +1192,9 @@ website/
 +-- lunch.js
 +-- README.md
 +-- REPOSITORY_CONTENTS.md
-\-- subject.html
++-- site.css
++-- subject-page.html
++-- subject.html
++-- subjects.json
+\-- theme.js
 ```

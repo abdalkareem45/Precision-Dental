@@ -17,17 +17,28 @@ after(async () => {
   await server?.close();
 });
 
-test('landing page uses compiled styles and accessible links on mobile', { timeout: 45_000 }, async () => {
+test('homepage and subject hubs are responsive, searchable, and share theme preference', { timeout: 45_000 }, async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     await page.goto(`${server.origin}${previewPrefix}index.html`);
-    assert.equal(await page.locator('#subjects-grid > a').count(), 9);
+    assert.equal(await page.locator('#subjects-grid > .subject-card').count(), 9);
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(250, 248, 243)');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
-    const endodontics = page.locator('#subjects-grid > a').filter({ hasText: 'Endodontics' });
+    await page.getByRole('searchbox', { name: 'Search subjects' }).fill('trauma');
+    assert.equal(await page.locator('#subjects-grid > .subject-card:visible').count(), 2);
+    await page.getByRole('searchbox', { name: 'Search subjects' }).clear();
+    const endodontics = page.locator('.subject-card-link').filter({ hasText: 'Endodontics' });
     await endodontics.focus();
     await page.keyboard.press('Enter');
     await page.getByRole('heading', { name: 'Endodontics', exact: true }).waitFor();
+    assert.match(new URL(page.url()).pathname, /\/endodontics\/$/);
+    assert.equal(await page.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link', { name: 'Endodontics' }).getAttribute('aria-current'), 'page');
+
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+    assert.equal(await page.locator('.subject-next').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(9, 23, 53)');
+    await page.goto(`${server.origin}${previewPrefix}index.html`);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
   } finally {
     await page.close();
   }

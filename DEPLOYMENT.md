@@ -56,11 +56,15 @@ Prosthodontics combines Lectures 1–3, the interactive Lectures 4–10, and twe
 atlas modules covering Lectures 11–23. Each of its 22 modules has an individual
 lecture link; Lectures 13–14 share one combined module.
 
-The landing page is `index.html`, loading `./lunch.js` before `</body>`. Its
-keyboard-accessible subject links open `subject.html?id=LAUNCH_CODE`, which
-validates the ID and redirects to `./LAUNCH_CODE/index.html`. Links retain the
-repository prefix on project Pages. Landing-page Tailwind styles are compiled
-locally into `_site/landing.css`, not loaded from the development CDN.
+The homepage is `index.html`; the build renders its nine searchable subject cards
+and catalog-derived lecture totals from `subjects.json` into static HTML. Each card
+links to a branded subject overview at a readable route such as
+`/crown-and-bridge/`, generated from `subject-page.html`. Those pages link to the
+existing app directories. The legacy `subject.html?id=LAUNCH_CODE` shortcut remains
+available and validates IDs before redirecting. Relative links retain the repository
+prefix on project Pages. Tailwind styles are compiled locally into
+`_site/landing.css`; shared site styles and theme controls are published as
+`site.css` and `theme.js`.
 
 ## Prerequisites
 
@@ -139,6 +143,18 @@ _site/
   lunch.js
   landing.css
   subject.html
+  subjects.json
+  site.css
+  theme.js
+  crown-and-bridge/index.html
+  endodontics/index.html
+  oral-medicine/index.html
+  oral-surgery/index.html
+  orthodontics/index.html
+  pediatric-dentistry/index.html
+  periodontics/index.html
+  preventive-dentistry/index.html
+  prosthodontics/index.html
   f367df11cf62a3147e0a171e3f35c4a0333a68f9/index.html
   endo-1-main/index.html
   fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160/index.html
@@ -236,11 +252,10 @@ after the initial install, restart the language server if resolution is stale.
 
 ## Review and commit the source inventory
 
-This extracted workspace currently has no `.git` directory. Do not run staging,
-commit, or push commands here until it is associated with the intended Git
-repository. No repository initialization, remote creation, or push is performed
-by the preparation/build/inventory workflow. Decide the intended repository and
-visibility separately; public repositories expose committed source and history.
+This project is already associated with its intended GitHub repository. Before
+publishing, verify the current branch and remote and review the exact staged diff.
+Do not initialize another repository or change the remote as part of routine
+deployment.
 
 Generate the intended-source inventory after source/documentation changes:
 
@@ -260,7 +275,7 @@ remote, then stage these explicit paths (the space in `oral surgery` is quoted):
 git --no-optional-locks status
 git --no-pager branch --show-current
 git --no-pager remote -v
-git add -- index.html lunch.js subject.html .gitignore README.md DEPLOYMENT.md REPOSITORY_CONTENTS.md scripts .github .zed crown endo-1-main "oral surgery" oral-med-12-main orthodontics-main peidatiric-10-main perio-1-2-3-4-5-6-7-8--main prevention-1-9--main pros-main
+git add -- index.html lunch.js subject.html subject-page.html subjects.json site.css theme.js .gitignore README.md DEPLOYMENT.md REPOSITORY_CONTENTS.md scripts .github .zed crown endo-1-main "oral surgery" oral-med-12-main orthodontics-main peidatiric-10-main perio-1-2-3-4-5-6-7-8--main prevention-1-9--main pros-main
 git --no-pager diff --cached --stat
 git --no-pager diff --cached --name-status
 git --no-pager diff --cached
@@ -293,10 +308,9 @@ GIT_EDITOR=true git commit -m "Track extracted dental module sources"
 
 The `GIT_EDITOR=true` prefix is POSIX/Git Bash syntax. In PowerShell, set
 `$env:GIT_EDITOR = 'true'` before invoking the same `git commit` command without
-the prefix. No push is required for the local inventory/documentation task.
-For a later authorized deployment, confirm the destination remote and branch
-before pushing. The workflow listens to `main`; if your deployment branch differs,
-update `on.push.branches` in `.github/workflows/deploy.yml` deliberately.
+the prefix. A push to `main` triggers the GitHub Pages build and deployment
+workflow; verify the workflow's build and deploy jobs before treating the update
+as live.
 
 ### First-time Git setup (optional)
 
@@ -323,9 +337,6 @@ For an existing linked repository, after reviewing the branch and remote:
 ```sh
 git push -u origin HEAD
 ```
-
-No Git initialization, commit, push, or remote deployment has been performed by
-this workspace update.
 
 ## Enable Pages and deploy
 
