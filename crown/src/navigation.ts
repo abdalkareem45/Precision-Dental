@@ -1,9 +1,9 @@
 import { VIRTUAL_LAB_LECTURES, type LectureId } from './lectures/virtual-lab/registry';
 
 export const FOUNDATION_LECTURES = [
-  { id: 'lec1', title: 'Crown & Bridge Fundamentals', numberLabel: 'Lecture 1', summary: 'Crowns, bridges, terminology, and consequences of tooth loss.' },
-  { id: 'lec2', title: 'Evaluation of Abutment Teeth', numberLabel: 'Lecture 2', summary: 'Crown form, root configuration, axial tilt, and root surface areas.' },
-  { id: 'lec3', title: "Periodontal Support & Ante’s Law", numberLabel: 'Lecture 3', summary: 'Periodontal support, PDL stress, Ante’s Law, and clinical cases.' },
+  { id: 'lec1', title: 'Foundations of Fixed Prosthodontics & Tooth Loss Sequelae', numberLabel: 'Lecture 1', summary: 'Fixed prosthodontic restorations, bridge terminology, and the consequences of unreplaced tooth loss.' },
+  { id: 'lec2', title: 'Fixed Partial Dentures: Indications, Contraindications & Bridge Designs', numberLabel: 'Lecture 2', summary: 'FPD indications, contraindications, tooth reduction, force transmission, and bridge designs.' },
+  { id: 'lec3', title: 'Evaluation & Selection of Abutment Teeth', numberLabel: 'Lecture 3', summary: 'Abutment evaluation, root configuration, crown-to-root ratios, and Ante’s Law.' },
 ] as const;
 
 export const CROWN_LECTURES = [...FOUNDATION_LECTURES, ...VIRTUAL_LAB_LECTURES];

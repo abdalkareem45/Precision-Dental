@@ -327,6 +327,9 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       assert.deepEqual(await select.locator('option').evaluateAll(options => options.map(option => option.value)), ['overview', ...expectedIds]);
       assert.equal(await page.locator('main a').count(), 12);
       for (const lecture of CROWN_LECTURES) assert.equal(await page.locator(`main a[href="${lectureHash(lecture.id)}"]`).count(), 1);
+      for (const lecture of CROWN_LECTURES.slice(0, 3)) {
+        await page.getByRole('heading', { level: 2, name: lecture.title, exact: true }).waitFor();
+      }
       await noOverflow(page, 'Overview');
 
       const foundations = [
