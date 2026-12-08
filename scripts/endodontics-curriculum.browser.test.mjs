@@ -525,6 +525,6 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
   await navigation(page).getByRole('link', { name: 'Endodontics', exact: true }).click();
   await page.getByRole('heading', { level: 1, name: 'Endodontics', exact: true }).waitFor();
   await navigation(page).getByRole('link', { name: 'All subjects', exact: true }).click();
-  await page.locator('#subjects-grid > a').first().waitFor();
+  await page.locator('#subjects-grid .subject-card-link').first().waitFor();
   assert.equal(new URL(page.url()).pathname, `${previewPrefix}index.html`);
 });
