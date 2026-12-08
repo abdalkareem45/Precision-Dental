@@ -6,7 +6,7 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-891 files. Regenerate after adding lectures or other files.
+950 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
@@ -18,6 +18,11 @@ website/
 +-- crown/
 |   +-- public/
 |   |   \-- assets/
+|   |       +-- aistudio/
+|   |       |   +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
+|   |       |   +-- Lect_1_crown_and_brige_4ba1d4a2.pdf
+|   |       |   +-- Lect_2_crown_and_bridge__b5d3a6bf.pdf
+|   |       |   \-- Lect_3_crown_and_bridge__40783020.pdf
 |   |       \-- crown-virtual-lab/
 |   |           +-- Bite_Registration_a32164be.pdf
 |   |           +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
@@ -69,6 +74,35 @@ website/
 |   |   |       +-- README.md
 |   |   |       +-- registry.ts
 |   |   |       \-- sourcePdfs.ts
+|   |   +-- provided-lectures/
+|   |   |   +-- components/
+|   |   |   |   +-- dental3d/
+|   |   |   |   |   +-- ThreeViewport.tsx
+|   |   |   |   |   \-- toothGeometry.ts
+|   |   |   |   +-- lecture1/
+|   |   |   |   |   +-- BridgeAnatomy3DSandbox.tsx
+|   |   |   |   |   +-- CrownTypes3DSandbox.tsx
+|   |   |   |   |   \-- Lecture1Sandboxes2D.tsx
+|   |   |   |   +-- lecture2/
+|   |   |   |   |   +-- BridgeDesigns3DSandbox.tsx
+|   |   |   |   |   +-- Lecture2Sandboxes2D.tsx
+|   |   |   |   |   \-- ToothReduction3DSandbox.tsx
+|   |   |   |   +-- lecture3/
+|   |   |   |   |   +-- CrownRootRatio3DSandbox.tsx
+|   |   |   |   |   +-- Lecture3Sandboxes2D.tsx
+|   |   |   |   |   \-- RootConfig3DSandbox.tsx
+|   |   |   |   +-- PrecisionLogo.tsx
+|   |   |   |   +-- QuizModule.tsx
+|   |   |   |   \-- SandboxShell.tsx
+|   |   |   +-- data/
+|   |   |   |   +-- lecture1Data.ts
+|   |   |   |   +-- lecture2Data.ts
+|   |   |   |   \-- lecture3Data.ts
+|   |   |   +-- types/
+|   |   |   |   \-- lecture.ts
+|   |   |   +-- App.tsx
+|   |   |   +-- index.css
+|   |   |   \-- main.tsx
 |   |   +-- App.tsx
 |   |   +-- Foundations.tsx
 |   |   +-- index.css
@@ -1070,6 +1104,11 @@ website/
 +-- pros-main/
 |   +-- public/
 |   |   \-- assets/
+|   |       +-- aistudio/
+|   |       |   +-- ElevenLabs_image_gpt-image-2-5-sunburst_A_brand_guideli_2026-10-13T17_08_46_a60636c3.png
+|   |       |   +-- prosthodontic_1_3ee1212e.pdf
+|   |       |   +-- prosthodontic_2_7f957f19.pdf
+|   |       |   \-- prosthodontic_3_61155c75.pdf
 |   |       +-- prostho-atlas/
 |   |       |   +-- pros_11_8ae85f39.pdf
 |   |       |   +-- pros_12_ace8d69e.pdf
@@ -1141,6 +1180,44 @@ website/
 |   |   |   +-- Lec21Attachments.tsx
 |   |   |   +-- Lec22Geriatric.tsx
 |   |   |   \-- Lec23NeutralZone.tsx
+|   |   +-- provided-lectures/
+|   |   |   +-- components/
+|   |   |   |   +-- three/
+|   |   |   |   |   +-- dentalGeometry.ts
+|   |   |   |   |   +-- dentalMaterials.ts
+|   |   |   |   |   \-- ThreeViewport.tsx
+|   |   |   |   +-- BrandMark.tsx
+|   |   |   |   \-- SandboxShell.tsx
+|   |   |   +-- lectures/
+|   |   |   |   +-- lecture1/
+|   |   |   |   |   +-- AcpWorksheet2D.tsx
+|   |   |   |   |   +-- AtwoodBoneLoss2D.tsx
+|   |   |   |   |   +-- Lecture1View.tsx
+|   |   |   |   |   +-- MandibleResorption3D.tsx
+|   |   |   |   |   +-- MaxillaMorphology3D.tsx
+|   |   |   |   |   +-- MaxillomandibularCases2D.tsx
+|   |   |   |   |   \-- PanoramicCaliper2D.tsx
+|   |   |   |   +-- lecture2/
+|   |   |   |   |   +-- ClassIIAnterior2D.tsx
+|   |   |   |   |   +-- ClassIIIAnterior2D.tsx
+|   |   |   |   |   +-- CrossArchInterchange3D.tsx
+|   |   |   |   |   +-- FmaNeutralZone2D.tsx
+|   |   |   |   |   +-- JawRelationsQuiz2D.tsx
+|   |   |   |   |   +-- Lecture2View.tsx
+|   |   |   |   |   \-- ResorptionVectors3D.tsx
+|   |   |   |   \-- lecture3/
+|   |   |   |       +-- ForceFrenalBiomechanics2D.tsx
+|   |   |   |       +-- KellySyndrome3D.tsx
+|   |   |   |       +-- Lecture3View.tsx
+|   |   |   |       +-- OcclusalModification2D.tsx
+|   |   |   |       +-- SingleDentureMaterials3D.tsx
+|   |   |   |       +-- SingleDentureWorkflow2D.tsx
+|   |   |   |       \-- ToothMaterialMatrix2D.tsx
+|   |   |   +-- types/
+|   |   |   |   \-- lecture.ts
+|   |   |   +-- App.tsx
+|   |   |   +-- index.css
+|   |   |   \-- main.tsx
 |   |   +-- types/
 |   |   |   \-- lecture.ts
 |   |   +-- utils/

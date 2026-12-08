@@ -1,7 +1,7 @@
 # Precision Dental — Crown & Bridge
 
-This maintained subject combines the three original lectures with nine imported
-virtual simulation modules. No backend or API key is required. Source is built
+This maintained subject combines the three supplied interactive lectures with
+nine virtual simulation modules. No backend or API key is required. Source is built
 with React, TypeScript, Tailwind, Three.js and Zustand; only static output is
 published by the shared GitHub Pages workflow.
 
@@ -12,9 +12,9 @@ All links use the unchanged public subject directory
 
 | Hash | Topic |
 | --- | --- |
-| `#lecture-1` | Crown & Bridge fundamentals |
-| `#lecture-2` | Evaluation of abutment teeth |
-| `#lecture-3` | Periodontal support & Ante's Law |
+| `#lecture-1` | Fixed prosthodontics foundations and tooth-loss sequelae |
+| `#lecture-2` | Fixed partial denture indications and bridge designs |
+| `#lecture-3` | Evaluation and selection of abutment teeth |
 | `#lecture-4` | FPD biomechanics |
 | `#lecture-5` | Bridge retainers and tooth preparation |
 | `#lecture-6` | Pontics, ridge assessment and connectors |
@@ -30,10 +30,11 @@ set of lectures. The supplied numbering includes split 7A/7B and 10A/10B; no
 Lectures 8 or 9 were supplied. Empty or unknown hashes open the overview.
 
 `src/App.tsx` owns navigation and titles; `src/navigation.ts` is the combined
-registry. Original lecture content is preserved in `src/Foundations.tsx` with
-parent-controlled lecture selection. New code lives under
-`src/lectures/virtual-lab/`; PDF links use `import.meta.env.BASE_URL` and assets in
-`public/assets/crown-virtual-lab/`. Source PDFs retain their original wording.
+registry. The supplied Lectures 1–3 live in `src/provided-lectures/` and keep
+their own hash-addressable lecture links. The nine virtual labs live under
+`src/lectures/virtual-lab/`; their PDF links use `import.meta.env.BASE_URL` and
+assets in `public/assets/crown-virtual-lab/`. Uploaded source PDFs are retained
+in `public/assets/aistudio/`.
 
 Each imported module has a 3D model, four 2D sandboxes, ten visual modules,
 a four-question quiz, and a source PDF. Progress is saved locally when browser

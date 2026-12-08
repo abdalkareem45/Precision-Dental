@@ -4,8 +4,10 @@ import { LECTURES as STUDIO_LECTURES } from './lectures/simulation-studio/data/l
 import { LECTURES_CATALOG } from './data/lecturesCatalog';
 import type { LectureId as AtlasLectureId, LectureModuleProps } from './types/lecture';
 
-const Foundations = lazy(() => import('./App'));
 const SimulationStudio = lazy(() => import('./lectures/simulation-studio/App'));
+const ProvidedLecture1 = lazy(() => import('./provided-lectures/lectures/lecture1/Lecture1View').then(module => ({ default: module.Lecture1View })));
+const ProvidedLecture2 = lazy(() => import('./provided-lectures/lectures/lecture2/Lecture2View').then(module => ({ default: module.Lecture2View })));
+const ProvidedLecture3 = lazy(() => import('./provided-lectures/lectures/lecture3/Lecture3View').then(module => ({ default: module.Lecture3View })));
 const ATLAS_COMPONENTS: Record<AtlasLectureId, LazyExoticComponent<ComponentType<LectureModuleProps>>> = {
   'lec-11': lazy(() => import('./lectures/Lec11Retention')),
   'lec-12': lazy(() => import('./lectures/Lec12StabilitySupport')),
@@ -35,10 +37,15 @@ type LectureNavigationItem = {
 };
 
 const foundations = [
-  { id: 'lecture-1', number: 1, title: 'ACP Classification', summary: 'Classification of the completely edentulous patient, diagnostic criteria, bone assessment, clinical cases, and knowledge checks.', legacyId: 'lec1' },
-  { id: 'lecture-2', number: 2, title: 'Single Complete Dentures', summary: 'Material selection, occlusal modification, clinical workflows, stress and wear, and prognosis.', legacyId: 'lec2' },
-  { id: 'lecture-3', number: 3, title: 'Abnormal Jaw Relations & Kelly’s Syndrome', summary: 'Class II and III discrepancies, combination syndrome, occlusion, fracture risk, and clinical simulations.', legacyId: 'lec3' },
-];
+  { id: 'lecture-1', number: 1, title: 'Classification of Completely Edentulous Patients', summary: 'Explore ACP diagnostic criteria, mandibular bone height, maxillary ridge morphology, muscle attachments, and maxillomandibular relationships.' },
+  { id: 'lecture-2', number: 2, title: 'Ridge Relationships & Abnormal Jaw Relations', summary: 'Study ridge resorption, jaw relationships, anterior tooth arrangement, cross-arch interchange, and neutral-zone concepts.' },
+  { id: 'lecture-3', number: 3, title: 'Single Complete Denture & Kelly’s Syndrome', summary: 'Explore Kelly’s combination syndrome, single-denture materials, occlusal modification, biomechanics, and clinical workflows.' },
+] as const;
+const PROVIDED_LECTURE_COMPONENTS = {
+  'lecture-1': ProvidedLecture1,
+  'lecture-2': ProvidedLecture2,
+  'lecture-3': ProvidedLecture3,
+};
 const lectures: LectureNavigationItem[] = [
   ...foundations,
   ...STUDIO_LECTURES.map(lecture => ({
@@ -89,6 +96,7 @@ export default function SubjectApp() {
   const foundation = foundations.find(item => item.id === lecture?.id);
   const studio = STUDIO_LECTURES.find(item => item.id === lecture?.id);
   const atlasLecture = LECTURES_CATALOG.find(item => item.id === lecture?.id);
+  const ProvidedLecture = foundation ? PROVIDED_LECTURE_COMPONENTS[foundation.id] : null;
   const AtlasComponent = atlasLecture ? ATLAS_COMPONENTS[atlasLecture.id] : null;
   const tabStripRef = useRef<HTMLDivElement | null>(null);
   const selectedLinkRef = useRef<HTMLAnchorElement | null>(null);
@@ -106,11 +114,6 @@ export default function SubjectApp() {
     window.scrollTo({ top: 0, behavior: 'instant' });
     selectedLinkRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }, [lecture]);
-
-  const selectFoundation = useCallback((id: string) => {
-    const next = foundations.find(item => item.legacyId === id);
-    if (next) window.location.hash = next.id;
-  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -189,7 +192,14 @@ export default function SubjectApp() {
 
       <Suspense fallback={<p role="status" className="p-8 text-center">Loading lecture…</p>}>
         {foundation ? (
-          <Foundations lectureId={foundation.legacyId} onLectureChange={selectFoundation} />
+          <main className="mx-auto w-full max-w-[1440px] px-3 py-5 sm:px-6 sm:py-7">
+            <div className="mb-6">
+              <p className="text-sm font-bold text-maxblue">Lecture {foundation.number}</p>
+              <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{foundation.title}</h1>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">{foundation.summary}</p>
+            </div>
+            {ProvidedLecture && <ProvidedLecture theme={isDark ? 'dark' : 'light'} />}
+          </main>
         ) : studio ? (
           <main>
             <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

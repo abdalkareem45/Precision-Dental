@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
 import { CROWN_LECTURES, isFoundation, isVirtualLab, lectureHash, pageFromHash, type CrownPage } from './navigation';
 
-const Foundations = lazy(() => import('./Foundations'));
+const CrownLectureStudio = lazy(() => import('./provided-lectures/App'));
 const VirtualLab = lazy(() => import('./lectures/virtual-lab/App'));
 
 export default function App() {
@@ -34,7 +34,7 @@ export default function App() {
           <div>
             <a href="#" onClick={event => { event.preventDefault(); selectPage('overview'); }}
               className="rounded font-bold text-[#DFC17B] focus-visible:outline-2 focus-visible:outline-white">Precision Dental · Crown &amp; Bridge</a>
-            <p className="mt-1 text-xs text-slate-200">{CROWN_LECTURES.length} learning modules · Original lectures and virtual simulation lab</p>
+            <p className="mt-1 text-xs text-slate-200">{CROWN_LECTURES.length} learning modules · Interactive lectures and virtual simulation lab</p>
           </div>
           <a href="../index.html" className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white">
             <ArrowLeft size={14} aria-hidden="true" /> All subjects
@@ -57,7 +57,7 @@ export default function App() {
         {page === 'overview' ? (
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
             <h1 className="text-3xl font-extrabold">Crown &amp; Bridge</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">Choose one of {CROWN_LECTURES.length} learning modules. The original Lectures 1–3 are preserved alongside nine new simulation modules. Source labels include split lectures 7A/7B and 10A/10B; Lectures 8 and 9 were not supplied.</p>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">Choose one of {CROWN_LECTURES.length} learning modules, including the newly supplied Lectures 1–3 and nine interactive simulation modules. Source labels include split lectures 7A/7B and 10A/10B; Lectures 8 and 9 were not supplied.</p>
             <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {CROWN_LECTURES.map(lecture => (
                 <a key={lecture.id} href={lectureHash(lecture.id)} onClick={event => { event.preventDefault(); selectPage(lecture.id); }}
@@ -74,7 +74,7 @@ export default function App() {
           </div>
         ) : (
           <Suspense fallback={<p role="status" className="p-8 text-center">Loading lecture…</p>}>
-            {isFoundation(page) && <Foundations lectureId={page} onSelectLecture={selectPage} />}
+            {isFoundation(page) && <CrownLectureStudio />}
             {isVirtualLab(page) && <VirtualLab key={page} lectureId={page} onSelectLecture={selectPage} />}
           </Suspense>
         )}

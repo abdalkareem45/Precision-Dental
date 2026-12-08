@@ -330,23 +330,26 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       await noOverflow(page, 'Overview');
 
       const foundations = [
-        { number: 1, title: 'Lecture 1: Crown & Bridge Fundamentals', initial: 'Prosthodontics & Its Branches', button: '4. Bridges & Components', next: 'Fixed Partial Denture (Bridge)' },
-        { number: 2, title: 'Lecture 2: Evaluation of Abutment Teeth', initial: 'Evaluation of Abutment Teeth', button: '3. Axial Tilt Simulator', next: 'Axial Tilt Simulator' },
-        { number: 3, title: "Lecture 3: Periodontal Support & Ante's Law", initial: 'Gingivo-Periodontal Complex', button: '2. PDL Stress Visualizer', next: 'PDL Stress Visualizer' },
+        { number: 1, title: 'Foundations of Fixed Prosthodontics & Tooth Loss Sequelae' },
+        { number: 2, title: 'Fixed Partial Dentures: Indications, Contraindications & Bridge Designs' },
+        { number: 3, title: 'Evaluation & Selection of Abutment Teeth' },
       ];
       for (const item of foundations) {
         await page.goto(`${subjectUrl}#lecture-${item.number}`, { waitUntil: 'domcontentloaded' });
-        await page.getByRole('heading', { level: 2, name: item.title, exact: true }).waitFor();
-        await page.getByRole('heading', { level: 3, name: item.initial, exact: true }).waitFor();
+        await page.getByRole('heading', { level: 1, name: item.title, exact: true }).waitFor();
         assert.equal(await select.inputValue(), `lec${item.number}`);
-        await page.getByRole('button', { name: item.button, exact: true }).click();
-        await page.getByRole('heading', { level: 3, name: item.next, exact: true }).waitFor();
-        if (item.number > 1) {
-          await page.getByRole('slider').press('End');
-          await page.getByText(item.number === 2 ? /Severe angulation\. High risk/ : 'High Stress / Overload', { exact: item.number === 3 }).waitFor();
+        const lectureNavigation = page.getByRole('navigation', { name: viewport.width >= 768 ? 'Lectures' : 'Lecture selection', exact: true });
+        for (const lecture of foundations) {
+          const link = lectureNavigation.getByRole('link', { name: `Lecture ${lecture.number}`, exact: true });
+          assert.equal(await link.getAttribute('href'), `#lecture-${lecture.number}`);
+          assert.equal(await link.getAttribute('aria-current'), lecture.number === item.number ? 'page' : null);
         }
-        assert.equal(new URL(page.url()).hash, `#lecture-${item.number}`, 'Subsection controls preserve original lecture hashes');
-        await noOverflow(page, `Original lecture ${item.number}`);
+        const nextLecture = foundations[item.number % foundations.length];
+        await lectureNavigation.getByRole('link', { name: `Lecture ${nextLecture.number}`, exact: true }).click();
+        await page.getByRole('heading', { level: 1, name: nextLecture.title, exact: true }).waitFor();
+        assert.equal(new URL(page.url()).hash, `#lecture-${nextLecture.number}`);
+        assert.equal(await select.inputValue(), `lec${nextLecture.number}`);
+        await noOverflow(page, `New lecture ${item.number}`);
       }
 
       for (const [index, lecture] of LECTURES.entries()) {

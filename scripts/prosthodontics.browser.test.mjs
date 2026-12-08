@@ -282,24 +282,21 @@ async function assessment(page, lecture, data, negative = false) {
 }
 
 async function legacy(page, mobile) {
-  for (const number of [1, 2, 3]) {
+  const lectures = [
+    { number: 1, title: 'Classification of Completely Edentulous Patients', section: 'Objective Diagnostic Criteria & Class I–IV Staging' },
+    { number: 2, title: 'Ridge Relationships & Abnormal Jaw Relations', section: 'Resorption Pathways, Skeletal vs. Dental Classes & Cross-Bite Setup' },
+    { number: 3, title: 'Single Complete Denture & Kelly’s Syndrome', section: 'Occlusal Modification, Kelly’s Combination Syndrome & Material Selection' },
+  ];
+  for (const lecture of lectures) {
+    const { number } = lecture;
     await nav(page).getByRole('link', { name: `Lecture ${number}`, exact: true }).click();
     assert.equal(new URL(page.url()).hash, `#lecture-${number}`);
     await root(page).waitFor({ state: 'detached' });
     assert.equal(await root(page).count(), 0);
-    if (mobile) await button(page, 'Open navigation').click();
-    const sidebar = page.locator('aside:visible');
-    const label = ['Bone Height Lab', 'Material Decision Engine', 'Material Wear & VDO Timeline'][number - 1];
-    await sidebar.getByRole('button', { name: new RegExp(escape(label)) }).click();
-    if (number === 2) {
-      await button(page, 'Opposing Natural').click();
-      await page.getByRole('heading', { name: 'Acrylic with Gold Occlusals', exact: true }).waitFor();
-    } else {
-      await changeRange(page.getByRole('slider').first());
-      await page.getByText(number === 1 ? 'Residual Bone Height: 26 mm' : 'Time elapsed: 10 Years', { exact: true }).waitFor();
-    }
-    assert.equal(new URL(page.url()).hash, `#lecture-${number}`, 'Original topic tools retain parent routing');
-    await noOverflow(page, `${mobile ? 'Mobile' : 'Desktop'} original lecture ${number}`);
+    await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
+    await page.getByRole('heading', { level: 2, name: lecture.section, exact: true }).waitFor();
+    assert.equal(await nav(page).getByRole('link', { name: `Lecture ${number}`, exact: true }).getAttribute('aria-current'), 'page');
+    await noOverflow(page, `${mobile ? 'Mobile' : 'Desktop'} replacement lecture ${number}`);
   }
 }
 
