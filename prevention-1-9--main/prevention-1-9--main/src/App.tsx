@@ -484,22 +484,21 @@ export default function App() {
           type="button"
           onClick={handlePrevLecture}
           disabled={activeLectureId === 1}
+          aria-label="Previous Lecture"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold hover:bg-white/15 disabled:opacity-35"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Previous</span>
+          <span>Previous Lecture</span>
         </button>
 
         <div className="flex min-h-11 items-center gap-2">
-          <span className="hidden sm:inline text-center text-xs font-bold text-[#DFBE72]">
-            Lecture {activeLectureId} of 25
-          </span>
           <button
             type="button"
             onClick={() => setLectureDrawerOpen(true)}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#C9A24B]/70 bg-[#162E6E] px-3 text-xs font-bold text-white hover:border-[#C9A24B] hover:bg-[#1B3A8C]"
+            aria-label={`Choose a lecture, currently Lecture ${activeLectureId} of 25`}
           >
-            <span>All lectures</span>
+            <span>Lecture {activeLectureId} of 25</span>
             <ChevronDown className="h-3.5 w-3.5 text-[#DFBE72]" aria-hidden="true" />
           </button>
         </div>
@@ -508,9 +507,10 @@ export default function App() {
           type="button"
           onClick={handleNextLecture}
           disabled={activeLectureId === 25}
+          aria-label="Next Lecture"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#C9A24B] px-3.5 text-xs font-bold text-[#0B1F4D] hover:bg-[#DFBE72] disabled:opacity-35 disabled:bg-white/10 disabled:text-white"
         >
-          <span>Next</span>
+          <span>Next Lecture</span>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </nav>

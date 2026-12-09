@@ -21,6 +21,12 @@ test('Preventive Dentistry redesign navigates all 25 lectures and preserves them
   assert.equal(await page.locator('main p[lang="ar"]').first().isVisible(), true);
   assert.equal(await page.getByRole('navigation', { name: 'Lecture progress roadmap' }).getByRole('button').count(), 5);
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.getByRole('button', { name: 'Choose a lecture, currently Lecture 1 of 25' }).isVisible(), true);
+  assert.equal(await page.getByRole('button', { name: 'Previous Lecture' }).isVisible(), true);
+  assert.equal(await page.getByRole('button', { name: 'Next Lecture' }).isVisible(), true);
+  await page.setViewportSize({ width: 1280, height: 900 });
+
   const lec1Text = await page.locator('main').innerText();
   assert.equal(/\bSandbox\b/i.test(lec1Text), false, 'Technical jargon "Sandbox" should not appear in Lecture 1');
   assert.equal(/Mark as Studied|Lecture PDF/i.test(await page.getByRole('banner').innerText()), false);
@@ -33,7 +39,7 @@ test('Preventive Dentistry redesign navigates all 25 lectures and preserves them
   await lec1Quiz.locator('fieldset').first().getByRole('button').first().click();
   await lec1Quiz.getByText(/Correct Answer/).waitFor();
 
-  await page.getByRole('button', { name: 'All lectures', exact: true }).click();
+  await page.getByRole('button', { name: 'Choose a lecture, currently Lecture 1 of 25' }).click();
   const drawer = page.getByRole('dialog', { name: 'Choose a lecture' });
   assert.equal(await drawer.getByRole('button', { name: /^LECTURE \d{2}/ }).count(), 25);
   await drawer.getByRole('button', { name: /^LECTURE 10 Health Education & Motivation/ }).click();
@@ -69,9 +75,9 @@ test('Preventive Dentistry redesign navigates all 25 lectures and preserves them
   await page.reload();
   assert.equal(await page.locator('.pd-app').getAttribute('data-theme'), 'light');
 
-  await page.getByRole('button', { name: 'Previous', exact: true }).click();
+  await page.getByRole('button', { name: 'Previous Lecture' }).click();
   await page.waitForURL(/#lecture-24$/);
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Next Lecture' }).click();
   await page.waitForURL(/#lecture-25$/);
   assert.deepEqual(pageErrors, []);
 });
