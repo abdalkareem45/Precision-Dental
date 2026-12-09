@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Search, X, ChevronRight, BookOpen } from 'lucide-react';
-import { LECTURES_DATA } from '../data/lecturesData';
+import { useEffect, useRef, useState } from 'react';
+import { BookOpen, Search, X } from 'lucide-react';
+import { CURRICULUM_LECTURES } from '../data/curriculum';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -8,93 +8,100 @@ interface SearchModalProps {
   onSelectLecture: (id: number) => void;
 }
 
-export const SearchModal: React.FC<SearchModalProps> = ({
-  isOpen,
-  onClose,
-  onSelectLecture,
-}) => {
+export function SearchModal({ isOpen, onClose, onSelectLecture }: SearchModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isOpen && !dialog.open) dialog.showModal();
+    if (!isOpen && dialog.open) dialog.close();
+    if (!isOpen) setSearchTerm('');
+  }, [isOpen]);
 
-  const results = Object.values(LECTURES_DATA).filter((lec) => {
-    const term = searchTerm.toLowerCase().trim();
-    if (!term) return true;
-    return (
-      lec.meta.title.toLowerCase().includes(term) ||
-      lec.meta.arabicTitle.includes(term) ||
-      lec.meta.summary.toLowerCase().includes(term) ||
-      lec.meta.keyTopics.some(t => t.toLowerCase().includes(term)) ||
-      lec.clinicalPearls.some(p => p.title.toLowerCase().includes(term) || p.description.toLowerCase().includes(term))
-    );
-  });
+  const term = searchTerm.toLowerCase().trim();
+  const results = CURRICULUM_LECTURES.filter(lecture =>
+    !term || [
+      lecture.title,
+      lecture.subtitle,
+      lecture.summary,
+      lecture.detail,
+      ...lecture.keywords,
+      ...lecture.takeaways.flatMap(item => [item.title, item.description]),
+    ].some(value => value.toLowerCase().includes(term)),
+  );
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0B1F4D]/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl bg-[#FAF8F3] rounded-2xl shadow-2xl border border-[#E6E8EC] overflow-hidden flex flex-col max-h-[85vh]">
-        {/* Search Input Bar */}
-        <div className="p-4 bg-white border-b border-[#E6E8EC] flex items-center gap-3">
-          <Search className="w-5 h-5 text-[#1B3A8C] shrink-0" />
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="lecture-search-title"
+      onClose={onClose}
+      className="m-auto max-h-[88dvh] w-[min(94dvw,48rem)] max-w-none overflow-hidden rounded-2xl border border-[#C9A24B]/50 bg-[#FAF8F3] p-0 text-[#0B1F4D] shadow-2xl backdrop:bg-[#0B1F4D]/75 dark:bg-[#102563] dark:text-white"
+    >
+      <div className="flex items-center gap-3 border-b border-[#E6E8EC] bg-white p-4 dark:border-white/15 dark:bg-[#162E6E]">
+        <Search className="h-5 w-5 shrink-0 text-[#1B3A8C] dark:text-[#DFBE72]" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <label id="lecture-search-title" htmlFor="lecture-search-input" className="sr-only">Search all 25 lectures</label>
           <input
-            type="text"
-            placeholder="Search keywords (e.g. Stephan curve, Bis-GMA, CPP-ACP, Fluorosis, Vipeholm, Implants)..."
+            id="lecture-search-input"
+            type="search"
+            placeholder="Search lectures, topics, or clinical pearls"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={event => setSearchTerm(event.target.value)}
             autoFocus
-            className="w-full bg-transparent text-sm text-[#0B1F4D] placeholder-slate-400 focus:outline-hidden font-sans font-medium"
+            className="w-full bg-transparent text-sm font-medium text-[#0B1F4D] placeholder-slate-400 outline-none dark:text-white"
           />
-          <button
-            onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-[#E6E8EC]"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
-
-        {/* Search Results List */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-2">
-          {results.length === 0 ? (
-            <div className="text-center py-10 text-slate-400 text-xs">
-              No matching clinical topics found. Try another search term.
-            </div>
-          ) : (
-            results.map((lec) => (
-              <div
-                key={lec.meta.id}
-                onClick={() => {
-                  onSelectLecture(lec.meta.id);
-                  onClose();
-                }}
-                className="p-3.5 rounded-xl bg-white hover:bg-[#FAF8F3] border border-[#E6E8EC] hover:border-[#C9A24B]/40 cursor-pointer transition-all group flex items-start justify-between gap-3 shadow-2xs"
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#0B1F4D] text-[#C9A24B] font-bold text-xs shrink-0 mt-0.5">
-                    {lec.meta.id}
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="font-bold text-xs sm:text-sm text-[#0B1F4D] group-hover:text-[#1B3A8C] truncate">
-                      {lec.meta.title}
-                    </h4>
-                    <p className="text-[11px] text-[#1B3A8C] font-arabic truncate mt-0.5">
-                      {lec.meta.arabicTitle}
-                    </p>
-                    <p className="text-[11px] text-slate-600 line-clamp-2 mt-1 leading-relaxed">
-                      {lec.meta.summary}
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#C9A24B] shrink-0 self-center transition-colors" />
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Footer info */}
-        <div className="p-3 bg-white border-t border-[#E6E8EC] text-[11px] text-slate-500 flex justify-between items-center">
-          <span>Click any lecture to jump straight into its 3D & 2D suite</span>
-          <span className="font-semibold text-[#1B3A8C]">{results.length} Lectures Found</span>
-        </div>
+        <button
+          type="button"
+          onClick={() => dialogRef.current?.close()}
+          aria-label="Close lecture search"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-[#E6E8EC] focus-visible:outline-2 focus-visible:outline-[#C9A24B] dark:text-white/75 dark:hover:bg-white/10"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
       </div>
-    </div>
+
+      <div className="max-h-[68dvh] overflow-y-auto p-4">
+        {results.length === 0 ? (
+          <p className="py-10 text-center text-sm text-slate-500 dark:text-white/65" role="status">
+            No matching topics. Try another search term.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {results.map(lecture => (
+              <li key={lecture.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectLecture(lecture.id);
+                    dialogRef.current?.close();
+                  }}
+                  className="group flex min-h-16 w-full items-center gap-3 rounded-xl border border-[#E6E8EC] bg-white p-3.5 text-left shadow-xs transition-colors hover:border-[#C9A24B]/60 hover:bg-[#FAF8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] dark:border-white/15 dark:bg-[#162E6E] dark:hover:bg-[#1B3A8C]"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0B1F4D] text-xs font-bold text-[#DFBE72]">
+                    {lecture.id}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold text-[#0B1F4D] group-hover:text-[#1B3A8C] dark:text-white">
+                      {lecture.title}
+                    </span>
+                    <span className="mt-1 block line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-white/65">
+                      {lecture.summary}
+                    </span>
+                  </span>
+                  <BookOpen className="h-4 w-4 shrink-0 text-[#C9A24B]" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="flex items-center justify-between border-t border-[#E6E8EC] bg-white px-4 py-3 text-xs dark:border-white/15 dark:bg-[#162E6E]">
+        <span className="text-slate-500 dark:text-white/65">Search the complete Preventive Dentistry curriculum</span>
+        <span className="font-semibold text-[#1B3A8C] dark:text-[#DFBE72]">{results.length} lectures</span>
+      </div>
+    </dialog>
   );
-};
+}

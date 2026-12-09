@@ -81,6 +81,7 @@ export interface LectureData {
   number: number;
   shortLabel: string;
   title: string;
+  arabicTitle: string;
   lecturer: string;
   sourceLabel: string;
   pdfPath: string;

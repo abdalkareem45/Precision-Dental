@@ -41,29 +41,29 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
 
   return (
     <section
-      aria-label="Knowledge Check"
-      className="rounded-2xl border border-[#0B1F4D]/12 dark:border-white/12 bg-white dark:bg-[#0D1E47] p-4 sm:p-6 shadow-sm"
+      aria-label="Board Exam Knowledge Check"
+      className="rounded-2xl border border-[#0B1F4D]/12 dark:border-[#C9A24B]/30 bg-white dark:bg-[#162E6E] p-4 sm:p-6 shadow-sm"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0B1F4D]/10 dark:border-white/10 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0B1F4D]/10 dark:border-white/12 pb-4">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DDB75C]">
-            Formative Knowledge Check
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFBE72]">
+            Board Exam Knowledge Check
           </div>
-          <h3 className="mt-0.5 text-lg font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-            Concept Verification ({answeredCount}/{questions.length} Answered)
-          </h3>
+          <h2 className="mt-0.5 text-lg font-bold text-[#0B1F4D] dark:text-white">
+            Clinical Case Questions ({answeredCount}/{questions.length} Answered)
+          </h2>
         </div>
         <div className="flex items-center gap-3">
           <div
             aria-live="polite"
-            className="font-mono-tabular text-sm font-bold text-[#1B3A8C] dark:text-[#DDB75C]"
+            className="font-mono-tabular text-sm font-bold text-[#1B3A8C] dark:text-[#DFBE72]"
           >
             Score: {correctCount}/{questions.length} ({scorePct}%)
           </div>
           <button
             type="button"
             onClick={() => setAnswers({})}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#07132E] px-3 text-xs font-semibold text-[#0B1F4D] dark:text-[#FAF8F3] hover:border-[#1B3A8C] dark:hover:border-[#DDB75C]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#102563] px-3 text-xs font-semibold text-[#0B1F4D] dark:text-white hover:border-[#1B3A8C] dark:hover:border-[#C9A24B]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset Quiz
@@ -80,10 +80,10 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
           return (
             <fieldset
               key={q.id}
-              className="rounded-xl border border-[#0B1F4D]/10 dark:border-white/10 bg-[#FAF8F3]/80 dark:bg-[#07132E]/70 p-4"
+              className="rounded-xl border border-[#0B1F4D]/10 dark:border-white/15 bg-[#FAF8F3]/80 dark:bg-[#102563] p-4"
             >
-              <legend className="px-1 text-sm font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#DDB75C] mr-1.5">
+              <legend className="px-1 text-sm font-bold text-[#0B1F4D] dark:text-white">
+                <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#DFBE72] mr-1.5">
                   Q{qIdx + 1}.
                 </span>
                 {q.question}
@@ -95,17 +95,17 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
                   const right = opt.id === q.correctOptionId;
 
                   let style =
-                    'border-[#0B1F4D]/15 dark:border-white/15 bg-white dark:bg-[#0D1E47] text-[#0B1F4D] dark:text-[#FAF8F3] hover:border-[#1B3A8C] dark:hover:border-[#DDB75C]';
+                    'border-[#0B1F4D]/15 dark:border-white/15 bg-white dark:bg-[#162E6E] text-[#0B1F4D] dark:text-white hover:border-[#1B3A8C] dark:hover:border-[#C9A24B]';
                   if (isAnswered) {
                     if (right) {
                       style =
-                        'border-emerald-500 bg-emerald-50 text-emerald-950 dark:bg-emerald-950/50 dark:text-emerald-100';
+                        'border-emerald-500 bg-emerald-50 text-emerald-950 dark:bg-emerald-950/60 dark:text-emerald-100';
                     } else if (chosen && !right) {
                       style =
-                        'border-rose-500 bg-rose-50 text-rose-950 dark:bg-rose-950/50 dark:text-rose-100';
+                        'border-rose-500 bg-rose-50 text-rose-950 dark:bg-rose-950/60 dark:text-rose-100';
                     } else {
                       style =
-                        'border-[#0B1F4D]/10 dark:border-white/10 bg-white/50 dark:bg-[#0D1E47]/50 text-[#0B1F4D]/60 dark:text-[#FAF8F3]/60';
+                        'border-[#0B1F4D]/10 dark:border-white/10 bg-white/50 dark:bg-[#162E6E]/55 text-[#0B1F4D]/60 dark:text-[#E6E8EC]/60';
                     }
                   }
 
@@ -137,14 +137,10 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
 
               {isAnswered && (
                 <div
-                  className={`mt-3 rounded-lg px-3 py-2 text-xs leading-relaxed ${
-                    isCorrect
-                      ? 'bg-emerald-100/70 text-emerald-950 dark:bg-emerald-950/60 dark:text-emerald-100'
-                      : 'bg-amber-100/80 text-amber-950 dark:bg-amber-950/50 dark:text-amber-100'
-                  }`}
+                  className="mt-3 rounded-xl border-2 border-[#C9A24B] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#0B1F4D] shadow-xs dark:bg-[#0B1F4D] dark:text-[#E6E8EC]"
                 >
-                  <span className="font-bold">
-                    {isCorrect ? 'Verified: ' : 'Clinical Explanation: '}
+                  <span className={`font-bold ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-[#9A7624] dark:text-[#DFBE72]'}`}>
+                    {isCorrect ? 'Correct · Clinical Explanation: ' : 'Review · Clinical Explanation: '}
                   </span>
                   {q.explanation}
                 </div>
@@ -154,7 +150,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
         })}
       </div>
 
-      <p className="mt-4 text-[11px] text-[#0B1F4D]/65 dark:text-[#FAF8F3]/65">
+      <p className="mt-4 text-[11px] text-[#0B1F4D]/65 dark:text-[#E6E8EC]/75">
         Educational self-check only; quiz scores support lecture revision and do not establish clinical competence.
       </p>
     </section>

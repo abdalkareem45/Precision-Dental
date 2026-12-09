@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   :root {
     --brand-navy: #0B1F4D;
@@ -17,9 +19,97 @@
     overflow-x: hidden;
   }
 
+  html.dark body {
+    background: linear-gradient(180deg, #102563 0%, #1B3A8C 100%);
+    background-attachment: fixed;
+    color: #FFFFFF;
+  }
+
   .font-arabic {
     font-family: 'Tajawal', system-ui, sans-serif;
   }
+}
+
+.pd-app[data-theme="dark"] {
+  background: linear-gradient(180deg, #102563 0%, #1B3A8C 100%);
+  color: #FFFFFF;
+}
+
+.pd-app[data-theme="dark"] main .bg-white {
+  background-color: #162E6E;
+  border-color: rgb(201 162 75 / 26%);
+}
+
+.pd-app[data-theme="dark"] main [class~="bg-[#FAF8F3]"],
+.pd-app[data-theme="dark"] main [class~="bg-[#FAF8F3]/85"],
+.pd-app[data-theme="dark"] main [class~="bg-[#FAF8F3]/80"],
+.pd-app[data-theme="dark"] main [class~="bg-[#FAF8F3]/75"] {
+  background-color: #102563;
+  border-color: rgb(255 255 255 / 16%);
+}
+
+.pd-app[data-theme="dark"] main .bg-slate-50,
+.pd-app[data-theme="dark"] main .bg-slate-100 {
+  background-color: #102563;
+  border-color: rgb(255 255 255 / 14%);
+  color: #E6E8EC;
+}
+
+.pd-app[data-theme="dark"] main [class~="bg-amber-50"],
+.pd-app[data-theme="dark"] main [class~="bg-amber-50/80"],
+.pd-app[data-theme="dark"] main [class~="bg-blue-50"],
+.pd-app[data-theme="dark"] main [class~="bg-blue-50/80"],
+.pd-app[data-theme="dark"] main [class~="bg-emerald-50"],
+.pd-app[data-theme="dark"] main [class~="bg-emerald-50/80"],
+.pd-app[data-theme="dark"] main [class~="bg-pink-50"],
+.pd-app[data-theme="dark"] main [class~="bg-purple-50"],
+.pd-app[data-theme="dark"] main [class~="bg-rose-50"],
+.pd-app[data-theme="dark"] main [class~="bg-red-50"] {
+  background-color: #0B1F4D;
+  color: #E6E8EC;
+  border-color: rgb(201 162 75 / 38%);
+}
+
+.pd-app[data-theme="dark"] main [class~="text-[#0B1F4D]"],
+.pd-app[data-theme="dark"] main [class~="text-slate-800"],
+.pd-app[data-theme="dark"] main [class~="text-slate-900"],
+.pd-app[data-theme="dark"] main [class~="text-amber-950"],
+.pd-app[data-theme="dark"] main [class~="text-blue-950"],
+.pd-app[data-theme="dark"] main [class~="text-emerald-950"],
+.pd-app[data-theme="dark"] main [class~="text-rose-950"] {
+  color: #FFFFFF;
+}
+
+.pd-app[data-theme="dark"] main [class~="text-[#1B3A8C]"] {
+  color: #DFBE72;
+}
+
+.pd-app[data-theme="dark"] main [class~="text-slate-500"],
+.pd-app[data-theme="dark"] main [class~="text-slate-600"],
+.pd-app[data-theme="dark"] main [class~="text-slate-700"],
+.pd-app[data-theme="dark"] main [class~="text-emerald-700"],
+.pd-app[data-theme="dark"] main [class~="text-blue-700"],
+.pd-app[data-theme="dark"] main [class~="text-amber-700"],
+.pd-app[data-theme="dark"] main [class~="text-pink-700"],
+.pd-app[data-theme="dark"] main [class~="text-purple-700"] {
+  color: #E6E8EC;
+}
+
+.pd-app[data-theme="dark"] main [class~="border-[#E6E8EC]"] {
+  border-color: rgb(255 255 255 / 16%);
+}
+
+.pd-slider {
+  accent-color: #C9A24B;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 /* Custom scrollbars for clean lecture navigation */

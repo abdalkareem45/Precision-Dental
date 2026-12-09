@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ChevronDown, ChevronUp, Layers, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, Layers, Maximize2, Minimize2, RotateCcw, Sparkles } from 'lucide-react';
 import { Sandbox3DSpec } from '../../types/lecture';
 import { buildBiofilmMicrobiologyScene, buildHygieneErgonomicsScene } from './buildersBiofilmAndHygiene';
 import { buildCounselingDietEcologyScene, buildSalivaFluorideSystemicScene } from './buildersSystemicAndEcology';
@@ -59,6 +59,16 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
   const [dockOpen, setDockOpen] = useState<boolean>(true);
   const [selectedPartKey, setSelectedPartKey] = useState<string | null>(null);
   const [webglError, setWebglError] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFullscreen]);
 
   // Keep mutable simulation parameters in refs so React UI changes never tear down WebGL
   const stateRef = useRef({
@@ -249,7 +259,7 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
     });
     ro.observe(container);
 
-    const clock = new THREE.Clock();
+    const clock = new THREE.Timer();
     let frameId = 0;
     let disposed = false;
 
@@ -279,8 +289,9 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
 
     const tick = () => {
       if (disposed) return;
+      clock.update();
       const delta = Math.min(clock.getDelta(), 0.1);
-      const elapsed = clock.getElapsedTime();
+      const elapsed = clock.getElapsed();
       const st = stateRef.current;
 
       scene.background = st.isDark ? bgDark : bgLight;
@@ -316,6 +327,7 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       ro.disconnect();
+      clock.dispose();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
@@ -341,27 +353,33 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
       : inspectorEntries[0]?.[1] ?? spec.learningGoal;
 
   return (
-    <div className="rounded-xl border border-[#0B1F4D]/12 dark:border-white/15 bg-white dark:bg-[#0D1E47] overflow-hidden shadow-sm">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-white dark:bg-[#162E6E]'
+          : 'rounded-2xl border border-[#0B1F4D]/12 dark:border-[#C9A24B]/25 bg-white dark:bg-[#162E6E] overflow-hidden shadow-sm'
+      }
+    >
       {/* Header strip above canvas (zero occlusion) */}
-      <div className="px-4 py-3 sm:px-5 border-b border-[#0B1F4D]/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3 sm:px-5 border-b border-[#0B1F4D]/10 dark:border-white/12 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#1B3A8C] dark:text-[#DDB75C]">
-            <span>3D Interactive Sandbox</span>
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFBE72]">
+            <span>Clinical Case Model</span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#0B1F4D]/65 dark:text-white/65 truncate">{spec.subtitle}</span>
+            <span className="normal-case tracking-normal text-[#0B1F4D]/65 dark:text-[#E6E8EC] truncate">{spec.subtitle}</span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-[#FAF8F3] leading-snug">
+          <h3 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-white leading-snug">
             {spec.title}
           </h3>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setExploded((v) => !v)}
             className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer ${
               exploded
-                ? 'bg-[#1B3A8C] text-white border-[#1B3A8C] dark:bg-[#DDB75C] dark:text-[#07132E] dark:border-[#DDB75C]'
-                : 'bg-[#FAF8F3] dark:bg-[#13295E] text-[#0B1F4D] dark:text-[#FAF8F3] border-[#0B1F4D]/15 dark:border-white/15 hover:border-[#1B3A8C]'
+                ? 'bg-[#1B3A8C] text-white border-[#1B3A8C] dark:bg-[#C9A24B] dark:text-[#0B1F4D] dark:border-[#C9A24B]'
+                : 'bg-[#FAF8F3] dark:bg-[#102563] text-[#0B1F4D] dark:text-white border-[#0B1F4D]/15 dark:border-white/15 hover:border-[#1B3A8C] dark:hover:border-[#C9A24B]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -370,53 +388,62 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
           <button
             type="button"
             onClick={() => resetCamTriggerRef.current?.()}
-            aria-label="Reset 3D camera"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#13295E] text-[#0B1F4D] dark:text-[#FAF8F3] hover:border-[#1B3A8C] transition-colors min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label="Reset camera view"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#102563] text-[#0B1F4D] dark:text-white hover:border-[#1B3A8C] dark:hover:border-[#C9A24B] transition-colors min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Reset View</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setIsFullscreen((v) => !v)}
+            aria-label={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-[#0B1F4D] text-white dark:bg-[#C9A24B] dark:text-[#0B1F4D] hover:opacity-90 transition-opacity min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />}
+            <span>{isFullscreen ? 'Exit' : 'Full Screen'}</span>
+          </button>
         </div>
       </div>
 
-      {/* 3D Canvas Viewport with collapsible bottom dock */}
-      <div className="relative h-[370px] sm:h-[430px] lg:h-[460px] w-full bg-[#F6F3EB] dark:bg-[#0B193C]">
+      {/* Interactive Clinical Case Canvas Viewport with collapsible bottom dock */}
+      <div className={`relative w-full bg-[#F6F3EB] dark:bg-[#0B193C] ${isFullscreen ? 'flex-1 min-h-0' : 'h-[370px] sm:h-[430px] lg:h-[460px]'}`}>
         {webglError ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
             <Sparkles className="w-8 h-8 text-[#C9A24B] mb-2" aria-hidden="true" />
-            <p className="text-sm font-semibold text-[#0B1F4D] dark:text-[#FAF8F3] max-w-md">
-              WebGL 3D rendering is paused on this device context. Interactive concept notes remain available below.
+            <p className="text-sm font-semibold text-[#0B1F4D] dark:text-white max-w-md">
+              Interactive model rendering is paused on this device context. Clinical notes remain available below.
             </p>
-            <p className="text-xs text-[#0B1F4D]/70 dark:text-white/70 mt-2 max-w-lg">{spec.learningGoal}</p>
+            <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC] mt-2 max-w-lg">{spec.learningGoal}</p>
           </div>
         ) : (
-          <div ref={mountRef} className="w-full h-full" aria-label={`3D interactive simulation: ${spec.title}`} />
+          <div ref={mountRef} className="w-full h-full" aria-label={`Clinical case model: ${spec.title}`} />
         )}
 
         {/* Top-left subtle hint */}
-        <div className="pointer-events-none absolute top-3 left-3 max-w-[85%] rounded-lg bg-[#FAF8F3]/92 dark:bg-[#07132E]/92 border border-[#0B1F4D]/12 dark:border-white/15 px-3 py-1.5 text-[11px] font-medium text-[#0B1F4D] dark:text-[#FAF8F3] shadow-xs">
+        <div className="pointer-events-none absolute top-3 left-3 max-w-[85%] rounded-lg bg-[#FAF8F3]/92 dark:bg-[#0B1F4D]/92 border border-[#0B1F4D]/12 dark:border-[#C9A24B]/35 px-3 py-1.5 text-[11px] font-medium text-[#0B1F4D] dark:text-white shadow-xs">
           {spec.initialPromptHint}
         </div>
 
-        {/* Collapsible Bottom Control Dock (Zero backdrop-blur over WebGL) */}
+        {/* Collapsible Bottom Control Dock */}
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[95%] max-w-[860px] flex flex-col items-center">
           <button
             type="button"
             onClick={() => setDockOpen((o) => !o)}
-            className="mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg rounded-b-md text-[11px] font-semibold bg-[#0B1F4D] text-[#FAF8F3] dark:bg-[#DDB75C] dark:text-[#07132E] shadow-sm cursor-pointer"
+            className="mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg rounded-b-md text-[11px] font-semibold bg-[#0B1F4D] text-[#FAF8F3] dark:bg-[#C9A24B] dark:text-[#0B1F4D] shadow-sm cursor-pointer"
           >
             {dockOpen ? <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />}
             <span>{dockOpen ? 'Hide Controls' : 'Show Controls'}</span>
           </button>
 
           {dockOpen && (
-            <div className="w-full rounded-xl bg-[#FAF8F3]/96 dark:bg-[#07132E]/96 border border-[#0B1F4D]/15 dark:border-white/15 p-3 shadow-md space-y-2.5">
+            <div className="w-full rounded-xl bg-[#FAF8F3]/96 dark:bg-[#0B1F4D]/96 border border-[#0B1F4D]/15 dark:border-[#C9A24B]/40 p-3 shadow-md space-y-2.5">
               {/* Sliders row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                 <label className="block">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#0B1F4D] dark:text-[#FAF8F3] mb-1">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#0B1F4D] dark:text-white mb-1">
                     <span>{spec.slider.label}</span>
-                    <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#DDB75C]">
+                    <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#DFBE72]">
                       {primaryVal} {spec.slider.unit ?? ''}
                     </span>
                   </div>
@@ -433,9 +460,9 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
 
                 {spec.secondarySlider ? (
                   <label className="block">
-                    <div className="flex items-center justify-between text-xs font-semibold text-[#0B1F4D] dark:text-[#FAF8F3] mb-1">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#0B1F4D] dark:text-white mb-1">
                       <span>{spec.secondarySlider.label}</span>
-                      <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#DDB75C]">
+                      <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#DFBE72]">
                         {secondaryVal} {spec.secondarySlider.unit ?? ''}
                       </span>
                     </div>
@@ -450,14 +477,14 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
                     />
                   </label>
                 ) : (
-                  <div className="text-xs text-[#0B1F4D]/75 dark:text-white/75 leading-snug">
+                  <div className="text-xs text-[#0B1F4D]/75 dark:text-[#E6E8EC] leading-snug">
                     {spec.learningGoal}
                   </div>
                 )}
               </div>
 
-              {/* Mode Switcher buttons */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#0B1F4D]/10 dark:border-white/10">
+              {/* Clinical Step / Mode Switcher buttons */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#0B1F4D]/10 dark:border-white/15">
                 {spec.modes.map((m) => {
                   const active = activeMode === m.id;
                   return (
@@ -467,8 +494,8 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
                       onClick={() => setActiveMode(m.id)}
                       className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer ${
                         active
-                          ? 'bg-[#1B3A8C] text-white dark:bg-[#DDB75C] dark:text-[#07132E]'
-                          : 'bg-[#E6E8EC] dark:bg-[#13295E] text-[#0B1F4D] dark:text-[#FAF8F3] hover:bg-[#1B3A8C]/15'
+                          ? 'bg-[#1B3A8C] text-white dark:bg-[#C9A24B] dark:text-[#0B1F4D]'
+                          : 'bg-[#E6E8EC] dark:bg-[#162E6E] text-[#0B1F4D] dark:text-white hover:bg-[#1B3A8C]/15 dark:hover:bg-[#1B3A8C]'
                       }`}
                     >
                       {m.label}
@@ -482,9 +509,9 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
       </div>
 
       {/* Part Inspector Strip below canvas */}
-      <div className="px-4 py-3 sm:px-5 bg-[#FAF8F3] dark:bg-[#09173A] border-t border-[#0B1F4D]/10 dark:border-white/10">
+      <div className="px-4 py-3 sm:px-5 bg-[#FAF8F3] dark:bg-[#102563] border-t border-[#0B1F4D]/10 dark:border-white/12">
         <div className="flex flex-wrap items-center gap-2 mb-2">
-          <span className="text-xs font-bold text-[#1B3A8C] dark:text-[#DDB75C]">Anatomical & Mechanism Inspector:</span>
+          <span className="text-xs font-bold text-[#1B3A8C] dark:text-[#DFBE72]">Clinical Structure Inspector:</span>
           {inspectorEntries.map(([key]) => (
             <button
               key={key}
@@ -492,15 +519,15 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
               onClick={() => setSelectedPartKey(key)}
               className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors capitalize cursor-pointer ${
                 (selectedPartKey ?? inspectorEntries[0]?.[0]) === key
-                  ? 'bg-[#1B3A8C] text-white border-[#1B3A8C] dark:bg-[#DDB75C] dark:text-[#07132E] dark:border-[#DDB75C]'
-                  : 'bg-white dark:bg-[#102559] text-[#0B1F4D] dark:text-white/85 border-[#0B1F4D]/15 dark:border-white/15'
+                  ? 'bg-[#1B3A8C] text-white border-[#1B3A8C] dark:bg-[#C9A24B] dark:text-[#0B1F4D] dark:border-[#C9A24B]'
+                  : 'bg-white dark:bg-[#162E6E] text-[#0B1F4D] dark:text-[#E6E8EC] border-[#0B1F4D]/15 dark:border-white/15'
               }`}
             >
               {key.replace(/([A-Z])/g, ' $1')}
             </button>
           ))}
         </div>
-        <p className="text-xs sm:text-sm text-[#0B1F4D]/85 dark:text-white/85 leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#0B1F4D]/85 dark:text-[#E6E8EC] leading-relaxed">
           {activeInspectorText}
         </p>
       </div>

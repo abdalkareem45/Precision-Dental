@@ -1,125 +1,114 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   AlertTriangle,
-  Box,
+  BookOpen,
   CheckCircle2,
-  FileText,
+  ClipboardList,
   Layers,
-  SlidersHorizontal,
+  Sparkles,
+  Stethoscope,
 } from 'lucide-react';
 import { LectureData, LectureId } from '../types/lecture';
 import { QuizPanel } from './QuizPanel';
 import { Sandbox2DRenderer } from './sandboxes2d/Sandbox2DRenderer';
 import { ThreeSandboxViewport } from './three/ThreeSandboxViewport';
 
-type ViewFilter = 'all' | '3d' | '2d' | 'concepts';
+export type ViewFilter = 'all' | '3d' | '2d' | 'concepts';
 
 interface LectureWorkspaceProps {
   lecture: LectureData;
   isDark: boolean;
-  isCompleted: boolean;
-  onToggleComplete: (id: LectureId) => void;
+  filter: ViewFilter;
+  onFilterChange: (filter: ViewFilter) => void;
   onQuizComplete: (id: LectureId, scorePct: number) => void;
 }
 
 export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
   lecture,
   isDark,
-  isCompleted,
-  onToggleComplete,
+  filter,
+  onFilterChange,
   onQuizComplete,
 }) => {
-  const [filter, setFilter] = useState<ViewFilter>('all');
-
   const show3D = filter === 'all' || filter === '3d';
   const show2D = filter === 'all' || filter === '2d';
   const showConcepts = filter === 'all' || filter === 'concepts';
 
   return (
     <article className="space-y-6">
-      {/* Compact Hero Header */}
-      <header className="rounded-2xl border border-[#0B1F4D]/12 dark:border-white/12 bg-white dark:bg-[#0D1E47] p-5 sm:p-6 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#1B3A8C] dark:text-[#DDB75C]">
-              <span className="font-mono-tabular uppercase tracking-wider">
-                Lecture {lecture.number}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{lecture.category}</span>
-              <span aria-hidden="true">·</span>
-              <span>{lecture.lecturer}</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[#0B1F4D]/65 dark:text-[#FAF8F3]/65">
-                {lecture.sourceLabel}
-              </span>
-            </div>
+      {/* Unified Bilingual Lecture Header & Core Concepts */}
+      <header className="relative overflow-hidden rounded-3xl border border-[#E6E8EC] dark:border-[#C9A24B]/30 bg-white dark:bg-[#162E6E] p-5 sm:p-7 shadow-sm">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gradient-to-br from-[#C9A24B]/15 to-transparent blur-2xl" />
 
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1F4D] dark:text-[#FAF8F3] text-balance">
-              {lecture.title}
-            </h2>
+        <div className="relative z-10 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-[#0B1F4D] px-3 py-1 text-xs font-extrabold text-[#C9A24B] border border-[#C9A24B]/40">
+              LECTURE {lecture.number} OF 25
+            </span>
+            <span className="rounded-full border border-[#E6E8EC] dark:border-white/15 bg-[#FAF8F3] dark:bg-[#102563] px-3 py-1 text-xs font-semibold text-[#1B3A8C] dark:text-[#DFBE72]">
+              {lecture.category}
+            </span>
+            <span className="text-xs font-medium text-slate-600 dark:text-[#E6E8EC]">
+              {lecture.lecturer} · {lecture.sourceLabel}
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <a
-              href={lecture.pdfPath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#07132E] px-3.5 py-2 text-xs font-semibold text-[#0B1F4D] dark:text-[#FAF8F3] hover:border-[#1B3A8C] dark:hover:border-[#DDB75C] transition-colors whitespace-nowrap"
-            >
-              <FileText className="h-4 w-4 text-[#1B3A8C] dark:text-[#DDB75C]" />
-              Source PDF
-            </a>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1F4D] dark:text-white text-balance">
+            {lecture.title}
+          </h1>
 
-            <button
-              type="button"
-              onClick={() => onToggleComplete(lecture.id)}
-              aria-pressed={isCompleted}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
-                isCompleted
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                  : 'bg-[#1B3A8C] text-[#FAF8F3] hover:bg-[#0B1F4D] dark:bg-[#DDB75C] dark:text-[#07132E] dark:hover:bg-[#E8C872]'
-              }`}
-            >
-              <CheckCircle2 className="h-4 w-4" />
-              {isCompleted ? 'Completed' : 'Mark Studied'}
-            </button>
+          <p
+            lang="ar"
+            dir="rtl"
+            className="font-arabic text-base sm:text-lg font-bold text-[#1B3A8C] dark:text-[#DFBE72] leading-snug"
+          >
+            {lecture.arabicTitle}
+          </p>
+        </div>
+
+        {/* Step 1: Core Concepts / Learning Objectives */}
+        <section
+          id="section-core-concepts"
+          aria-label="Core concepts"
+          className="mt-5 border-t border-[#E6E8EC] dark:border-white/15 pt-4 scroll-mt-44"
+        >
+          <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFBE72]">
+            <BookOpen className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
+            <span>Step 1 · Core Concepts &amp; Clinical Objectives</span>
           </div>
-        </div>
-
-        {/* Visual Learning Objectives Strip */}
-        <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          {lecture.objectives.map((obj, idx) => (
-            <div
-              key={obj}
-              className="flex items-start gap-2.5 rounded-xl border border-[#0B1F4D]/8 dark:border-white/10 bg-[#FAF8F3]/85 dark:bg-[#07132E]/75 px-3.5 py-2.5 text-xs text-[#0B1F4D]/85 dark:text-[#FAF8F3]/85 leading-relaxed"
-            >
-              <span className="font-mono-tabular mt-0.5 font-bold text-[#1B3A8C] dark:text-[#DDB75C]">
-                0{idx + 1}
-              </span>
-              <span>{obj}</span>
-            </div>
-          ))}
-        </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {lecture.objectives.map((obj, idx) => (
+              <div
+                key={obj}
+                className="flex items-start gap-2.5 rounded-xl border border-[#0B1F4D]/10 dark:border-white/15 bg-[#FAF8F3]/85 dark:bg-[#102563] px-3.5 py-2.5 text-xs text-[#0B1F4D]/90 dark:text-[#E6E8EC] leading-relaxed"
+              >
+                <span className="font-mono-tabular mt-0.5 font-bold text-[#1B3A8C] dark:text-[#C9A24B]">
+                  0{idx + 1}
+                </span>
+                <span>{obj}</span>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Clinical Safeguard Banner */}
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#C9A24B]/40 bg-[#C9A24B]/10 dark:bg-[#C9A24B]/12 px-3.5 py-2.5 text-xs text-[#0B1F4D] dark:text-[#FAF8F3]">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#9A7624] dark:text-[#DDB75C] mt-0.5" />
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#C9A24B]/50 bg-[#C9A24B]/10 dark:bg-[#0B1F4D]/85 px-3.5 py-2.5 text-xs text-[#0B1F4D] dark:text-[#E6E8EC]">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-[#9A7624] dark:text-[#C9A24B] mt-0.5" />
           <p className="leading-relaxed">{lecture.clinicalCaution}</p>
         </div>
 
-        {/* Segmented Workspace Filter Tabs (great for iPad focus) */}
+        {/* Focused Bento View Filter */}
         <div
-          role="tablist"
-          aria-label="Lecture module filter"
-          className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#0B1F4D]/10 dark:border-white/10 pt-4"
+          role="group"
+          aria-label="Filter lecture sections"
+          className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#0B1F4D]/10 dark:border-white/12 pt-4"
         >
           {(
             [
-              { id: 'all', label: 'All Visuals (2×3D + 4×2D)', icon: Layers },
-              { id: '3d', label: '3D Sandboxes (2)', icon: Box },
-              { id: '2d', label: '2D Sandboxes (4)', icon: SlidersHorizontal },
-              { id: 'concepts', label: 'Key Visuals & Quiz', icon: CheckCircle2 },
+              { id: 'all', label: 'Complete Bento View', icon: Layers },
+              { id: '3d', label: 'Clinical Case Models (2)', icon: Stethoscope },
+              { id: '2d', label: 'Procedures & Clinical Charts (4)', icon: ClipboardList },
+              { id: 'concepts', label: 'High-Yield Pearls & Quiz', icon: CheckCircle2 },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
@@ -128,16 +117,15 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
               <button
                 key={tab.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setFilter(tab.id)}
-                className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                aria-pressed={active}
+                onClick={() => onFilterChange(tab.id)}
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[#1B3A8C] text-[#FAF8F3] dark:bg-[#DDB75C] dark:text-[#07132E] shadow-xs'
-                    : 'border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#07132E] text-[#0B1F4D]/80 dark:text-[#FAF8F3]/80 hover:border-[#1B3A8C] dark:hover:border-[#DDB75C]'
+                    ? 'bg-[#1B3A8C] text-white dark:bg-[#C9A24B] dark:text-[#0B1F4D] shadow-xs'
+                    : 'border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#102563] text-[#0B1F4D]/85 dark:text-[#E6E8EC] hover:border-[#1B3A8C] dark:hover:border-[#C9A24B]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 {tab.label}
               </button>
             );
@@ -145,86 +133,132 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
         </div>
       </header>
 
-      {/* SECTION 1: 2 INTERACTIVE 3D SANDBOXES */}
-      {show3D && (
-        <section id="section-3d" aria-label="Interactive 3D Sandboxes" className="space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h3 className="text-lg sm:text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                Interactive 3D Simulation Lab
-              </h3>
-              <p className="text-xs text-[#0B1F4D]/70 dark:text-[#FAF8F3]/70">
-                Orbit with mouse or iPad touch · Tap anatomical parts to inspect · Adjust parameters live
-              </p>
-            </div>
-            <span className="font-mono-tabular text-xs font-semibold text-[#1B3A8C] dark:text-[#DDB75C]">
-              2 Real-Time WebGL Models
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-            {lecture.sandboxes3D.map((spec3d) => (
-              <ThreeSandboxViewport key={spec3d.id} spec={spec3d} isDark={isDark} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* SECTION 2: 4 INTERACTIVE 2D SANDBOXES */}
-      {show2D && (
-        <section id="section-2d" aria-label="Interactive 2D Sandboxes" className="space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h3 className="text-lg sm:text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                Interactive 2D Concept Sandboxes
-              </h3>
-              <p className="text-xs text-[#0B1F4D]/70 dark:text-[#FAF8F3]/70">
-                Hands-on clinical curves, thresholds, decision matrices, and biochemical toggles
-              </p>
-            </div>
-            <span className="font-mono-tabular text-xs font-semibold text-[#1B3A8C] dark:text-[#DDB75C]">
-              4 Interactive Simulators
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {lecture.sandboxes2D.map((spec2d, idx) => (
-              <Sandbox2DRenderer key={spec2d.id} spec={spec2d} index={idx} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* SECTION 3: VISUAL KEY CONCEPTS + QUIZ */}
-      {showConcepts && (
-        <section id="section-summary" aria-label="Visual Takeaways and Quiz" className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-            {lecture.keyConcepts.map((kc) => (
-              <div
-                key={kc.id}
-                className="rounded-2xl border border-[#0B1F4D]/12 dark:border-white/12 bg-white dark:bg-[#0D1E47] p-4 shadow-sm"
-              >
-                {kc.metric && (
-                  <div className="font-mono-tabular text-xs font-bold uppercase tracking-wider text-[#C9A24B] dark:text-[#DDB75C]">
-                    {kc.metric}
-                  </div>
-                )}
-                <h4 className="mt-1 text-sm font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                  {kc.title}
-                </h4>
-                <p className="mt-1.5 text-xs text-[#0B1F4D]/75 dark:text-[#FAF8F3]/75 leading-relaxed">
-                  {kc.summary}
-                </p>
+      {/* Two-Column Responsive Bento Workspace (Side-by-side on Laptop & iPad Landscape) */}
+      {(show3D || show2D || showConcepts) && (
+        <div
+          className={`grid grid-cols-1 gap-6 items-start ${
+            show3D && (show2D || showConcepts) ? 'lg:grid-cols-12' : ''
+          }`}
+        >
+          {/* LEFT COLUMN: Interactive Clinical Case Models */}
+          {show3D && (
+            <section
+              id="section-clinical-case"
+              aria-label="Clinical case models"
+              className={`space-y-4 scroll-mt-44 ${
+                show2D || showConcepts ? 'lg:col-span-6' : ''
+              }`}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-[#E6E8EC] dark:border-[#C9A24B]/25 bg-white dark:bg-[#162E6E] px-4 py-3">
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-white flex items-center gap-2">
+                    <Stethoscope className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
+                    <span>Interactive Clinical Case Models</span>
+                  </h2>
+                  <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]">
+                    Rotate anatomical structures · Tap step controls · Tap Full Screen to inspect
+                  </p>
+                </div>
+                <span className="font-mono-tabular text-xs font-bold text-[#1B3A8C] dark:text-[#DFBE72]">
+                  2 Clinical Models
+                </span>
               </div>
-            ))}
-          </div>
 
+              <div className="space-y-5">
+                {lecture.sandboxes3D.map((spec3d) => (
+                  <ThreeSandboxViewport key={spec3d.id} spec={spec3d} isDark={isDark} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* RIGHT COLUMN: Clinical Charts, Step-by-Step Procedures & High-Yield Pearls */}
+          {(show2D || showConcepts) && (
+            <div className={`space-y-5 ${show3D ? 'lg:col-span-6' : ''}`}>
+              {showConcepts && (
+                <section
+                  id="section-clinical-pearls"
+                  aria-label="High-yield clinical pearls"
+                  className="rounded-2xl border border-[#E6E8EC] dark:border-[#C9A24B]/35 bg-white dark:bg-[#162E6E] p-4 sm:p-5 shadow-sm scroll-mt-44"
+                >
+                  <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#E6E8EC] dark:border-white/12 pb-2.5">
+                    <h2 className="flex items-center gap-2 text-base font-bold text-[#0B1F4D] dark:text-white">
+                      <Sparkles className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
+                      <span>High-Yield Clinical Pearls</span>
+                    </h2>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#C9A24B]">
+                      Exam Revision
+                    </span>
+                  </div>
+                  <ul className="space-y-2.5">
+                    {lecture.keyConcepts.map((kc) => (
+                      <li
+                        key={kc.id}
+                        className="flex items-start gap-3 rounded-xl border border-[#C9A24B]/35 bg-[#FAF8F3] dark:bg-[#102563] p-3"
+                      >
+                        <span
+                          className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#C9A24B] shadow-[0_0_8px_rgba(201,162,75,0.65)]"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-xs sm:text-sm font-bold text-[#0B1F4D] dark:text-white">
+                              {kc.title}
+                            </h3>
+                            {kc.metric && (
+                              <span className="rounded-md bg-[#0B1F4D] px-2 py-0.5 font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[#C9A24B]">
+                                {kc.metric}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs text-[#0B1F4D]/80 dark:text-[#E6E8EC] leading-relaxed">
+                            {kc.summary}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {show2D && (
+                <section id="section-procedure" aria-label="Step-by-step procedures and clinical charts" className="space-y-4 scroll-mt-44">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-[#E6E8EC] dark:border-[#C9A24B]/25 bg-white dark:bg-[#162E6E] px-4 py-3">
+                    <div>
+                      <h2 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-white flex items-center gap-2">
+                        <ClipboardList className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
+                        <span>Step-by-Step Procedures &amp; Clinical Charts</span>
+                      </h2>
+                      <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]">
+                        Interactive clinical curves, protocols, thresholds &amp; decision guides
+                      </p>
+                    </div>
+                    <span className="font-mono-tabular text-xs font-bold text-[#1B3A8C] dark:text-[#DFBE72]">
+                      4 Clinical Charts
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4">
+                    {lecture.sandboxes2D.map((spec2d, idx) => (
+                      <Sandbox2DRenderer key={spec2d.id} spec={spec2d} index={idx} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* BOTTOM SECTION: Board Exam Knowledge Check */}
+      {showConcepts && (
+        <div id="section-board-quiz" className="scroll-mt-44">
           <QuizPanel
             lectureId={lecture.id}
             questions={lecture.quiz}
             onComplete={onQuizComplete}
           />
-        </section>
+        </div>
       )}
     </article>
   );

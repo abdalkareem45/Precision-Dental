@@ -12,12 +12,12 @@ export const Sandbox2DCard: React.FC<{
   return (
     <section
       aria-label={spec.title}
-      className="flex flex-col rounded-2xl border border-[#0B1F4D]/12 dark:border-white/12 bg-white dark:bg-[#0D1E47] shadow-sm transition-colors"
+      className="flex flex-col rounded-2xl border border-[#0B1F4D]/12 dark:border-[#C9A24B]/25 bg-white dark:bg-[#162E6E] shadow-sm transition-colors"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-[#0B1F4D]/10 dark:border-white/10 px-4 py-3.5 sm:px-5">
+      <div className="flex items-start justify-between gap-3 border-b border-[#0B1F4D]/10 dark:border-white/12 px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DDB75C]">
-            <span>2D Sandbox 0{index + 1}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFBE72]">
+            <span>Clinical Chart 0{index + 1}</span>
             {badgeText && (
               <>
                 <span aria-hidden="true">·</span>
@@ -25,10 +25,10 @@ export const Sandbox2DCard: React.FC<{
               </>
             )}
           </div>
-          <h4 className="mt-0.5 text-base font-bold text-[#0B1F4D] dark:text-[#FAF8F3] text-balance">
+          <h4 className="mt-0.5 text-base font-bold text-[#0B1F4D] dark:text-white text-balance">
             {spec.title}
           </h4>
-          <p className="text-xs text-[#0B1F4D]/70 dark:text-[#FAF8F3]/70">
+          <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]">
             {spec.subtitle}
           </p>
         </div>
@@ -36,7 +36,7 @@ export const Sandbox2DCard: React.FC<{
           type="button"
           onClick={onReset}
           aria-label={`Reset ${spec.title}`}
-          className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#07132E] px-2.5 text-xs font-semibold text-[#0B1F4D] dark:text-[#FAF8F3] hover:border-[#1B3A8C] dark:hover:border-[#DDB75C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3A8C] transition-colors whitespace-nowrap"
+          className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#102563] px-2.5 text-xs font-semibold text-[#0B1F4D] dark:text-white hover:border-[#1B3A8C] dark:hover:border-[#C9A24B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] transition-colors whitespace-nowrap"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Reset</span>
@@ -45,9 +45,9 @@ export const Sandbox2DCard: React.FC<{
 
       <div className="flex-1 p-4 sm:p-5 space-y-4">{children}</div>
 
-      <div className="border-t border-[#0B1F4D]/8 dark:border-white/8 bg-[#FAF8F3]/75 dark:bg-[#07132E]/60 px-4 py-2.5 sm:px-5 rounded-b-2xl">
-        <p className="text-xs text-[#0B1F4D]/75 dark:text-[#FAF8F3]/75 leading-relaxed">
-          <span className="font-semibold text-[#1B3A8C] dark:text-[#DDB75C]">Goal: </span>
+      <div className="border-t border-[#0B1F4D]/8 dark:border-white/10 bg-[#FAF8F3]/75 dark:bg-[#102563]/80 px-4 py-2.5 sm:px-5 rounded-b-2xl">
+        <p className="text-xs text-[#0B1F4D]/75 dark:text-[#E6E8EC] leading-relaxed">
+          <span className="font-semibold text-[#1B3A8C] dark:text-[#DFBE72]">Clinical Takeaway: </span>
           {spec.learningGoal}
         </p>
       </div>
