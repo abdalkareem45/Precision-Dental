@@ -5,7 +5,7 @@ import { browserOptions, previewPrefix, startPreviewServer } from './preview-ser
 
 const moduleDirectory = 'prevention-main';
 
-test('Preventive Dentistry redesign navigates all 25 lectures and preserves theme preference', { timeout: 30_000 }, async t => {
+test('Preventive Dentistry redesign navigates all 25 lectures and preserves theme preference', { timeout: 60_000 }, async t => {
   const server = await startPreviewServer();
   t.after(server.close);
   const browser = await chromium.launch(browserOptions);

@@ -6,13 +6,19 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-950 files. Regenerate after adding lectures or other files.
+960 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
 +-- .github/
 |   \-- workflows/
 |       \-- deploy.yml
++-- .idea/
+|   +-- .gitignore
+|   +-- modules.xml
+|   +-- vcs.xml
+|   +-- website.iml
+|   \-- workspace.xml
 +-- .zed/
 |   \-- settings.json
 +-- crown/
@@ -1020,24 +1026,25 @@ website/
 +-- prevention-1-9--main/
 |   \-- prevention-1-9--main/
 |       +-- public/
-|       |   \-- assets/
-|       |       \-- aistudio/
-|       |           +-- lec_11_6f294360.pdf
-|       |           +-- lec_12_dc66dcf9.pdf
-|       |           +-- lec_13_8990df40.pdf
-|       |           +-- lec_14_4349f029.pdf
-|       |           +-- lec_15_819d3196.pdf
-|       |           +-- lec_16_179ebe1d.pdf
-|       |           +-- lec_17_e85e8b17.pdf
-|       |           +-- lec_18_1d36785d.pdf
-|       |           +-- lec_20_68b7e255.pdf
-|       |           +-- lec_21_b27a2e72.pdf
-|       |           +-- lec_22_4c2daf0a.pdf
-|       |           +-- lec_23_604b4616.pdf
-|       |           +-- lec_24_82dad501.pdf
-|       |           +-- lec_25_df91297b.pdf
-|       |           +-- lec19_1c3952f2.pdf
-|       |           \-- lect__10_4c0ca8c9.pdf
+|       |   +-- assets/
+|       |   |   \-- aistudio/
+|       |   |       +-- lec_11_6f294360.pdf
+|       |   |       +-- lec_12_dc66dcf9.pdf
+|       |   |       +-- lec_13_8990df40.pdf
+|       |   |       +-- lec_14_4349f029.pdf
+|       |   |       +-- lec_15_819d3196.pdf
+|       |   |       +-- lec_16_179ebe1d.pdf
+|       |   |       +-- lec_17_e85e8b17.pdf
+|       |   |       +-- lec_18_1d36785d.pdf
+|       |   |       +-- lec_20_68b7e255.pdf
+|       |   |       +-- lec_21_b27a2e72.pdf
+|       |   |       +-- lec_22_4c2daf0a.pdf
+|       |   |       +-- lec_23_604b4616.pdf
+|       |   |       +-- lec_24_82dad501.pdf
+|       |   |       +-- lec_25_df91297b.pdf
+|       |   |       +-- lec19_1c3952f2.pdf
+|       |   |       \-- lect__10_4c0ca8c9.pdf
+|       |   \-- favicon.svg
 |       +-- src/
 |       |   +-- components/
 |       |   |   +-- sandboxes2d/
@@ -1077,12 +1084,15 @@ website/
 |       |   |   +-- BrandHeader.tsx
 |       |   |   +-- BrandLogo.tsx
 |       |   |   +-- ClinicalPearlsModal.tsx
+|       |   |   +-- LectureDrawer.tsx
 |       |   |   +-- LectureQuiz.tsx
 |       |   |   +-- LectureWorkspace.tsx
+|       |   |   +-- PlatformHeader.tsx
 |       |   |   +-- QuizPanel.tsx
 |       |   |   +-- SearchModal.tsx
 |       |   |   \-- ThreeCanvasContainer.tsx
 |       |   +-- data/
+|       |   |   +-- curriculum.ts
 |       |   |   +-- lectures.ts
 |       |   |   +-- lectures10to17.ts
 |       |   |   +-- lectures18to25.ts
@@ -1258,6 +1268,7 @@ website/
 |   +-- pediatric-dentistry.browser.test.mjs
 |   +-- periodontics.browser.test.mjs
 |   +-- prepare-modules.py
+|   +-- prevention.browser.test.mjs
 |   +-- preview-server.mjs
 |   +-- prosthodontics.browser.test.mjs
 |   +-- subjects.browser.test.mjs
