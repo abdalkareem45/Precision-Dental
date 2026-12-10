@@ -34,7 +34,7 @@ after(async () => {
   await server?.close();
 });
 
-test('Pediatric Dentistry preserves its previous modules and exposes each new lecture in its own tab', { timeout: 240_000 }, async () => {
+test('Pediatric Dentistry preserves its modules and exposes the 25-lecture curriculum', { timeout: 240_000 }, async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -49,18 +49,21 @@ test('Pediatric Dentistry preserves its previous modules and exposes each new le
       waitUntil: 'domcontentloaded',
     });
 
-    const tabs = page.getByRole('tablist', { name: 'Pediatric Dentistry lecture tabs' });
-    await tabs.waitFor();
-    assert.equal(await tabs.getByRole('tab').count(), 24, '10 previous modules and 14 new lecture tabs remain available');
-    const originalLecture = tabs.getByRole('tab', { name: /Lec 1.*Mouth & TMJ Exam/ });
-    assert.equal(await originalLecture.getAttribute('aria-selected'), 'true');
+    await page.locator('#precision-dental-lecture-shell').waitFor();
+    await page.locator('[data-pd-open-drawer]').click();
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 25);
+    assert.equal(await page.locator('.pd-shell-unavailable').count(), 3, 'Lectures 4–6 remain visibly unavailable');
+    assert.equal(await page.locator('[data-pd-tools-section] .pd-shell-lecture').count(), 4);
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button').first().getAttribute('aria-current'), 'page');
+    await page.locator('[data-pd-close-drawer]').click();
     await page.getByRole('heading', { name: 'Examination of the Mouth & Other Relevant Structures', exact: true }).waitFor();
 
     for (const lecture of lectures) {
-      const tab = tabs.getByRole('tab', { name: new RegExp(`Lec ${lecture.number}.*${lecture.tab}`) });
-      await tab.click();
+      const drawer = page.locator('[data-pd-drawer]');
+      if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+      await page.locator('[data-pd-lecture-grid] > button').nth(lecture.number - 1).click();
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
-      assert.equal(await tab.getAttribute('aria-selected'), 'true');
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 25`));
 
       const pdf = page.getByRole('link', { name: 'Source lecture PDF' });
       const href = await pdf.getAttribute('href');

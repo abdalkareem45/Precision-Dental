@@ -187,14 +187,15 @@ export function ThreeViewport({ config, isDark, onInteract }: ThreeViewportProps
       setSelectedPartId(built.parts[0].id);
     }
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
     let softTimerId: ReturnType<typeof setTimeout> | null = null;
 
     const renderFrame = () => {
       if (disposed || isDrawing) return;
       isDrawing = true;
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
+      timer.update();
+      const dt = Math.min(timer.getDelta(), 0.05);
+      const elapsed = timer.getElapsed();
 
       const activeState = stateRef.current;
       const shouldAnimate = activeState.animateFlow && !reducedMotion;

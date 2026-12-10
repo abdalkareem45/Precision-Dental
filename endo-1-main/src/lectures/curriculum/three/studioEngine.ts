@@ -2,33 +2,37 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export function detectSoftwareWebGL(): boolean {
+let cachedWebGLProbe: { available: boolean; software: boolean } | null = null;
+
+function probeWebGL(): { available: boolean; software: boolean } {
+  if (cachedWebGLProbe) return cachedWebGLProbe;
   try {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2');
-    if (!gl) return true;
+    if (!gl) {
+      cachedWebGLProbe = { available: false, software: true };
+      return cachedWebGLProbe;
+    }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
     const gpu = String(gl.getParameter(param) ?? '');
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    cachedWebGLProbe = {
+      available: true,
+      software: /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu),
+    };
   } catch {
-    return true;
+    cachedWebGLProbe = { available: false, software: true };
   }
+  return cachedWebGLProbe;
+}
+
+export function detectSoftwareWebGL(): boolean {
+  return probeWebGL().software;
 }
 
 export function isWebGLAvailable(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2');
-    const ok = Boolean(gl);
-    if (gl) {
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-    }
-    return ok;
-  } catch {
-    return false;
-  }
+  return probeWebGL().available;
 }
 
 export interface StudioContext {

@@ -85,6 +85,17 @@ export default function App() {
   const [activeLecture, setActiveLecture] = useState<LectureId>(getInitialLecture);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
+  useEffect(() => {
+    const syncFromShell = (event?: Event) => {
+      const eventTheme = event ? (event as CustomEvent<{ theme: ThemeMode }>).detail.theme : undefined;
+      const currentTheme = eventTheme ?? document.documentElement.dataset.pdTheme;
+      if (currentTheme === 'dark' || currentTheme === 'light') setTheme(currentTheme);
+    };
+    syncFromShell();
+    window.addEventListener('precision-dental:shell-theme-change', syncFromShell);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', syncFromShell);
+  }, []);
+
   // Sync dark class on <html> & persist preference
   useEffect(() => {
     const root = document.documentElement;
@@ -124,7 +135,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#0B1F4D] dark:bg-[#07122B] dark:text-[#FAF8F3] transition-colors duration-200">
       {/* Slim Top Navigation Bar (Strict 3-Zone Contract) */}
-      <header className="sticky top-0 z-30 border-b border-[#E6E8EC] dark:border-[#1E356B] bg-[#FAF8F3] dark:bg-[#07122B]">
+      <header data-pd-legacy-header className="sticky top-0 z-30 border-b border-[#E6E8EC] dark:border-[#1E356B] bg-[#FAF8F3] dark:bg-[#07122B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-line Brand Mark */}
           <a

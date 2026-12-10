@@ -22,7 +22,7 @@ async function studioLectures() {
   return lectures.sort((a, b) => a.number - b.number);
 }
 
-test('Orthodontics integrates every studio lecture with its own tab and source PDF', { timeout: 240_000 }, async () => {
+test('Orthodontics integrates every studio lecture in the unified curriculum with its source PDF', { timeout: 240_000 }, async () => {
   const lectures = await studioLectures();
   assert.deepEqual(lectures.map(lecture => lecture.number), [
     8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30,
@@ -52,19 +52,23 @@ test('Orthodontics integrates every studio lecture with its own tab and source P
   try {
     const subjectUrl = `${server.origin}${previewPrefix}${subjectDirectory}/index.html`;
     await page.goto(`${subjectUrl}#lecture-8`, { waitUntil: 'domcontentloaded' });
-    const navigation = page.getByRole('navigation', { name: 'Orthodontics lectures and tools', exact: true });
-    await navigation.waitFor();
-    assert.equal(await navigation.getByRole('link', { name: /^Lec / }).count(), 28, 'previous lecture links remain alongside all 22 studio lectures');
-    assert.equal(await navigation.getByRole('link', { name: 'Lec 1 & 2: History & Exam', exact: true }).count(), 1);
-    assert.equal(await navigation.getByRole('link', { name: 'Lec 7: Orthodontic Study Models & Analyses', exact: true }).count(), 1);
+    await page.locator('#precision-dental-lecture-shell').waitFor();
+    await page.locator('[data-pd-open-drawer]').click();
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 30);
+    assert.equal(await page.locator('.pd-shell-unavailable').count(), 1, 'Lecture 22 is marked unavailable');
+    await page.locator('[data-pd-close-drawer]').click();
+
+    async function chooseLecture(number) {
+      const drawer = page.locator('[data-pd-drawer]');
+      if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+      await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
+    }
 
     for (const lecture of lectures) {
-      const tab = navigation.getByRole('link', { name: `Lec ${lecture.number}: ${lecture.title}`, exact: true });
-      assert.equal(await tab.getAttribute('href'), `#lecture-${lecture.number}`);
-      await tab.click();
+      await chooseLecture(lecture.number);
 
       await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
-      assert.equal(await tab.getAttribute('aria-current'), 'page');
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 30`));
       assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
       assert.equal(await page.title(), `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`);
 
@@ -80,7 +84,7 @@ test('Orthodontics integrates every studio lecture with its own tab and source P
 
     await page.goto(`${subjectUrl}#lecture-7`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { level: 2, name: 'Lecture 7: Orthodontic Study Models & Analyses', exact: true }).waitFor();
-    assert.equal(await navigation.getByRole('link', { name: 'Lec 7: Orthodontic Study Models & Analyses', exact: true }).getAttribute('aria-current'), 'page');
+    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), /Lecture 7 of 30/);
   } finally {
     await context.close();
     await browser.close();

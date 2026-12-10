@@ -112,9 +112,8 @@ async function withPeriodonticsPage(runChecks) {
     await page.goto(`${server.origin}${previewPrefix}${modulePath}/index.html`, {
       waitUntil: 'domcontentloaded',
     });
-    const tabs = page.getByRole('group', { name: 'Periodontology lecture tabs' });
-    await tabs.waitFor();
-    await runChecks(page, tabs);
+    await page.locator('#precision-dental-lecture-shell').waitFor();
+    await runChecks(page);
     assert.deepEqual(errors, [], 'Periodontics lectures load without browser or asset errors');
   } finally {
     await page.close();
@@ -133,31 +132,41 @@ async function verifySourcePdfs(page, directory, pdfs, linkName) {
   }
 }
 
-test('Periodontics preserves all 15 existing lecture tabs and source PDFs', { timeout: 180_000 }, async () => {
-  await withPeriodonticsPage(async (page, tabs) => {
-    assert.equal(await tabs.getByRole('button').count(), 23);
-    const existingLecture = tabs.getByRole('button', { name: /Lec 2: Furcation Part/ });
-    assert.equal(await existingLecture.getAttribute('aria-pressed'), 'true');
+test('Periodontics preserves its 23-lecture curriculum and source PDFs', { timeout: 180_000 }, async () => {
+  await withPeriodonticsPage(async page => {
+    async function chooseLecture(number) {
+      const drawer = page.locator('[data-pd-drawer]');
+      if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+      await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
+    }
+    await page.locator('[data-pd-open-drawer]').click();
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 23);
+    assert.equal(await page.locator('[data-pd-tools-section] .pd-shell-lecture').count(), 11);
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button').nth(1).getAttribute('aria-current'), 'page');
+    await page.locator('[data-pd-close-drawer]').click();
 
     for (const lecture of lectures) {
-      const tab = tabs.getByRole('button', { name: new RegExp(`Lec ${lecture.number}:`) });
-      await tab.click();
+      await chooseLecture(lecture.number);
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
-      assert.equal(await tab.getAttribute('aria-pressed'), 'true');
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
 
       await verifySourcePdfs(page, 'periodontology-lectures', [lecture.pdf], 'Open source lecture PDF');
     }
   });
 });
 
-test('Periodontics adds eight interactive lecture tabs with their source PDFs', { timeout: 180_000 }, async () => {
-  await withPeriodonticsPage(async (page, tabs) => {
-    assert.equal(await tabs.getByRole('button').count(), 23);
+test('Periodontics preserves its interactive lecture sources', { timeout: 180_000 }, async () => {
+  await withPeriodonticsPage(async page => {
+    async function chooseLecture(number) {
+      const drawer = page.locator('[data-pd-drawer]');
+      if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+      await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
+    }
+    assert.equal(await page.locator('[data-pd-open-drawer]').count(), 1);
     for (const lecture of archivedLectures) {
-      const tab = tabs.getByRole('button', { name: new RegExp(`Lec ${lecture.number}:`) });
-      await tab.click();
+      await chooseLecture(lecture.number);
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
-      assert.equal(await tab.getAttribute('aria-pressed'), 'true');
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
 
       await verifySourcePdfs(page, 'periodontics-interactive', lecture.pdfs, 'Open source PDF');
     }

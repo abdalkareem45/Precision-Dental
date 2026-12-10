@@ -47,6 +47,20 @@ export default function App() {
   const [progress, setProgress] = useState<LectureProgress>(() => loadInitialProgress());
   const [aboutOpen, setAboutOpen] = useState(false);
 
+  useEffect(() => {
+    const syncFromShell = (event?: Event) => {
+      const eventTheme = event ? (event as CustomEvent<{ theme: string }>).detail.theme : undefined;
+      const currentTheme = eventTheme ?? document.documentElement.dataset.pdTheme;
+      if (currentTheme !== 'dark' && currentTheme !== 'light') return;
+      const dark = currentTheme === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      setIsDark(dark);
+    };
+    syncFromShell();
+    window.addEventListener('precision-dental:shell-theme-change', syncFromShell);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', syncFromShell);
+  }, []);
+
   // Sync hash changes (Back/Forward browser navigation & direct #lecture-N URLs)
   useEffect(() => {
     const onHashChange = () => {

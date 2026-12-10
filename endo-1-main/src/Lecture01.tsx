@@ -556,7 +556,7 @@ export default function App() {
       </div>
 
       {/* Mobile Bottom Navigation Bar (Persistent on Mobile < md) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 h-16 bg-[#06112C]/95 backdrop-blur-xl border-t border-marble-grey/20 z-30 flex items-center justify-around px-2 shadow-2xl">
+      <nav className="md:hidden fixed bottom-[76px] inset-x-0 h-16 bg-[#06112C]/95 backdrop-blur-xl border-t border-marble-grey/20 z-[250] flex items-center justify-around px-2 shadow-2xl">
         <button
           onClick={() => setActiveMainTab('explorer')}
           className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
@@ -628,7 +628,7 @@ export default function App() {
 
       {/* Full-Screen Mobile Navigation Overlay Drawer */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-deep-navy/98 backdrop-blur-2xl flex flex-col p-4 sm:p-6 overflow-y-auto animate-fadeIn">
+        <div className="fixed inset-0 z-[300] bg-deep-navy/98 backdrop-blur-2xl flex flex-col p-4 sm:p-6 overflow-y-auto animate-fadeIn">
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-marble-grey/20">
             <PrecisionDentalLogo size="md" showText={true} showArabic={true} showTagline={true} />

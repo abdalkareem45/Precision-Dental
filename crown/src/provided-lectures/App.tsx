@@ -66,6 +66,17 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [objectivesOpen, setObjectivesOpen] = useState<boolean>(false);
 
+  useEffect(() => {
+    const syncFromShell = (event?: Event) => {
+      const eventTheme = event ? (event as CustomEvent<{ theme: ThemeMode }>).detail.theme : undefined;
+      const currentTheme = eventTheme ?? document.documentElement.dataset.pdTheme;
+      if (currentTheme === 'dark' || currentTheme === 'light') setTheme(currentTheme);
+    };
+    syncFromShell();
+    window.addEventListener('precision-dental:shell-theme-change', syncFromShell);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', syncFromShell);
+  }, []);
+
   // Sync dark class onto <html> and persist preference
   useEffect(() => {
     const root = document.documentElement;
@@ -110,7 +121,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F3] dark:bg-[#071022] text-[#0B1F4D] dark:text-[#F3F5FA] transition-colors">
       {/* Top Navigation Bar (Strict 3-Zone Contract) */}
-      <header className="sticky top-0 z-30 border-b border-[#DCE1EA] dark:border-[#1B2D54] bg-[#FAF8F3]/95 dark:bg-[#071022]/95">
+      <header data-pd-legacy-header className="sticky top-0 z-30 border-b border-[#DCE1EA] dark:border-[#1B2D54] bg-[#FAF8F3]/95 dark:bg-[#071022]/95">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Brand wordmark + custom Precision Dental logo */}
           <a

@@ -218,12 +218,13 @@ export function ThreeViewport({
       requestRender();
     };
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
     const drawFrame = () => {
       renderQueued = false;
       if (disposed) return;
 
-      const rawDt = Math.min(clock.getDelta(), 0.05);
+      timer.update();
+      const rawDt = Math.min(timer.getDelta(), 0.05);
       const dt = isPlayingRef.current ? rawDt : 0;
       animElapsed += dt;
 

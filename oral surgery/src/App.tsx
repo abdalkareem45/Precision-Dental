@@ -89,7 +89,7 @@ export default function App() {
       subjectKey: 'oral-surgery',
       count: 22,
       lectures: shellLectures,
-      hideSelectors: ['#root > div > header', '#root [data-pd-legacy-header]', '#root [data-pd-legacy-navigation]', 'a[href$=".pdf"]'],
+      hideSelectors: ['#root > div > header', '#root [data-pd-legacy-header]', '#root [data-pd-legacy-navigation]'],
     });
     window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
     window.addEventListener('hashchange', syncFromHash);

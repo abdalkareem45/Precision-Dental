@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { BarChart3, Moon, Sun } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import type { LectureId } from './types/lecture';
 import { LECTURES } from './data/lectures';
 import { LectureWorkspace } from './components/LectureWorkspace';
@@ -20,6 +20,17 @@ export default function App({ lectureId }: CurriculumAppProps) {
   const closeProgress = useCallback(() => setProgressOpen(false), []);
   const lecture = LECTURES.find((item) => item.id === lectureId);
 
+  useEffect(() => {
+    const syncFromShell = (event: Event) => {
+      const { theme: nextTheme } = (event as CustomEvent<{ theme: string }>).detail;
+      if (nextTheme === 'dark' || nextTheme === 'light') setTheme(nextTheme);
+    };
+    const currentTheme = document.documentElement.dataset.pdTheme;
+    if (currentTheme === 'dark' || currentTheme === 'light') setTheme(currentTheme);
+    window.addEventListener('precision-dental:shell-theme-change', syncFromShell);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', syncFromShell);
+  }, []);
+
   useEffect(() => saveProgress(progress), [progress]);
   useEffect(() => saveTheme(theme), [theme]);
   useEffect(() => setProgressOpen(false), [lectureId]);
@@ -36,9 +47,6 @@ export default function App({ lectureId }: CurriculumAppProps) {
           ))}
         </nav>
         <div>
-          <button type="button" aria-label={`Switch curriculum to ${theme === 'light' ? 'dark' : 'light'} theme`} aria-pressed={theme === 'dark'} onClick={() => setTheme((t) => t === 'light' ? 'dark' : 'light')}>
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />} Theme
-          </button>
           <button type="button" onClick={() => setProgressOpen(true)}><BarChart3 size={16} /> Progress</button>
         </div>
       </header>

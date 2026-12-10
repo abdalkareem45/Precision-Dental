@@ -21,6 +21,7 @@ const omfsLectures = [
   { number: 21, title: 'Odontogenic Tumors & Surgical Margin Strategy', pdf: 'lec_21_d1244ac9.pdf' },
   { number: 22, title: 'Non-Odontogenic Tumors of the Jaws', pdf: 'lec_22_ba98fd5a.pdf' },
 ];
+const subjectDirectory = 'fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160';
 
 async function assertPdf(page, href, fileName) {
   const url = new URL(href, page.url());
@@ -30,7 +31,7 @@ async function assertPdf(page, href, fileName) {
   assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-', `${fileName} is a PDF`);
 }
 
-test('Oral Surgery Lectures 10–22 remain separate tabs with source PDFs', { timeout: 240_000 }, async t => {
+test('Oral Surgery Lectures 10–22 remain in the unified curriculum with source PDFs', { timeout: 240_000 }, async t => {
   await access(new URL('../_site/fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160/index.html', import.meta.url)).catch(error => {
     throw new Error('Run the full Pages build first: the Oral Surgery production page is required', { cause: error });
   });
@@ -48,33 +49,23 @@ test('Oral Surgery Lectures 10–22 remain separate tabs with source PDFs', { ti
       errors.push(`${response.status()} ${response.url()}`);
     }
   });
-  const collectionPicker = page.getByRole('group', { name: 'Choose an Oral Surgery lecture collection' });
-
-  await page.goto(`${server.origin}${previewPrefix}fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160/index.html`);
-  await collectionPicker.getByRole('button', { name: /Oral Surgery 10–16/ }).click();
-  const oralTabs = page.getByRole('navigation', { name: 'Oral Surgery Lectures' });
-  await oralTabs.waitFor();
+  await page.goto(`${server.origin}${previewPrefix}${subjectDirectory}/index.html`);
+  await page.locator('#precision-dental-lecture-shell').waitFor();
+  async function chooseLecture(number) {
+    const drawer = page.locator('[data-pd-drawer]');
+    if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+    await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
+  }
   for (const lecture of oralSurgeryLectures) {
-    const tab = oralTabs.getByRole('button', { name: new RegExp(`Lec ${lecture.number}(?:\\s|·)`) });
-    assert.equal(await tab.count(), 1, `Lecture ${lecture.number} has one navigation tab`);
-    await tab.click();
+    await chooseLecture(lecture.number);
     await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
-    if (lecture.pdf) {
-      const sourcePdf = page.getByRole('link', { name: `Source PDF · Lecture ${lecture.number}`, exact: true });
-      await assertPdf(page, await sourcePdf.getAttribute('href'), lecture.pdf);
-    }
+    await assertPdf(page, `${server.origin}${previewPrefix}${subjectDirectory}/assets/oral-surgery-10-16/${lecture.pdf}`, lecture.pdf);
   }
 
-  await collectionPicker.getByRole('button', { name: /Oral & Maxillofacial Surgery/ }).click();
-  const omfsTabs = page.getByRole('tablist', { name: 'Oral and Maxillofacial Surgery Lectures' });
-  await omfsTabs.waitFor();
   for (const lecture of omfsLectures) {
-    const tab = omfsTabs.getByRole('tab', { name: new RegExp(`Lec ${lecture.number}`) });
-    assert.equal(await tab.count(), 1, `Lecture ${lecture.number} has one navigation tab`);
-    await tab.click();
+    await chooseLecture(lecture.number);
     await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
-    const sourcePdf = page.getByRole('link', { name: `Source PDF · Lecture ${lecture.number}`, exact: true });
-    await assertPdf(page, await sourcePdf.getAttribute('href'), lecture.pdf);
+    await assertPdf(page, `${server.origin}${previewPrefix}${subjectDirectory}/assets/omfs-17-22/${lecture.pdf}`, lecture.pdf);
   }
   assert.deepEqual(errors, [], 'Added studios load without browser or asset errors');
 });

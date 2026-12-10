@@ -4,7 +4,7 @@ import test from 'node:test';
 import { chromium } from 'playwright';
 import { previewPrefix, startPreviewServer, browserOptions } from './preview-server.mjs';
 
-test('Oral Medicine exposes individual lecture tabs across all supplied ranges', { timeout: 90_000 }, async t => {
+test('Oral Medicine exposes its 29-lecture index across all supplied ranges', { timeout: 90_000 }, async t => {
   await access(new URL('../_site/oral-med-12-main/index.html', import.meta.url)).catch(error => {
     throw new Error('Run the full Pages build first: _site/oral-med-12-main/index.html is required', { cause: error });
   });
@@ -19,38 +19,45 @@ test('Oral Medicine exposes individual lecture tabs across all supplied ranges',
   page.on('pageerror', error => errors.push(error.message));
 
   await page.goto(`${server.origin}${previewPrefix}oral-med-12-main/index.html#lecture-1`);
-  const tabs = page.getByRole('tablist', { name: 'Oral Medicine lectures 1 through 29' });
-  await tabs.waitFor();
-  const tabLabels = await tabs.getByRole('tab').allTextContents();
-  const tabNumbers = tabLabels.map(label => Number(label.match(/Lec\s+(\d+)/)?.[1]));
-  assert.deepEqual(tabNumbers, Array.from({ length: 29 }, (_, index) => index + 1));
-  assert.equal(await tabs.getByRole('tab', { name: /^Lec 1 Intro & History$/ }).getAttribute('aria-selected'), 'true');
+  await page.locator('#precision-dental-lecture-shell').waitFor();
+  async function chooseLecture(number) {
+    const drawer = page.locator('[data-pd-drawer]');
+    if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+    await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
+  }
+  await page.locator('[data-pd-open-drawer]').click();
+  assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 29);
+  assert.equal(await page.locator('.pd-shell-unavailable').count(), 1);
+  assert.equal(await page.locator('[data-pd-lecture-grid] > button').first().getAttribute('aria-current'), 'page');
+  await page.locator('[data-pd-close-drawer]').click();
   await page.frameLocator('iframe').getByRole('heading', {
     name: 'Introduction to Oral Medicine & Clinical History Taking',
   }).waitFor();
 
-  await tabs.getByRole('tab', { name: /^Lec 11 / }).click();
+  await chooseLecture(11);
   await page.frameLocator('iframe').getByRole('heading', {
     name: 'Ulcerative, Vesicular & Bullous Lesions',
   }).waitFor();
 
-  await tabs.getByRole('tab', { name: /^Lec 14 / }).click();
+  await chooseLecture(14);
   await page.getByRole('heading', { name: 'Lecture 14 source unavailable' }).waitFor();
   assert.equal(await page.locator('iframe').count(), 0);
 
-  await tabs.getByRole('tab', { name: /^Lec 21 / }).click();
+  await chooseLecture(21);
   await page.frameLocator('iframe').getByRole('heading', {
     name: 'Pigmented Lesions of the Oral Mucosa (Endogenous & Exogenous)',
   }).waitFor();
   assert.match(page.url(), /#lecture-21$/);
 
-  await tabs.getByRole('tab', { name: /^Lec 29 / }).click();
+  await chooseLecture(29);
   await page.frameLocator('iframe').getByRole('heading', {
     name: 'Autoimmune Diseases Part 3: IBD (UC & Crohn’s), Multiple Sclerosis & GBS',
   }).waitFor();
-  await tabs.getByRole('tab', { name: /^Lec 29 / }).press('ArrowRight');
-  assert.equal(await tabs.getByRole('tab', { name: /^Lec 29 / }).getAttribute('aria-selected'), 'true');
-  await tabs.getByRole('tab', { name: /^Lec 1 / }).press('Enter');
-  assert.equal(await tabs.getByRole('tab', { name: /^Lec 1 / }).getAttribute('aria-selected'), 'true');
-  assert.deepEqual(errors, [], 'Lecture tabs load without browser errors');
+  await page.locator('[data-pd-prev]').click();
+  await page.waitForURL(/#lecture-28$/);
+  await chooseLecture(1);
+  await page.waitForURL(/#lecture-1$/);
+  await page.waitForFunction(() => document.querySelector('[data-pd-position]')?.textContent.includes('Lecture 1 of 29'));
+  assert.equal(await page.locator('[data-pd-open-drawer]').innerText(), 'Lecture 1 of 29 ▾');
+  assert.deepEqual(errors, [], 'Lecture navigation loads without browser errors');
 });

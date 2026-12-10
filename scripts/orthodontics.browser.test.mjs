@@ -30,8 +30,8 @@ async function frames(page) {
 
 async function noMobileOverflow(page, label) {
   const overflow = await page.evaluate(() => {
-    // The header's horizontal lecture scroller is intentional; the page and
-    // lecture sections must fit without relying on body overflow clipping.
+    // The roadmap's horizontal step indicator is intentional; lecture content
+    // must fit without relying on body overflow clipping.
     return [...document.querySelectorAll('html, body, header, main, article, article section')]
       .filter(element => element.scrollWidth > element.clientWidth + 2)
       .map(element => ({
@@ -149,20 +149,19 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
         }
       });
 
-      const navigation = page.getByRole('navigation', { name: 'Orthodontics lectures and tools', exact: true });
       async function ready(lecture) {
         const heading = `Lecture ${lecture.number}: ${lecture.title}`;
         await page.getByRole('heading', { level: 2, name: heading, exact: true }).waitFor();
         await page.locator(`#lec${lecture.number}-quiz`).waitFor();
         assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
-        assert.equal(await navigation.getByRole('link', { name: `Lec ${lecture.number}: ${lecture.title}`, exact: true }).getAttribute('aria-current'), 'page');
+        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 30`));
         assert.equal(await page.title(), `${heading} | Precision Dental`);
         await frames(page);
       }
       async function select(lecture) {
-        const link = navigation.getByRole('link', { name: `Lec ${lecture.number}: ${lecture.title}`, exact: true });
-        assert.equal(await link.getAttribute('href'), `#lecture-${lecture.number}`);
-        await link.click();
+        const drawer = page.locator('[data-pd-drawer]');
+        if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+        await page.locator('[data-pd-lecture-grid] > button').nth(lecture.number - 1).click();
         await ready(lecture);
       }
 
@@ -220,17 +219,13 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
           const name = number === 3 ? 'Occlusion & Malocclusion Concepts' : 'Orthodontic History & Clinical Examination in 3D';
           await page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
           assert.equal(new URL(page.url()).hash, `#lecture-${number}`, 'Legacy deep link is preserved');
-          const label = number === 3 ? 'Lec 3: Occlusion' : 'Lec 1 & 2: History & Exam';
-          assert.equal(await navigation.getByRole('link', { name: label, exact: true }).getAttribute('aria-current'), 'page');
+          assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${number} of 30`));
           await frames(page);
         }
-        const hub = navigation.getByRole('link', { name: 'Academy Hub', exact: true });
-        assert.equal(await hub.getAttribute('href'), '#');
-        await hub.click();
-        await page.getByRole('heading', { level: 1, name: /Precision Orthodontics.*Interactive 3D & 2D Suite/ }).waitFor();
+        await page.locator('.pd-shell-brand').click();
+        await page.getByRole('heading', { level: 1, name: /Precision Orthodontics.*Clinical & Biomechanical Orthodontics/ }).waitFor();
         assert.ok(['', '#'].includes(new URL(page.url()).hash));
-        assert.equal(await hub.getAttribute('aria-current'), 'page');
-        const allSubjects = page.getByRole('link', { name: 'All subjects', exact: true });
+        const allSubjects = page.locator('.pd-shell-home');
         assert.equal(await allSubjects.getAttribute('href'), '../index.html');
         await allSubjects.click();
         await page.locator('#subjects-grid').waitFor();

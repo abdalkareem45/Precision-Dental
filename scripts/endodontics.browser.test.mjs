@@ -23,10 +23,19 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
     if (request.url().startsWith(origin)) errors.push(`${request.failure()?.errorText} ${request.url()}`);
   });
 
+  async function chooseLecture(number) {
+    const drawer = page.locator('[data-pd-drawer]');
+    if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+    await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
+  }
+  async function openOverview() {
+    await page.locator('.pd-shell-brand').click();
+    await page.getByRole('heading', { name: 'Endodontics', exact: true }).waitFor();
+  }
+
   await page.goto(`${origin}${prefix}subject.html?id=endo-1-main`);
   await page.getByRole('heading', { name: 'Endodontics', exact: true }).waitFor();
-  const subjectNavigation = page.getByRole('navigation', { name: 'Endodontics lectures' });
-  await subjectNavigation.getByRole('link', { name: 'Lecture 2', exact: true }).click();
+  await chooseLecture(2);
   await page.getByRole('heading', { name: 'Pulpal Neurophysiology & Nociception', exact: true }).waitFor();
   assert.equal(new URL(page.url()).hash, '#lecture-2');
   await page.reload();
@@ -108,12 +117,11 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
   await page.getByRole('button').filter({ hasText: "The 'Hot Tooth' Failure" }).click();
   assert.equal(await decision.isDisabled(), true);
 
-  await subjectNavigation.getByRole('link', { name: 'Lecture 1', exact: true }).click();
+  await chooseLecture(1);
   await page.getByRole('button', { name: '3D Blueprint', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Lecture Notes', exact: true }).click();
   assert.ok((await page.locator('body').innerText()).includes('Lecture 1'));
-  await subjectNavigation.getByRole('link', { name: 'Endodontics', exact: true }).click();
-  await page.getByRole('heading', { name: 'Endodontics', exact: true }).waitFor();
+  await openOverview();
   await page.goBack();
   assert.equal(new URL(page.url()).hash, '#lecture-1');
 
@@ -135,9 +143,8 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
       })));
     assert.deepEqual(overflow, [], `Mobile horizontal overflow in ${name}: ${JSON.stringify(overflow)}`);
   }
-  await subjectNavigation.getByRole('link', { name: 'Endodontics', exact: true }).click();
-  await page.getByRole('heading', { name: 'Endodontics', exact: true }).waitFor();
-  await subjectNavigation.getByRole('link', { name: 'All subjects', exact: true }).click();
+  await openOverview();
+  await page.locator('.pd-shell-home').click();
   assert.equal(new URL(page.url()).pathname, `${prefix}index.html`);
   assert.deepEqual(errors, [], 'Browser errors or missing local assets');
 });

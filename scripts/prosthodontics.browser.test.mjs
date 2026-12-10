@@ -11,7 +11,6 @@ const expectedIds = Array.from({ length: 7 }, (_, index) => `lecture-${index + 4
 const sandboxIds = ['sandbox-3d', '2d-anatomy', '2d-builder', '2d-workflow', '2d-diagnostic'];
 const tabs = ['01. Anatomy Visual', '02. Design Configurator', '03. Workflow Sequencer', '04. Diagnostic Matrix'];
 const root = page => page.locator('.prostho-studio');
-const nav = page => page.getByRole('navigation', { name: 'Prosthodontics lectures', exact: true });
 const scene = (page, number) => root(page).locator(`#prostho-studio-scene-${number}`);
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 const stored = (page, key) => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
@@ -62,13 +61,21 @@ async function ready(page, lecture) {
   await root(page).waitFor();
   await root(page).getByRole('link', { name: 'Source PDF', exact: true }).waitFor();
   assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
-  assert.equal(await nav(page).getByRole('link', { name: `Lecture ${lecture.number}`, exact: true }).getAttribute('aria-current'), 'page');
+  assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
   assert.equal(await root(page).getByRole('heading', { level: 1 }).count(), 0, 'The parent owns the new lecture h1');
 }
 
 async function select(page, lecture) {
-  await nav(page).getByRole('link', { name: `Lecture ${lecture.number}`, exact: true }).click();
+  const drawer = page.locator('[data-pd-drawer]');
+  if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+  await page.locator('[data-pd-lecture-grid] > button').nth(lecture.number - 1).click();
   await ready(page, lecture);
+}
+
+async function selectPosition(page, number) {
+  const drawer = page.locator('[data-pd-drawer]');
+  if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+  await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
 }
 
 async function jump(page, label, number) {
@@ -122,7 +129,7 @@ async function renderedCanvas(page, lecture) {
 }
 
 async function threeD(page, lecture, data) {
-  await jump(page, '3D & 2D Lab', 3);
+  await jump(page, 'Anatomical Landmark & Stress Explorer', 3);
   const canvas = await renderedCanvas(page, lecture);
   const panel = scene(page, 3).locator(':scope > div').filter({ has: page.getByRole('heading', { name: lecture.sandbox3D.title, exact: true }) });
   const beforeDraws = await canvas.evaluate(element => window.__prosthoDraws.get(element));
@@ -289,18 +296,20 @@ async function legacy(page, mobile) {
   ];
   for (const lecture of lectures) {
     const { number } = lecture;
-    await nav(page).getByRole('link', { name: `Lecture ${number}`, exact: true }).click();
+    const drawer = page.locator('[data-pd-drawer]');
+    if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+    await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
     assert.equal(new URL(page.url()).hash, `#lecture-${number}`);
     await root(page).waitFor({ state: 'detached' });
     assert.equal(await root(page).count(), 0);
     await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
     await page.getByRole('heading', { level: 2, name: lecture.section, exact: true }).waitFor();
-    assert.equal(await nav(page).getByRole('link', { name: `Lecture ${number}`, exact: true }).getAttribute('aria-current'), 'page');
+    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${number} of 23`));
     await noOverflow(page, `${mobile ? 'Mobile' : 'Desktop'} replacement lecture ${number}`);
   }
 }
 
-test('Prosthodontics: 22 lecture links, 12 atlas modules, seven rendered studios, metadata-driven labs and persistent progress', { timeout: 300_000 }, async t => {
+test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered studios, metadata-driven labs and persistent progress', { timeout: 300_000 }, async t => {
   await access(new URL('../_site/pros-main/index.html', import.meta.url)).catch(error => {
     throw new Error('Run the full Pages build first: _site/pros-main/index.html is required', { cause: error });
   });
@@ -356,24 +365,25 @@ test('Prosthodontics: 22 lecture links, 12 atlas modules, seven rendered studios
   const subjectUrl = `${server.origin}${previewPrefix}pros-main/index.html`;
   await page.goto(subjectUrl, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
-  const allSubjects = nav(page).getByRole('link', { name: 'All subjects', exact: true });
+  const allSubjects = page.locator('.pd-shell-home');
   const subjectsUrl = new URL(await allSubjects.getAttribute('href'), page.url()).href;
   assert.ok(subjectsUrl.startsWith(`${server.origin}${previewPrefix}`));
+  await page.locator('[data-pd-open-drawer]').click();
+  assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 23);
+  assert.equal(await page.locator('[data-pd-tools-section] .pd-shell-lecture').count(), 0);
+  await page.locator('[data-pd-close-drawer]').click();
   for (let number = 1; number <= 10; number++) {
-    assert.equal(await nav(page).getByRole('link', { name: `Lecture ${number}`, exact: true }).getAttribute('href'), `#lecture-${number}`);
     assert.equal(await page.locator(`main a[href="#lecture-${number}"]`).count(), 1);
   }
   for (const lecture of atlas) {
-    const label = lecture.tabLabel.replace(/^Lec/, 'Lecture');
-    assert.equal(await nav(page).getByRole('link', { name: label, exact: true }).getAttribute('href'), `#${lecture.id}`);
     assert.equal(await page.locator(`main a[href="#${lecture.id}"]`).count(), 1, `${lecture.id}: individual overview link`);
   }
   await noOverflow(page, 'Desktop overview');
   for (const lecture of atlas) {
-    const label = lecture.tabLabel.replace(/^Lec/, 'Lecture');
-    await nav(page).getByRole('link', { name: label, exact: true }).click();
+    await selectPosition(page, lecture.number);
     await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
     assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
+    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
     const pdf = page.getByRole('link', { name: 'Source PDF', exact: true });
     assert.equal(await pdf.getAttribute('href'), lecture.sourcePdfUrl, `${lecture.id}: source PDF is module-specific`);
     assert.equal(await pdf.getAttribute('target'), '_blank');
@@ -383,7 +393,7 @@ test('Prosthodontics: 22 lecture links, 12 atlas modules, seven rendered studios
     assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
     await response.dispose();
   }
-  await nav(page).getByRole('link', { name: 'Prosthodontics', exact: true }).click();
+  await page.locator('.pd-shell-brand').click();
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
   // Seed only unrelated keys, once: never overwrite progress/theme on subsequent reloads.
   const unrelated = { theme: 'light', precision_dental_case_records: '[]', 'prosthodontics-browser-test-unrelated': 'retain-me' };
@@ -443,20 +453,20 @@ test('Prosthodontics: 22 lecture links, 12 atlas modules, seven rendered studios
   const first = data.LECTURES[0];
   await select(page, first);
   const parentAppearance = () => page.evaluate(() =>
-    [document.documentElement, document.body, document.querySelector('nav[aria-label="Prosthodontics lectures"]'), document.querySelector('h1')]
+    [document.documentElement, document.body, document.querySelector('.pd-shell-header'), document.querySelector('h1')]
       .map(element => ({ class: element.getAttribute('class'), style: element.getAttribute('style'), theme: element.getAttribute('data-theme'), color: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor, colorScheme: getComputedStyle(element).colorScheme })));
   const outside = await parentAppearance();
   const background = await root(page).evaluate(element => getComputedStyle(element).backgroundColor);
-  await button(root(page), 'Toggle studio dark theme').click();
-  assert.equal(await root(page).getAttribute('data-theme'), 'dark');
-  await page.waitForFunction(() => document.querySelector('.prostho-studio')?.getAttribute('data-theme') === 'dark');
+  await page.locator('[data-pd-theme-toggle]').click();
+  await page.waitForFunction(() => document.documentElement.dataset.pdTheme === 'light'
+    && document.querySelector('.prostho-studio')?.getAttribute('data-theme') === 'light');
   // Reduced motion does not necessarily disable CSS color transitions.
   await page.waitForFunction(before => getComputedStyle(document.querySelector('.prostho-studio')).backgroundColor !== before, background);
-  assert.deepEqual(await parentAppearance(), outside, 'Studio theme does not alter the parent, body or root');
-  await page.waitForFunction(key => localStorage.getItem(key) === 'dark', data.THEME_STORAGE_KEY);
+  assert.notDeepEqual(await parentAppearance(), outside, 'The global theme updates the shell and studio together');
+  await page.waitForFunction(key => localStorage.getItem(key) === 'light', data.THEME_STORAGE_KEY);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await ready(page, first);
-  assert.equal(await root(page).getAttribute('data-theme'), 'dark');
+  assert.equal(await root(page).getAttribute('data-theme'), 'light');
   assert.deepEqual(await stored(page, data.STORAGE_KEY), earned, 'Every lecture persists across reload');
 
   await legacy(page, false);
@@ -471,7 +481,7 @@ test('Prosthodontics: 22 lecture links, 12 atlas modules, seven rendered studios
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [index, lecture] of data.LECTURES.entries()) {
     await select(page, lecture);
-    await jump(page, '3D & 2D Lab', 3);
+    await jump(page, 'Anatomical Landmark & Stress Explorer', 3);
     await renderedCanvas(page, lecture);
     await noOverflow(page, `${lecture.id} mobile WebGL/dock`);
     if (!index) {
@@ -483,22 +493,24 @@ test('Prosthodontics: 22 lecture links, 12 atlas modules, seven rendered studios
         await noOverflow(page, `${lecture.id} mobile 2D tab ${index + 1}`);
       }
     }
-    assert.equal(await root(page).getAttribute('data-theme'), 'dark');
+    assert.equal(await root(page).getAttribute('data-theme'), 'light');
   }
   await button(root(page), 'Progress').click();
   await dialog.waitFor();
   await noOverflow(page, 'Mobile progress dialog');
   await button(dialog, 'Continue Learning').click();
   await legacy(page, true);
-  await nav(page).getByRole('link', { name: 'Prosthodontics', exact: true }).click();
+  await page.locator('.pd-shell-brand').click();
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
   await noOverflow(page, 'Mobile overview');
-  await nav(page).getByRole('link', { name: 'All subjects', exact: true }).click();
-  await page.waitForURL(subjectsUrl);
+  await page.locator('.pd-shell-home').scrollIntoViewIfNeeded();
+  await page.locator('.pd-shell-home').click();
+  await page.waitForURL(url => url.origin === server.origin && url.pathname === new URL(subjectsUrl).pathname);
+  await page.locator('#subjects-grid').waitFor();
   await page.goBack();
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
   await select(page, first);
-  assert.equal(await root(page).getAttribute('data-theme'), 'dark');
+  assert.equal(await root(page).getAttribute('data-theme'), 'light');
   await button(root(page), 'Progress').click();
   await button(dialog, 'Reset All Progress').click();
   await page.waitForFunction(({ key, initial }) => localStorage.getItem(key) === JSON.stringify(initial),
@@ -507,6 +519,6 @@ test('Prosthodontics: 22 lecture links, 12 atlas modules, seven rendered studios
   await page.reload({ waitUntil: 'domcontentloaded' });
   await ready(page, first);
   assert.deepEqual(await stored(page, data.STORAGE_KEY), data.createInitialProgress(), 'Reset persists without awarding passive progress');
-  assert.equal(await page.evaluate(key => localStorage.getItem(key), data.THEME_STORAGE_KEY), 'dark', 'Reset preserves studio theme');
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), data.THEME_STORAGE_KEY), 'light', 'Reset preserves studio theme');
   assert.deepEqual(await page.evaluate(keys => Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])), Object.keys(unrelated)), unrelated, 'Studio progress/theme/reset leave unrelated storage untouched');
 });

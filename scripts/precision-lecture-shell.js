@@ -1,12 +1,15 @@
 const SHELL_ID = 'precision-dental-lecture-shell';
 const STYLE_ID = 'precision-dental-lecture-shell-styles';
+const LEGACY_STYLE_ID = 'precision-dental-lecture-shell-legacy-styles';
 const NAVIGATION_EVENT = 'precision-dental:shell-navigate';
 
 let currentConfig = null;
 let currentActiveKey = null;
 let roadmapObservers = [];
 let contentObserver = null;
+let embeddedObservers = [];
 let roadmapTimer = null;
+let previousRoadmapEntries = [];
 
 const ROADMAP_STEPS = {
   'crown-and-bridge': ['Indications & diagnosis', 'Preparation taper & finish lines', 'Tissue management & impression', 'Try-in & cementation', 'Board exam quiz'],
@@ -22,11 +25,11 @@ const ROADMAP_STEPS = {
 const styles = `
   :root { --pd-canvas: #102563; --pd-royal: #1b3a8c; --pd-navy: #0b1f4d; --pd-panel: #162e6e; --pd-gold: #c9a24b; --pd-ivory: #faf8f3; --pd-text: #e6e8ec; }
   body.pd-shell-active { background: var(--pd-canvas); color: var(--pd-ivory); }
-  #precision-dental-lecture-shell { position: relative; z-index: 100; color: var(--pd-ivory); font: 500 14px/1.4 Montserrat, system-ui, sans-serif; }
+  #precision-dental-lecture-shell { position: relative; z-index: 200; color: var(--pd-ivory); font: 500 14px/1.4 Montserrat, system-ui, sans-serif; }
   #precision-dental-lecture-shell * { box-sizing: border-box; }
   #precision-dental-lecture-shell button, #precision-dental-lecture-shell input { font: inherit; }
   #precision-dental-lecture-shell button:focus-visible, #precision-dental-lecture-shell a:focus-visible, #precision-dental-lecture-shell input:focus-visible { outline: 2px solid var(--pd-gold); outline-offset: 3px; }
-  .pd-shell-header { position: sticky; top: 0; z-index: 100; background: rgba(11,31,77,.97); border-bottom: 1px solid rgba(201,162,75,.38); box-shadow: 0 8px 24px rgba(4,14,43,.22); backdrop-filter: blur(14px); }
+  .pd-shell-header { position: sticky; top: 0; z-index: 200; background: rgba(11,31,77,.97); border-bottom: 1px solid rgba(201,162,75,.38); box-shadow: 0 8px 24px rgba(4,14,43,.22); backdrop-filter: blur(14px); }
   .pd-shell-top { display: grid; grid-template-columns: auto minmax(145px,1fr) minmax(190px,1.3fr) minmax(210px,auto); align-items: center; gap: 16px; max-width: 1540px; margin: auto; padding: 12px clamp(14px,3vw,34px); }
   .pd-shell-home { color: #f5d98d; font-weight: 700; text-decoration: none; white-space: nowrap; }
   .pd-shell-brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: white; text-decoration: none; }
@@ -43,6 +46,7 @@ const styles = `
   .pd-shell-roadmap { display: flex; gap: 8px; overflow-x: auto; max-width: 1540px; margin: auto; padding: 0 clamp(14px,3vw,34px) 10px; scrollbar-width: none; }
   .pd-shell-roadmap::-webkit-scrollbar { display: none; }
   .pd-shell-step { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; max-width: 220px; min-height: 34px; padding: 6px 11px; border: 1px solid rgba(230,232,236,.18); border-radius: 999px; background: rgba(22,46,110,.75); color: #dce4f6; cursor: pointer; font-size: 10px !important; font-weight: 700 !important; white-space: nowrap; }
+  .pd-shell-step > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .pd-shell-step[aria-current="step"] { border-color: var(--pd-gold); box-shadow: 0 0 0 1px rgba(201,162,75,.18); color: white; }
   .pd-shell-step-index { color: var(--pd-gold); }
   .pd-shell-search-results { position: absolute; z-index: 120; top: calc(100% - 8px); right: clamp(14px,3vw,34px); width: min(390px, calc(100vw - 28px)); max-height: 55vh; overflow-y: auto; padding: 6px; border: 1px solid rgba(201,162,75,.48); border-radius: 14px; background: #0b1f4d; box-shadow: 0 18px 45px rgba(0,0,0,.32); }
@@ -72,8 +76,10 @@ const styles = `
   .pd-shell-hidden { display: none !important; }
   .pd-shell-empty { color: #dce4f6; font-size: 12px; }
   body.pd-shell-active #root { padding-bottom: 76px; }
-  #root main [data-pd-bento-grid] { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: clamp(12px,2vw,20px) !important; }
-  #root main [data-pd-bento-grid] > * { min-width: 0; border-radius: 18px; }
+  body[data-pd-subject="endodontics"] #root { padding-bottom: 152px !important; }
+  #root [role="dialog"][aria-modal="true"] { z-index: 10000 !important; }
+  #root [data-pd-bento-grid] { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: clamp(12px,2vw,20px) !important; }
+  #root [data-pd-bento-grid] > * { min-width: 0; border-radius: 18px; }
   html[data-pd-theme="dark"] #root > :first-child { background-color: #102563 !important; color: #fff !important; }
   html[data-pd-theme="light"] body.pd-shell-active { background: #faf8f3; color: #0b1f4d; }
   html[data-pd-theme="light"] #root > :first-child { background-color: #faf8f3 !important; color: #0b1f4d !important; }
@@ -92,8 +98,8 @@ const styles = `
     .pd-shell-actions { grid-column: 3; grid-row: 1 / 3; align-self: stretch; flex-direction: column; justify-content: center; }
     .pd-shell-search { width: min(38vw,180px); min-width: 100px; height: 36px; font-size: 11px !important; }
     .pd-shell-theme { min-width: 38px; min-height: 36px; }
-    .pd-shell-roadmap { padding: 0 12px 8px; }
-    .pd-shell-step { min-height: 30px; padding: 5px 9px; font-size: 9px !important; }
+    .pd-shell-roadmap { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; overflow-x: hidden; padding: 0 12px 8px; }
+    .pd-shell-step { width: auto; min-width: 0; max-width: none; min-height: 30px; padding: 5px 4px; gap: 3px; font-size: 9px !important; }
     .pd-shell-dock { grid-template-columns: 1fr 1.1fr 1fr; gap: 6px; padding: 7px 8px max(8px,env(safe-area-inset-bottom)); }
     .pd-shell-dock button { min-height: 44px; padding: 5px 3px; font-size: 10px !important; }
     .pd-shell-drawer-backdrop { padding: 0; }
@@ -101,7 +107,7 @@ const styles = `
     .pd-shell-lecture-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
     .pd-shell-lecture { min-height: 62px; padding: 8px; gap: 7px; }
     .pd-shell-lecture-title { font-size: 10px; }
-    #root main [data-pd-bento-grid] { grid-template-columns: minmax(0,1fr) !important; }
+    #root [data-pd-bento-grid] { grid-template-columns: minmax(0,1fr) !important; }
   }
   @media (prefers-reduced-motion: reduce) { #precision-dental-lecture-shell *, #precision-dental-lecture-shell *::before, #precision-dental-lecture-shell *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 `;
@@ -122,6 +128,17 @@ function safeStorageSet(key, value) {
   }
 }
 
+function ensureLegacyStyles(ownerDocument) {
+  if (!currentConfig?.hideSelectors?.length) return;
+  let style = ownerDocument.getElementById(LEGACY_STYLE_ID);
+  if (!style) {
+    style = ownerDocument.createElement('style');
+    style.id = LEGACY_STYLE_ID;
+    ownerDocument.head?.append(style);
+  }
+  style.textContent = `${currentConfig.hideSelectors.map(selector => `body.pd-shell-active ${selector}`).join(',\n')} { display: none !important; }`;
+}
+
 function synchronizeEmbeddedFrame(frame, theme) {
   try {
     const frameDocument = frame.contentDocument;
@@ -133,6 +150,7 @@ function synchronizeEmbeddedFrame(frame, theme) {
       frameDocument.head?.append(style);
     }
     frameDocument.body?.classList.add('pd-shell-active');
+    ensureLegacyStyles(frameDocument);
     frameDocument.documentElement.classList.toggle('dark', theme === 'dark');
     frameDocument.documentElement.dataset.pdTheme = theme;
     const FrameCustomEvent = frameDocument.defaultView?.CustomEvent ?? CustomEvent;
@@ -237,13 +255,17 @@ function refreshRoadmap() {
   if (!currentConfig) return;
   const container = document.querySelector('[data-pd-roadmap]');
   if (!container) return;
-  roadmapObservers.forEach(observer => observer.disconnect());
-  roadmapObservers = [];
   const targets = collectRoadmapTargets();
   const fallback = ROADMAP_STEPS[currentConfig.subjectKey] ?? ['Clinical overview', 'Anatomy & classification', 'Clinical workflow', 'Clinical pearls', 'Self-check'];
-  container.replaceChildren();
   const entries = targets.slice(0, 5);
   while (entries.length < 5) entries.push({ text: fallback[entries.length], element: null });
+  const unchanged = entries.length === previousRoadmapEntries.length
+    && entries.every((entry, index) => entry.text === previousRoadmapEntries[index].text && entry.element === previousRoadmapEntries[index].element);
+  if (unchanged) return;
+  roadmapObservers.forEach(observer => observer.disconnect());
+  roadmapObservers = [];
+  previousRoadmapEntries = entries;
+  container.replaceChildren();
   entries.forEach((entry, index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -286,9 +308,9 @@ function refreshRoadmap() {
 function hideLegacyUi() {
   if (!currentConfig) return;
   const labelReplacements = {
-    'crown-and-bridge': [[/3D Interactive Lab/gi, 'Tooth Preparation & Taper Geometry'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Bridge Biomechanics & Ante’s Law'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Pontic & Margin Design Guide'], [/Clinical Knowledge Check/gi, 'Clinical Board Quiz']],
-    prosthodontics: [[/3D Interactive Lab/gi, 'Anatomical Landmark & Stress Explorer'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Implant & Overdenture Protocol'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Occlusion & Jaw Relation Guide'], [/Clinical Knowledge Check/gi, 'Clinical Self-Check']],
-    endodontics: [[/3D Interactive Simulation Stage/gi, 'Root Canal Anatomy & Working Length'], [/2D Interactive Studio/gi, 'Rotary & Hand File Protocol'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Obturation Technique'], [/Clinical Case Simulator/gi, 'Clinical Case Quiz']],
+    'crown-and-bridge': [[/3D Interactive Lab/gi, 'Tooth Preparation & Taper Geometry'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Bridge Biomechanics & Ante’s Law'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Pontic & Margin Design Guide'], [/Interactive 3D\s*&\s*2D educational models/gi, 'Clinical visual guides and case assessments'], [/Clinical Knowledge Check/gi, 'Clinical Board Quiz']],
+    prosthodontics: [[/3D Interactive Lab/gi, 'Anatomical Landmark & Stress Explorer'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Implant & Overdenture Protocol'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Occlusion & Jaw Relation Guide'], [/3D\s*&\s*2D Lab/gi, 'Anatomical Landmark & Stress Explorer'], [/3D\s*&\s*2D Interactive Visuals/gi, 'Clinical Anatomy & Biomechanics Guide'], [/Interactive 3D\s*&\s*2D Simulation Studio/gi, 'Clinical Anatomy & Biomechanics'], [/Clinical Knowledge Check/gi, 'Clinical Self-Check']],
+    endodontics: [[/3D Interactive Simulation Stage/gi, 'Root Canal Anatomy & Working Length'], [/2D Interactive Studio/gi, 'Rotary & Hand File Protocol'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Obturation Technique'], [/\b3D Model\b/gi, 'Root Canal Anatomy & Working Length'], [/\b2D Studios?\b/gi, 'Rotary & Hand File Protocol'], [/\b3D Labs\b/gi, 'Root Canal Anatomy & Working Length'], [/\bCases\s*&\s*Quiz\b/gi, 'Clinical Case Assessment'], [/Clinical Case Simulator/gi, 'Clinical Case Quiz']],
     'oral-surgery': [[/Spatial Anatomical Simulation/gi, 'Anatomical Fracture & Flap Model'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Radiographic & Pathology Guide'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Surgical Procedure Steps'], [/Clinical Case Quiz/gi, 'Surgical Board Quiz']],
     'oral-medicine': [[/3D.{0,20}Anatomy.{0,20}Sandbox(?:es)?/gi, 'Clinical Lesion & Differential Classifier'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Cranial Nerve & Lymph Node Exam'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Diagnostic Biopsy & Lab Guide'], [/Self-Assessment Quiz/gi, 'Clinical Case Check']],
     periodontics: [[/Interactive 2D\s*&\s*3D Visualizers?/gi, 'Clinical Exercise Modules'], [/3D.{0,18}Defect Simulator/gi, 'Periodontal Defect Anatomy'], [/3D Tissue Cross-Section/gi, 'Periodontal Tissue Anatomy'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Periodontal Defect Anatomy'], [/2D.{0,20}(?:Sandbox(?:es)?|Simulator)/gi, 'Clinical Probing & Furcation Guide'], [/Surgical Flap Procedure/gi, 'Surgical Flap Procedure']],
@@ -309,7 +331,8 @@ function hideLegacyUi() {
   };
 
   const hideSourceControls = root => {
-    root.querySelectorAll('a,button').forEach(element => {
+    root.querySelectorAll('header a,header button,nav a,nav button,[role="banner"] a,[role="banner"] button').forEach(element => {
+      if (element.closest('main')) return;
       const href = element.getAttribute('href') ?? '';
       const label = `${element.textContent} ${element.getAttribute('aria-label') ?? ''}`;
       if (/\.pdf(?:$|[?#])/i.test(href) || /(?:source|open)\s+(?:lecture\s+)?pdf/i.test(label)) {
@@ -320,10 +343,10 @@ function hideLegacyUi() {
 
   const normalizeBentoGrids = root => {
     if (!root) return;
-    root.querySelectorAll('main [class~="grid"]').forEach(grid => {
+    root.querySelectorAll('[class~="grid"]').forEach(grid => {
       const children = [...grid.children];
       if (children.length < 2) return;
-      const containsOnlyCards = children.every(child => child.matches('article,section,[class*="rounded-xl"],[class*="rounded-2xl"]'));
+      const containsOnlyCards = children.every(child => child.matches('article,section,button,[class*="card"],[class*="rounded"],[class*="border"],[class*="bg-"]'));
       if (containsOnlyCards) grid.dataset.pdBentoGrid = '';
     });
   };
@@ -348,6 +371,21 @@ function hideLegacyUi() {
   }
 }
 
+function observeEmbeddedDocument(frameDocument) {
+  const frameRoot = frameDocument.getElementById('root') ?? frameDocument.body;
+  const Observer = frameDocument.defaultView?.MutationObserver;
+  if (!frameRoot || !Observer) return;
+  const observer = new Observer(() => {
+    window.clearTimeout(roadmapTimer);
+    roadmapTimer = window.setTimeout(() => {
+      hideLegacyUi();
+      refreshRoadmap();
+    }, 120);
+  });
+  observer.observe(frameRoot, { childList: true, subtree: true });
+  embeddedObservers.push(observer);
+}
+
 function setActiveRoadmapStep(index) {
   document.querySelectorAll('[data-pd-step]').forEach((button, stepIndex) => {
     button.setAttribute('aria-current', stepIndex === index ? 'step' : 'false');
@@ -369,6 +407,7 @@ export function mountLectureShell(config) {
     style.textContent = styles;
     document.head.append(style);
   }
+  ensureLegacyStyles(document);
 
   const themeKey = `precision-dental:${config.subjectKey}:theme:v1`;
   const savedTheme = safeStorageGet(themeKey);
@@ -475,14 +514,22 @@ export function mountLectureShell(config) {
       applyTheme(document.documentElement.dataset.pdTheme ?? 'dark');
       hideLegacyUi();
       refreshRoadmap();
+      try {
+        const frameDocument = event.target.contentDocument;
+        if (frameDocument) observeEmbeddedDocument(frameDocument);
+      } catch {
+        // Cross-origin lecture frames cannot expose a document observer.
+      }
     }
   };
   document.addEventListener('load', handleFrameLoad, true);
   if (content) {
     contentObserver = new MutationObserver(() => {
-      hideLegacyUi();
       window.clearTimeout(roadmapTimer);
-      roadmapTimer = window.setTimeout(refreshRoadmap, 120);
+      roadmapTimer = window.setTimeout(() => {
+        hideLegacyUi();
+        refreshRoadmap();
+      }, 120);
     });
     contentObserver.observe(content, { childList: true, subtree: true });
   }
@@ -490,6 +537,9 @@ export function mountLectureShell(config) {
   return () => {
     roadmapObservers.forEach(observer => observer.disconnect());
     roadmapObservers = [];
+    embeddedObservers.forEach(observer => observer.disconnect());
+    embeddedObservers = [];
+    previousRoadmapEntries = [];
     contentObserver?.disconnect();
     window.clearTimeout(roadmapTimer);
     document.removeEventListener('load', handleFrameLoad, true);
@@ -498,6 +548,19 @@ export function mountLectureShell(config) {
     delete document.body.dataset.pdSubject;
     document.documentElement.classList.remove('dark');
     delete document.documentElement.dataset.pdTheme;
+    document.getElementById(STYLE_ID)?.remove();
+    document.getElementById(LEGACY_STYLE_ID)?.remove();
+    for (const frame of document.querySelectorAll('iframe')) {
+      try {
+        const frameDocument = frame.contentDocument;
+        frameDocument?.body?.classList.remove('pd-shell-active');
+        frameDocument?.getElementById(STYLE_ID)?.remove();
+        frameDocument?.getElementById(LEGACY_STYLE_ID)?.remove();
+        if (frameDocument) delete frameDocument.documentElement.dataset.pdTheme;
+      } catch {
+        // Cross-origin lecture frames cannot be cleaned up by the shared shell.
+      }
+    }
     currentConfig = null;
   };
 }

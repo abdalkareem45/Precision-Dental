@@ -240,8 +240,8 @@ async function dashboard(page, progress) {
   await dialog.waitFor();
   if (progress) {
     const metrics = [
-      ['3D Sandboxes', `${Object.keys(progress.completed3D).length}/9`],
-      ['2D Sandboxes', `${Object.keys(progress.completedSandboxes).length}/36`],
+      ['Bridge Biomechanics & Ante’s Law', `${Object.keys(progress.completed3D).length}/9`],
+      ['Pontic & Margin Design Guide', `${Object.keys(progress.completedSandboxes).length}/36`],
       ['Visual Libraries', `${Object.keys(progress.visitedVisuals).length}/9`],
       ['Quizzes Recorded', `${Object.keys(progress.quizScores).length}/9`],
     ];
@@ -314,17 +314,24 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
           }
         }
       });
-      const select = page.getByRole('combobox', { name: 'Select lecture', exact: true });
+      async function choose(lecture) {
+        const drawer = page.locator('[data-pd-drawer]');
+        if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+        const index = CROWN_LECTURES.findIndex(item => item.id === lecture.id);
+        await page.locator('[data-pd-lecture-grid] > button').nth(index).click();
+      }
       async function ready(lecture) {
+        const position = CROWN_LECTURES.findIndex(item => item.id === lecture.id) + 1;
         await page.getByRole('heading', { level: 2, name: lecture.title, exact: true }).waitFor();
-        assert.equal(await select.inputValue(), lecture.id);
+        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${position} of 12`));
         assert.equal(new URL(page.url()).hash, lectureHash(lecture.id));
         await page.waitForFunction(title => document.title === title, `${lecture.numberLabel}: ${lecture.title} | Precision Dental`);
       }
       await page.goto(subjectUrl, { waitUntil: 'domcontentloaded' });
       await page.getByRole('heading', { level: 1, name: 'Crown & Bridge', exact: true }).waitFor();
-      assert.equal(await select.inputValue(), 'overview');
-      assert.deepEqual(await select.locator('option').evaluateAll(options => options.map(option => option.value)), ['overview', ...expectedIds]);
+      await page.locator('[data-pd-open-drawer]').click();
+      assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), expectedIds.length);
+      await page.locator('[data-pd-close-drawer]').click();
       assert.equal(await page.locator('main a').count(), 12);
       for (const lecture of CROWN_LECTURES) assert.equal(await page.locator(`main a[href="${lectureHash(lecture.id)}"]`).count(), 1);
       for (const lecture of CROWN_LECTURES.slice(0, 3)) {
@@ -340,23 +347,16 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       for (const item of foundations) {
         await page.goto(`${subjectUrl}#lecture-${item.number}`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('heading', { level: 1, name: item.title, exact: true }).waitFor();
-        assert.equal(await select.inputValue(), `lec${item.number}`);
-        const lectureNavigation = page.getByRole('navigation', { name: viewport.width >= 768 ? 'Lectures' : 'Lecture selection', exact: true });
-        for (const lecture of foundations) {
-          const link = lectureNavigation.getByRole('link', { name: `Lecture ${lecture.number}`, exact: true });
-          assert.equal(await link.getAttribute('href'), `#lecture-${lecture.number}`);
-          assert.equal(await link.getAttribute('aria-current'), lecture.number === item.number ? 'page' : null);
-        }
+        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${item.number} of 12`));
         const nextLecture = foundations[item.number % foundations.length];
-        await lectureNavigation.getByRole('link', { name: `Lecture ${nextLecture.number}`, exact: true }).click();
+        await choose(CROWN_LECTURES[nextLecture.number - 1]);
         await page.getByRole('heading', { level: 1, name: nextLecture.title, exact: true }).waitFor();
         assert.equal(new URL(page.url()).hash, `#lecture-${nextLecture.number}`);
-        assert.equal(await select.inputValue(), `lec${nextLecture.number}`);
         await noOverflow(page, `New lecture ${item.number}`);
       }
 
       for (const [index, lecture] of LECTURES.entries()) {
-        await select.selectOption(lecture.id);
+        await choose(lecture);
         await ready(lecture);
         assert.equal(await page.getByRole('tablist', { name: 'Lecture learning modules', exact: true }).getByRole('tab').count(), 4);
         const pdf = page.getByRole('link', { name: 'Open source lecture PDF (new tab)', exact: true });
@@ -393,15 +393,15 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       assert.deepEqual(await stored(page), progress, 'Progress survives reload');
       await dashboard(page, progress);
 
-      await select.selectOption(LECTURES[0].id);
+      await choose(LECTURES[0]);
       await ready(LECTURES[0]);
-      await page.getByRole('button', { name: 'Next lecture', exact: true }).click();
+      await page.locator('[data-pd-next]').click();
       await ready(LECTURES[1]);
       await page.goBack();
       await ready(LECTURES[0]);
       await page.goForward();
       await ready(LECTURES[1]);
-      await page.getByRole('button', { name: 'Previous lecture', exact: true }).click();
+      await page.locator('[data-pd-prev]').click();
       await ready(LECTURES[0]);
       const assessment = page.locator('#virtual-lab-tab-assessment');
       await assessment.focus();
@@ -441,14 +441,10 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       // lecture again. It must never restore another lecture's exploration.
       assert.ok(Object.keys(reset.completed3D).every(id => id === LECTURES.at(-1).id));
 
-      const allLectures = page.locator('header').getByRole('link', { name: 'All lectures', exact: true });
-      assert.equal(await allLectures.getAttribute('href'), '#');
-      await allLectures.click();
+      await page.locator('.pd-shell-brand').click();
       await page.getByRole('heading', { level: 1, name: 'Crown & Bridge', exact: true }).waitFor();
-      assert.equal(await select.inputValue(), 'overview');
       assert.ok(['', '#'].includes(new URL(page.url()).hash));
-      assert.equal(await allLectures.getAttribute('aria-current'), 'page');
-      const allSubjects = page.locator('header').getByRole('link', { name: 'All subjects', exact: true });
+      const allSubjects = page.locator('.pd-shell-home');
       assert.equal(await allSubjects.getAttribute('href'), '../index.html');
       await allSubjects.click();
       await page.locator('#subjects-grid').waitFor();

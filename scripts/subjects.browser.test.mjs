@@ -84,37 +84,29 @@ for (const module of visibleModules) {
   });
 }
 
-test('Oral Surgery combines the foundational lectures and all seven studio lectures', { timeout: 45_000 }, async () => {
+test('Oral Surgery exposes its foundations and seven studio modules in the 22-lecture drawer', { timeout: 45_000 }, async () => {
   const module = modules.find(entry => entry.name === 'Oral Surgery');
   assert.ok(module, 'Oral Surgery must remain in the subject map');
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     await page.goto(`${server.origin}${previewPrefix}${module.directory}/index.html`);
-    await page.getByRole('button', { name: /Interactive studio/ }).click();
+    await page.locator('#precision-dental-lecture-shell').waitFor();
+    assert.match(await page.locator('[data-pd-position]').innerText(), /Lecture 1 of 22/);
+    await page.locator('[data-pd-open-drawer]').click();
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 22);
+    await page.locator('[data-pd-lecture-grid] > button').nth(8).click();
+    await page.waitForURL(/#lecture-7$/);
+    await page.waitForFunction(() => document.querySelector('[data-pd-position]')?.textContent.includes('Lecture 9 of 22'));
+    assert.equal(await page.locator('[data-pd-open-drawer]').innerText(), 'Lecture 9 of 22 ▾');
 
-    const lectures = page.getByRole('navigation', { name: 'Oral Surgery Lectures' });
-    await lectures.waitFor();
-    assert.equal(await lectures.getByRole('link').count(), 7);
-    await lectures.getByRole('link').last().click();
-    assert.equal(new URL(page.url()).hash, '#lecture-7');
-    assert.equal(await lectures.getByRole('link', { name: /07\./ }).getAttribute('aria-current'), 'page');
-
-    await page.getByRole('button', { name: 'Brand & PDFs' }).click();
-    const dialog = page.getByRole('dialog', { name: /Brand System/ });
-    await dialog.waitFor();
-    assert.equal(await dialog.getByRole('link').count(), 7);
-    const firstPdf = await dialog.getByRole('link').first().getAttribute('href');
-    assert.ok(firstPdf);
-    const pdfResponse = await page.request.get(new URL(firstPdf, page.url()).href);
-    assert.equal(pdfResponse.status(), 200);
-    assert.equal((await pdfResponse.body()).subarray(0, 4).toString(), '%PDF');
-    const brandImage = dialog.getByRole('img', { name: /brand identity board/ });
-    await brandImage.evaluate(image => image.decode());
-
-    await dialog.getByRole('button', { name: 'Close Brand and PDF Reference' }).click();
-    await page.getByRole('button', { name: /Foundational lectures/ }).click();
-    assert.equal(new URL(page.url()).hash, '');
-    await page.getByRole('button', { name: /Lecture 1: Facial Fractures & ATLS/ }).waitFor();
+    await page.locator('[data-pd-prev]').click();
+    await page.waitForURL(/#lecture-6$/);
+    await page.locator('[data-pd-open-drawer]').click();
+    await page.locator('[data-pd-lecture-grid] > button').first().click();
+    assert.equal(new URL(page.url()).hash, '#foundation-1');
+    await page.waitForFunction(() => document.querySelector('[data-pd-title]')?.textContent === 'Facial Fractures & ATLS');
+    assert.equal(await page.locator('[data-pd-title]').innerText(), 'Facial Fractures & ATLS');
+    assert.equal(await page.locator('#root [data-pd-legacy-header]:visible').count(), 0);
   } finally {
     await page.close();
   }

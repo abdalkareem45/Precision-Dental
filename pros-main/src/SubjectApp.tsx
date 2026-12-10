@@ -181,7 +181,7 @@ export default function SubjectApp() {
       subjectKey: 'prosthodontics',
       count: 23,
       lectures: shellLectures,
-      hideSelectors: ['#root > div > nav[aria-label="Prosthodontics lectures"]', 'a[href$=".pdf"]'],
+      hideSelectors: ['#root > div > nav[aria-label="Prosthodontics lectures"]', '#root [data-pd-legacy-header]', '#root [aria-label="Toggle studio dark theme"]'],
     });
     window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
     return () => {

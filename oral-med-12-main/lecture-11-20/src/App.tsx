@@ -53,6 +53,17 @@ export default function App() {
   const isEmbedded = new URLSearchParams(window.location.search).get('embedded') === '1';
 
   useEffect(() => {
+    const syncFromShell = (event?: Event) => {
+      const eventTheme = event ? (event as CustomEvent<{ theme: string }>).detail.theme : undefined;
+      const currentTheme = eventTheme ?? document.documentElement.dataset.pdTheme;
+      if (currentTheme === 'dark' || currentTheme === 'light') setIsDark(currentTheme === 'dark');
+    };
+    syncFromShell();
+    window.addEventListener('precision-dental:shell-theme-change', syncFromShell);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', syncFromShell);
+  }, []);
+
+  useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');

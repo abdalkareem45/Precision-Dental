@@ -73,7 +73,7 @@ jobs:
         run: node scripts/node_modules/playwright/cli.js install --with-deps chromium
       # Software-rendered WebGL suites share the runner CPU; avoid competing browsers.
       - name: Test subject entries and lecture interactions
-        run: node --test --test-concurrency=1 scripts/endodontics.browser.test.mjs scripts/endodontics-additional.browser.test.mjs scripts/endodontics-curriculum.browser.test.mjs scripts/subjects.browser.test.mjs scripts/oral-surgery-studios.browser.test.mjs scripts/orthodontics.browser.test.mjs scripts/orthodontics-studio.browser.test.mjs scripts/crown.browser.test.mjs scripts/prosthodontics.browser.test.mjs scripts/oral-medicine.browser.test.mjs scripts/periodontics.browser.test.mjs scripts/pediatric-dentistry.browser.test.mjs scripts/prevention.browser.test.mjs
+        run: node --test --test-concurrency=1 scripts/endodontics.browser.test.mjs scripts/endodontics-additional.browser.test.mjs scripts/endodontics-curriculum.browser.test.mjs scripts/subjects.browser.test.mjs scripts/oral-surgery-studios.browser.test.mjs scripts/orthodontics.browser.test.mjs scripts/orthodontics-studio.browser.test.mjs scripts/crown.browser.test.mjs scripts/prosthodontics.browser.test.mjs scripts/oral-medicine.browser.test.mjs scripts/periodontics.browser.test.mjs scripts/pediatric-dentistry.browser.test.mjs scripts/prevention.browser.test.mjs scripts/specialty-shell.browser.test.mjs
       - name: Upload static production site only
         uses: actions/upload-pages-artifact@v3
         with:

@@ -14,6 +14,17 @@ const specialties = [
   { directory: 'pros-main', name: 'Prosthodontics', lectures: 23, unavailable: 0 },
 ];
 
+async function visibleGridColumns(page) {
+  return page.evaluate(() => {
+    const documents = [document, ...[...document.querySelectorAll('iframe')].map(frame => frame.contentDocument).filter(Boolean)];
+    return documents.flatMap(owner => [...owner.querySelectorAll('#root [data-pd-bento-grid]')]
+      .map(grid => {
+        const style = grid.ownerDocument.defaultView.getComputedStyle(grid);
+        return { display: style.display, columns: style.gridTemplateColumns.trim().split(/\s+/).filter(column => Number.parseFloat(column) > 1).length };
+      }));
+  });
+}
+
 test('specialty lecture shells render complete navigation and preserve key routes', { timeout: 120_000 }, async t => {
   const server = await startPreviewServer();
   t.after(server.close);
@@ -31,15 +42,26 @@ test('specialty lecture shells render complete navigation and preserve key route
       await page.locator('#precision-dental-lecture-shell').waitFor();
       assert.match(await page.locator('[data-pd-position]').innerText(), new RegExp(`${specialty.label ?? specialty.name}.*(?:${specialty.lectures} lectures|of ${specialty.lectures})`));
       assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'dark');
-      assert.equal(await page.locator('a[href$=".pdf"]:visible').count(), 0);
+      const topHeaderPdfLinks = await page.locator('#root header:visible').evaluateAll(headers => headers
+        .filter(header => !header.closest('main'))
+        .flatMap(header => [...header.querySelectorAll('a,button')])
+        .filter(control => /\.pdf(?:$|[?#])/i.test(control.getAttribute('href') ?? '') || /(?:source|open)\s+(?:lecture\s+)?pdf/i.test(control.textContent ?? '')).length);
+      assert.equal(topHeaderPdfLinks, 0);
       assert.equal(await page.locator('[data-pd-roadmap] > button').count(), 5);
-      const visibleLabels = await page.locator('#root h1:visible, #root h2:visible, #root h3:visible, #root button:visible, #root a:visible').allInnerTexts();
-      assert.equal(visibleLabels.some(label => /\bSandbox\b|Source PDF/i.test(label)), false);
+      await page.waitForFunction(() => {
+        const documents = [document, ...[...document.querySelectorAll('iframe')].map(frame => frame.contentDocument).filter(Boolean)];
+        return documents.some(owner => owner.querySelectorAll('#root [data-pd-bento-grid]').length > 0);
+      }, undefined, { timeout: 10_000 });
+      const bentoColumns = await visibleGridColumns(page);
+      assert.ok(bentoColumns.length > 0, `${specialty.name}: responsive clinical card grid exists`);
+      assert.ok(bentoColumns.every(grid => grid.display === 'grid' && grid.columns === 2), `${specialty.name}: clinical card grids use two columns on laptop; measured ${JSON.stringify(bentoColumns)}`);
 
-      const bentoGrids = page.locator('#root main [data-pd-bento-grid]');
-      for (let index = 0; index < await bentoGrids.count(); index++) {
-        assert.equal(await bentoGrids.nth(index).evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length), 2);
-      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const mobileBentoColumns = await visibleGridColumns(page);
+      assert.ok(mobileBentoColumns.every(grid => grid.display === 'grid' && grid.columns === 1), `${specialty.name}: clinical card grids stack on phone; measured ${JSON.stringify(mobileBentoColumns)}`);
+      const visibleLabels = await page.locator('#root h1:visible, #root h2:visible, #root h3:visible, #root button:visible, #root a:visible').allInnerTexts();
+      assert.equal(visibleLabels.some(label => /\b(?:2D|3D)\s+(?:Interactive\s+)?Sandbox\b/i.test(label)), false);
 
       await page.locator('[data-pd-open-drawer]').click();
       assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), specialty.lectures);

@@ -31,11 +31,13 @@ test('Endodontics Lectures 10–13 have individual tabs and working source PDFs'
   });
 
   await page.goto(`${server.origin}${previewPrefix}endo-1-main/index.html`);
-  const navigation = page.getByRole('navigation', { name: 'Endodontics lectures', exact: true });
+  async function chooseLecture(number) {
+    const drawer = page.locator('[data-pd-drawer]');
+    if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
+    await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
+  }
   for (const lecture of expectedLectures) {
-    const tab = navigation.getByRole('link', { name: `Lecture ${lecture.number}`, exact: true });
-    assert.equal(await tab.count(), 1, `Lecture ${lecture.number} has one navigation tab`);
-    await tab.click();
+    await chooseLecture(lecture.number);
     await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
 
     const sourcePdf = page.getByRole('link', { name: 'Source PDF', exact: true });

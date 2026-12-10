@@ -21,20 +21,28 @@ export default function App({ lectureId }: SimulationStudioProps) {
   const [progress, dispatch] = useReducer(progressReducer, undefined, loadStoredProgress);
   const [isDark, setIsDark] = useState(loadStoredTheme);
   useEffect(() => {
+    const syncFromShell = (event?: Event) => {
+      const eventTheme = event ? (event as CustomEvent<{ theme: string }>).detail.theme : undefined;
+      const currentTheme = eventTheme ?? document.documentElement.dataset.pdTheme;
+      if (currentTheme === 'dark' || currentTheme === 'light') setIsDark(currentTheme === 'dark');
+    };
+    syncFromShell();
+    window.addEventListener('precision-dental:shell-theme-change', syncFromShell);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', syncFromShell);
+  }, []);
+  useEffect(() => {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { /* Storage is optional. */ }
   }, [progress]);
   useEffect(() => {
     try { window.localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch { /* Storage is optional. */ }
   }, [isDark]);
-  return <LectureView key={lectureId} lectureId={lectureId} progress={progress} dispatch={dispatch}
-    isDark={isDark} onToggleDark={() => setIsDark((value) => !value)} />;
+  return <LectureView key={lectureId} lectureId={lectureId} progress={progress} dispatch={dispatch} isDark={isDark} />;
 }
 
-function LectureView({ lectureId, progress, dispatch, isDark, onToggleDark }: SimulationStudioProps & {
+function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudioProps & {
   progress: import('./types/prosthodontics').ProgressMap;
   dispatch: React.Dispatch<import('./utils/progress').ProgressAction>;
   isDark: boolean;
-  onToggleDark: () => void;
 }) {
   const lecture = getLectureById(lectureId);
   const [activeScene, setActiveScene] = useState<SceneId>('scene-1');
@@ -53,15 +61,12 @@ function LectureView({ lectureId, progress, dispatch, isDark, onToggleDark }: Si
   const handleSolveCase = useCallback((caseId: string) => dispatch({ type: 'case', lectureId, caseId }), [lectureId, dispatch]);
   const handleSubmitQuiz = useCallback((score: number) => dispatch({ type: 'quiz', lectureId, score }), [lectureId, dispatch]);
   const handleResetAllProgress = useCallback(() => dispatch({ type: 'reset' }), [dispatch]);
-  const handleToggleDark = onToggleDark;
   const currentProgress = progress[lectureId];
 
   return (
     <div data-theme={isDark ? 'dark' : 'light'} className="prostho-studio min-h-screen flex flex-col bg-[#FAF8F3] data-[theme=dark]:bg-[#06112B] text-[#0B1F4D] data-[theme=dark]:text-[#FAF8F3] transition-colors">
       <TopNav
         activeScene={activeScene}
-        isDark={isDark}
-        onToggleDark={handleToggleDark}
         onSelectScene={handleSelectScene}
         onOpenProgress={() => setProgressModalOpen(true)}
       />
@@ -85,10 +90,10 @@ function LectureView({ lectureId, progress, dispatch, isDark, onToggleDark }: Si
         <div id="prostho-studio-scene-3" className="space-y-8">
           <div>
             <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
-              Scene 03 · Interactive 3D & 2D Simulation Studio
+              Scene 03 · Anatomical Landmark & Stress Explorer
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] mt-1">
-              Lecture {lecture.number} 3D & 2D Interactive Visuals
+              Lecture {lecture.number} · Clinical Anatomy & Biomechanics
             </h2>
           </div>
 
@@ -144,7 +149,7 @@ function LectureView({ lectureId, progress, dispatch, isDark, onToggleDark }: Si
           </div>
 
           <p className="text-xs text-[#0B1F4D]/70 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/75 max-w-xl leading-relaxed">
-            Educational Use Disclaimer: All 3D models, 2D sandboxes, and clinical case simulations are illustrative dental education tools. They are not clinically validated medical devices, and quiz scores do not establish clinical competence or replace qualified faculty supervision.
+            Educational visualizations, clinical guides, and case simulations support dental study only. They are not clinically validated medical devices, and quiz scores do not establish clinical competence or replace qualified faculty supervision.
           </p>
         </div>
       </footer>

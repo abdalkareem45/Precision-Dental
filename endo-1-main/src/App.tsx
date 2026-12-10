@@ -27,7 +27,7 @@ const lectures = [
   },
   ...CURRICULUM_LECTURES.map(lecture => ({
     id: lecture.id,
-    number: Number(lecture.lectureNumberLabel.replace('Lecture ', '')),
+    number: lecture.lectureNumberLabel.replace('Lecture ', ''),
     title: lecture.title,
     description: lecture.subtitle,
     icon: Box,
@@ -96,8 +96,8 @@ export default function App() {
       subject: 'Endodontics',
       subjectKey: 'endodontics',
       count: 13,
-      lectures: lectures.map(item => ({ id: item.id, number: Number(item.number), title: item.title })),
-      hideSelectors: ['#root > div > nav[aria-label="Endodontics lectures"]', 'a[href$=".pdf"]'],
+      lectures: lectures.map((item, index) => ({ id: item.id, number: index + 1, title: item.title })),
+      hideSelectors: ['#root > div > nav[aria-label="Endodontics lectures"]', '.endo-curriculum-toolbar button[aria-label^="Switch curriculum"]'],
     });
     window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
     return () => {

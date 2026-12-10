@@ -50,18 +50,23 @@ archives. The separate Oral Medicine Explorer and previous lecture app have been
 removed. Keep npm `package-lock.json` files for all twelve Vite build targets and
 for the build/test tools in `scripts/`.
 
-Preserve Pediatric Dentistry's original ten modules and its fourteen added
-interactive lectures (Lectures 12–25), each available from its own tab.
-Orthodontics preserves its original curriculum and adds 22 interactive lectures
-(Lectures 8–21 and 23–30) with direct tabs and source PDFs.
+Pediatric Dentistry preserves its existing modules in a 25-position curriculum;
+the unavailable Lectures 4–6 remain identified without invented content.
+Orthodontics preserves its original curriculum in a 30-position index and retains
+the unavailable Lecture 22 slot alongside the available source PDFs.
 Oral Surgery preserves its two foundational lectures and original seven-lecture
-studio, then adds Oral Surgery Lectures 10–16 and OMFS Lectures 17–22 in their
-own tabbed studios with source PDFs.
+studio, then adds Oral Surgery Lectures 10–16 and OMFS Lectures 17–22 in one
+22-position curriculum with source PDFs available in their lessons.
 Periodontics keeps its existing 15 lectures and adds eight interactive
-periodontology modules as Lectures 16–23, each with its own curriculum tab.
+periodontology modules as Lectures 16–23 in the unified curriculum.
 Prosthodontics preserves Lectures 1–3 and its interactive Lectures 4–10, then
-adds the atlas modules for Lectures 11–23. The combined Prosthodontics app has 22
-individual lecture links; Lectures 13–14 are presented together as one module.
+adds the atlas modules for Lectures 11–23. Its unified navigation has 23 lecture
+positions; Lectures 13–14 share one content module.
+
+The eight specialty apps share a responsive shell with searchable lecture
+navigation, a five-step clinical roadmap, a saved light/dark theme, and a
+bottom Previous/Next dock. Missing source slots are identified rather than
+filled with invented lesson content.
 
 ## Exclude from commits — do not delete
 

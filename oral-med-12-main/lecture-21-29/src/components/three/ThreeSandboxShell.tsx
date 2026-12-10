@@ -186,7 +186,7 @@ export const ThreeSandboxShell: React.FC<ThreeSandboxShellProps> = ({
     let frameId = 0;
     let renderBusy = false;
     let renderDirty = false;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -215,8 +215,9 @@ export const ThreeSandboxShell: React.FC<ThreeSandboxShellProps> = ({
       frameId = requestAnimationFrame(() => {
         if (disposed) return;
         renderDirty = false;
-        const dt = Math.min(clock.getDelta(), 0.1);
-        const elapsed = clock.elapsedTime;
+        timer.update();
+        const dt = Math.min(timer.getDelta(), 0.1);
+        const elapsed = timer.getElapsed();
 
         // Smooth camera preset transition
         if (targetCamPosRef.current && targetCamLookRef.current) {
@@ -304,8 +305,9 @@ export const ThreeSandboxShell: React.FC<ThreeSandboxShellProps> = ({
     let animLoopActive = Boolean(handle.tick) && !prefersReducedMotion;
     const tickLoop = () => {
       if (disposed || !animLoopActive) return;
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
+      timer.update();
+      const dt = Math.min(timer.getDelta(), 0.05);
+      const elapsed = timer.getElapsed();
       if (targetCamPosRef.current && targetCamLookRef.current) {
         camera.position.x = THREE.MathUtils.damp(
           camera.position.x,

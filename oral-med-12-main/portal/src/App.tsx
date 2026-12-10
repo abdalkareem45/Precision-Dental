@@ -122,7 +122,7 @@ export default function App() {
       subjectKey: 'oral-medicine',
       count: 29,
       lectures: shellLectures,
-      hideSelectors: ['.portal-header', '.lecture-rail', 'a[href$=".pdf"]'],
+      hideSelectors: ['.portal-header', '.lecture-rail'],
     });
     window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
     return () => {

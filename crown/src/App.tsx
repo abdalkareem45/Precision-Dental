@@ -44,7 +44,7 @@ export default function App() {
       subjectKey: 'crown-and-bridge',
       count: 12,
       lectures: shellLectures,
-      hideSelectors: ['#root > div > header', 'a[href$=".pdf"]'],
+      hideSelectors: ['#root > div > header', '#root [data-pd-legacy-header]'],
     });
     window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
     return () => {

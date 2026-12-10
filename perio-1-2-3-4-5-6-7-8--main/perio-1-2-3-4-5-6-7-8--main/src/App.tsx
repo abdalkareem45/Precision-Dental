@@ -129,7 +129,7 @@ export default function App() {
       count: 23,
       lectures: shellLectures,
       tools: shellTools,
-      hideSelectors: ['#root > div > header', 'a[href$=".pdf"]'],
+      hideSelectors: ['#root > div > header'],
     });
     window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
     return () => {
