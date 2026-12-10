@@ -47,9 +47,9 @@ function loadInitialDark(): boolean {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'dark') return true;
     if (saved === 'light') return false;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -57,6 +57,15 @@ export default function App() {
   const [activeId, setActiveId] = useState<LectureId>(parseHashToLectureId);
   const [isDark, setIsDark] = useState<boolean>(loadInitialDark);
   const [objectivesOpen, setObjectivesOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const handleShellThemeChange = (event: Event) => {
+      const { theme } = (event as CustomEvent<{ theme: string }>).detail;
+      if (theme === 'dark' || theme === 'light') setIsDark(theme === 'dark');
+    };
+    window.addEventListener('precision-dental:shell-theme-change', handleShellThemeChange);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', handleShellThemeChange);
+  }, []);
 
   const activeLecture = LECTURES_META.find((l) => l.id === activeId) ?? LECTURES_META[0];
 
@@ -105,7 +114,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#0B1F4D] transition-colors dark:bg-[#07122C] dark:text-[#FAF8F3]">
       {/* Top 3-Zone Brand Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E6E8EC] bg-white/95 dark:border-[#1E356D] dark:bg-[#0B1F4D]/95">
+      <header data-pd-legacy-header className="sticky top-0 z-30 border-b border-[#E6E8EC] bg-white/95 dark:border-[#1E356D] dark:bg-[#0B1F4D]/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           {/* Zone 1: Brand Emblem & Bilingual Wordmark */}
           <div className="flex min-w-0 items-center gap-3">

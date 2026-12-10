@@ -21,9 +21,10 @@ import {
 
 interface AcademyOverviewProps {
   onSelectTab: (tab: LectureTab) => void;
+  onSelectUnavailableLecture: (number: number) => void;
 }
 
-export const AcademyOverview: React.FC<AcademyOverviewProps> = ({ onSelectTab }) => {
+export const AcademyOverview: React.FC<AcademyOverviewProps> = ({ onSelectTab, onSelectUnavailableLecture }) => {
   return (
     <div className="space-y-10">
       {/* Hero Presentation */}
@@ -39,12 +40,12 @@ export const AcademyOverview: React.FC<AcademyOverviewProps> = ({ onSelectTab })
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white font-sans leading-tight">
             Precision Orthodontics <br />
-            <span className="gold-gradient-text">Interactive 3D & 2D Suite</span>
+            <span className="gold-gradient-text">Clinical & Biomechanical Orthodontics</span>
           </h1>
 
           <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
             A next-generation clinical education system engineered to master orthodontic examination in three dimensions,
-            diagnostic problem lists, occlusion concepts, TMDs, cephalometrics, panoramic imaging,             study-model analyses, and advanced treatment across 29 curriculum lectures.
+            diagnostic problem lists, occlusion concepts, TMDs, cephalometrics, panoramic imaging, study-model analyses, and advanced treatment across a 30-lecture curriculum.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -60,7 +61,7 @@ export const AcademyOverview: React.FC<AcademyOverviewProps> = ({ onSelectTab })
               className="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-white/20 transition-all backdrop-blur-sm"
             >
               <Box className="w-4 h-4 text-[#DFC17B]" />
-              <span>Launch 3D Virtual Lab</span>
+              <span>Open Clinical Mechanics Lab</span>
             </button>
           </div>
         </div>
@@ -137,6 +138,16 @@ export const AcademyOverview: React.FC<AcademyOverviewProps> = ({ onSelectTab })
           </a>
         ))}
 
+        <button type="button" onClick={() => onSelectUnavailableLecture(22)}
+          className="glass-panel flex flex-col justify-between gap-4 rounded-2xl border border-[#C9A24B]/50 p-6 text-left shadow-xl focus-visible:outline-2 focus-visible:outline-[#C9A24B]">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#DFC17B]">Lecture 22 · Source unavailable</span>
+            <h2 className="mt-2 text-lg font-bold text-white">Cleft Lip &amp; Palate Management</h2>
+            <p className="mt-3 text-sm text-slate-300">This curriculum position is reserved, but the supplied project does not include its lesson module.</p>
+          </div>
+          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#DFC17B]">View availability <ArrowRight size={14} aria-hidden="true" /></span>
+        </button>
+
         {/* Module 3: 3D Simulation Lab */}
         <div
           onClick={() => onSelectTab('3d_lab')}
@@ -147,9 +158,9 @@ export const AcademyOverview: React.FC<AcademyOverviewProps> = ({ onSelectTab })
               <Box className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold text-[#DFC17B] uppercase tracking-wider block">Interactive Sandbox</span>
+              <span className="text-[10px] font-bold text-[#DFC17B] uppercase tracking-wider block">Clinical Learning Tools</span>
               <h3 className="text-lg font-bold text-white group-hover:text-[#DFC17B] transition-colors">
-                3D & 2D Virtual Simulation Laboratory
+                Orthodontic Mechanics &amp; Landmark Lab
               </h3>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
@@ -159,7 +170,7 @@ export const AcademyOverview: React.FC<AcademyOverviewProps> = ({ onSelectTab })
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-bold text-[#DFC17B]">
-            <span>Open All 6 Interactive Simulators</span>
+            <span>Open Clinical Learning Tools</span>
             <ArrowRight className="w-4 h-4 text-[#C9A24B]" />
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Box, Stethoscope, Syringe } from 'lucide-react';
+import { ArrowRight, BookOpen, Box, Stethoscope, Syringe } from 'lucide-react';
 import { LECTURES as CURRICULUM_LECTURES } from './lectures/curriculum/data/lectures';
+import { mountLectureShell, updateLectureShell } from '../../scripts/precision-lecture-shell.js';
 
 const Lecture01 = lazy(() => import('./Lecture01'));
 const Lecture02 = lazy(() => import('./lectures/lecture-02/App'));
@@ -26,7 +27,7 @@ const lectures = [
   },
   ...CURRICULUM_LECTURES.map(lecture => ({
     id: lecture.id,
-    number: lecture.lectureNumberLabel.replace('Lecture ', ''),
+    number: Number(lecture.lectureNumberLabel.replace('Lecture ', '')),
     title: lecture.title,
     description: lecture.subtitle,
     icon: Box,
@@ -83,6 +84,29 @@ export default function App() {
   const [lecture, setLecture] = useState(selectedLecture);
 
   useEffect(() => {
+    const handleShellNavigation = (event: Event) => {
+      const { id } = (event as CustomEvent<{ id: string }>).detail;
+      const next = lectures.find(item => item.id === id);
+      if (!next) return;
+      setLecture(next);
+      if (window.location.hash !== `#${id}`) window.location.hash = id;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    const dispose = mountLectureShell({
+      subject: 'Endodontics',
+      subjectKey: 'endodontics',
+      count: 13,
+      lectures: lectures.map(item => ({ id: item.id, number: Number(item.number), title: item.title })),
+      hideSelectors: ['#root > div > nav[aria-label="Endodontics lectures"]', 'a[href$=".pdf"]'],
+    });
+    window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
+    return () => {
+      window.removeEventListener('precision-dental:shell-navigate', handleShellNavigation);
+      dispose();
+    };
+  }, []);
+
+  useEffect(() => {
     const syncLecture = () => setLecture(selectedLecture());
     window.addEventListener('hashchange', syncLecture);
     return () => window.removeEventListener('hashchange', syncLecture);
@@ -92,30 +116,14 @@ export default function App() {
     document.title = lecture
       ? `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`
       : 'Endodontics | Precision Dental';
+    updateLectureShell(lecture?.id ?? null, lecture?.title ?? 'Choose a lecture to begin');
   }, [lecture]);
 
   const ActiveLecture = lecture?.component;
 
   return (
-    <div className="h-dvh flex flex-col overflow-hidden bg-deep-navy text-ivory-white">
-      <nav aria-label="Endodontics lectures" className="shrink-0 border-b border-precision-gold/30 bg-deep-navy px-3 py-2 shadow-lg">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <a href="../index.html" className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold hover:bg-royal-blue focus-visible:outline-2 focus-visible:outline-precision-gold">
-            <ArrowLeft size={15} aria-hidden="true" /> All subjects
-          </a>
-          <div className="flex flex-wrap items-center gap-1 text-xs font-semibold">
-            <a href="#" aria-current={!lecture ? 'page' : undefined} className="rounded-lg px-2 py-1.5 hover:bg-royal-blue aria-[current=page]:bg-royal-blue">Endodontics</a>
-            {lectures.map(item => (
-              <a key={item.id} href={`#${item.id}`} aria-current={lecture?.id === item.id ? 'page' : undefined}
-                className="rounded-lg px-2 py-1.5 hover:bg-royal-blue aria-[current=page]:bg-precision-gold aria-[current=page]:text-deep-navy">
-                Lecture {item.number}
-              </a>
-            ))}
-          </div>
-        </div>
-      </nav>
-
-      <div key={lecture?.id ?? 'lectures'} className="min-h-0 flex-1 overflow-auto">
+    <div className="min-h-screen flex flex-col bg-[#102563] text-ivory-white">
+      <div key={lecture?.id ?? 'lectures'} className="flex-1">
         {ActiveLecture ? (
           <Suspense fallback={<p role="status" className="p-8 text-center">Loading lecture…</p>}>
             <ActiveLecture />

@@ -100,7 +100,7 @@ function getInitialTheme(): ThemeMode {
   } catch {
     // Ignore storage errors in sandboxed/private browsers
   }
-  return 'light';
+  return 'dark';
 }
 
 function parseLectureHash(hash: string): LectureId {
@@ -116,6 +116,15 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [brandDrawerOpen, setBrandDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    const handleShellThemeChange = (event: Event) => {
+      const { theme: nextTheme } = (event as CustomEvent<{ theme: ThemeMode }>).detail;
+      if (nextTheme === 'dark' || nextTheme === 'light') setTheme(nextTheme);
+    };
+    window.addEventListener('precision-dental:shell-theme-change', handleShellThemeChange);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', handleShellThemeChange);
+  }, []);
 
   const objectivesRef = useRef<HTMLElement | null>(null);
   const section3dRef = useRef<HTMLElement | null>(null);
@@ -169,7 +178,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F3] dark:bg-[#07112B] text-[#0B1F4D] dark:text-[#FAF8F3] transition-colors">
       {/* Zone 1–3 Top Header Bar (Strict 3-Zone Balance, Single-Line Controls) */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F3]/95 dark:bg-[#0B1633]/95 border-b border-[#D5D9E2] dark:border-[#1E356B]">
+      <header data-pd-legacy-header className="sticky top-0 z-40 bg-[#FAF8F3]/95 dark:bg-[#0B1633]/95 border-b border-[#D5D9E2] dark:border-[#1E356B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Left: Brand Logo + Wordmark */}
           <a

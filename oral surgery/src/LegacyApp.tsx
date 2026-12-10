@@ -8,12 +8,16 @@ const MAIN_TABS = [
   { id: 'lec2', label: 'Lecture 2: Fractures of the Mandible', num: '02' },
 ];
 
-export default function LegacyApp() {
-  const [tab, setTab] = useState('lec1');
+export default function LegacyApp({ activeLecture = 'lec1' }: { activeLecture?: string }) {
+  const [tab, setTab] = useState(activeLecture);
   const [visited, setVisited] = useState<Record<string, boolean>>({});
   const [xp, setXp] = useState(0);
   const [awarded, setAwarded] = useState<Record<string, boolean>>({});
   const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setTab(activeLecture);
+  }, [activeLecture]);
 
   useEffect(() => {
     if (!visited[tab]) {
@@ -35,8 +39,8 @@ export default function LegacyApp() {
   const levelProgress = ((xp % 100) / 100) * 100;
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3] font-sans">
-      <header className="sticky top-0 z-50 bg-[#0B1F4D] text-white shadow-lg">
+    <div className="min-h-screen bg-[#102563] font-sans text-white">
+      <header data-pd-legacy-header className="sticky top-0 z-50 bg-[#0B1F4D] text-white shadow-lg">
         <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="flex items-center justify-between gap-4 py-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -87,7 +91,7 @@ export default function LegacyApp() {
         {tab === 'lec1' && <Lecture1 />}
         {tab === 'lec2' && <Lecture2 giveXp={giveXp} />}
 
-        <div className="mt-12 flex items-center justify-between gap-4 border-t border-[#E6E8EC] pt-6">
+        <div data-pd-legacy-navigation className="mt-12 flex items-center justify-between gap-4 border-t border-[#E6E8EC] pt-6">
           {tab === 'lec1' ? (
             <>
               <span />

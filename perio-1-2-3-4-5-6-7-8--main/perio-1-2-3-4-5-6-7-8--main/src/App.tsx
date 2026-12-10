@@ -1,5 +1,5 @@
-import React, { lazy, Suspense, useState } from 'react';
-import { Navbar, NavTab } from './components/Navbar';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import type { NavTab } from './components/Navbar';
 import { DentalLaboratory } from './components/DentalLaboratory';
 import { PeriodonticsByKareemTab } from './components/PeriodonticsByKareemTab';
 import { BoneLossMaster } from './components/boneLoss/BoneLossMaster';
@@ -28,16 +28,41 @@ import {
 } from 'lucide-react';
 
 import { BoneDefectType } from './components/MultiToothSandbox';
-import { NumberedLectureBar } from './components/NumberedLectureBar';
+import { NUMBERED_LECTURES } from './components/NumberedLectureBar';
 import { ADDITIONAL_LECTURE_TABS } from './additionalPeriodontology/lectureTabs';
 import { INTERACTIVE_PERIODONTICS_TABS } from './interactivePeriodontics/lectureTabs';
 import { InteractivePeriodonticsLecture } from './components/InteractivePeriodonticsLecture';
+import { mountLectureShell, updateLectureShell } from '../../../scripts/precision-lecture-shell.js';
 
 const AdditionalPeriodontologyLecture = lazy(() =>
   import('./components/AdditionalPeriodontologyLecture').then((module) => ({
     default: module.AdditionalPeriodontologyLecture,
   })),
 );
+
+const shellLectures = NUMBERED_LECTURES.map(lecture => ({
+  id: `periodontics-${lecture.number}`,
+  target: lecture.id,
+  number: lecture.number,
+  title: lecture.title.replace(/^Lecture \d+:\s*/, ''),
+}));
+
+const furcationLecture = NUMBERED_LECTURES.find(lecture => lecture.number === 2);
+const flapLecture = NUMBERED_LECTURES.find(lecture => /modified widman|flap procedure|flap surgery|suturing/i.test(`${lecture.title} ${lecture.topics.join(' ')}`));
+
+const shellTools = [
+  { id: 'tool-curriculum', target: 'kareem_lectures', number: 0, title: 'Periodontics Curriculum Hub' },
+  { id: 'tool-laboratory', target: 'laboratory', number: 0, title: 'Clinical Probing & Furcation Guide' },
+  { id: 'tool-sandbox', target: 'sandbox', number: 0, title: 'Periodontal Defect Anatomy' },
+  { id: 'tool-furcation', target: furcationLecture?.id ?? 'furcation', number: furcationLecture?.number ?? 0, title: 'Furcation Involvement & Glickman Classification' },
+  { id: 'tool-flap', target: flapLecture?.id ?? 'mechanics', number: flapLecture?.number ?? 0, title: 'Surgical Flap Procedure' },
+  { id: 'tool-diagnostics', target: 'diagnostics', number: 0, title: 'Clinical Examination & Diagnostics' },
+  { id: 'tool-staging', target: 'staging', number: 0, title: 'Staging & Grading Matrix' },
+  { id: 'tool-mechanics', target: 'mechanics', number: 0, title: 'Visual Mechanics' },
+  { id: 'tool-cases', target: 'cases', number: 0, title: 'Clinical Cases' },
+  { id: 'tool-quiz', target: 'quiz', number: 0, title: 'Board Exam Quiz' },
+  { id: 'tool-dashboard', target: 'dashboard', number: 0, title: 'Student Dashboard' },
+];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('furcation');
@@ -56,7 +81,7 @@ export default function App() {
     setActiveTab('sandbox');
   };
 
-  const handleNavSelect = (tab: NavTab) => {
+  const handleNavSelect = useCallback((tab: NavTab) => {
     if (tab === 'med_compromised_1') {
       setActiveMedCompPart('part1');
       setActiveTab('med_compromised_1');
@@ -66,9 +91,9 @@ export default function App() {
     } else {
       setActiveTab(tab);
     }
-  };
+  }, []);
 
-  const handleSelectLectureFromBar = (tab: NavTab, part?: 'part1' | 'part2') => {
+  const handleSelectLectureFromBar = useCallback((tab: NavTab, part?: 'part1' | 'part2') => {
     if (tab === 'med_compromised' && part === 'part1') {
       setActiveMedCompPart('part1');
       setActiveTab('med_compromised_1');
@@ -81,29 +106,52 @@ export default function App() {
         setActiveMedCompPart(part);
       }
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const handleShellNavigation = (event: Event) => {
+      const { id, type, number } = (event as CustomEvent<{ id: string; type: string; number: number }>).detail;
+      if (type === 'tool') {
+        const lecture = NUMBERED_LECTURES.find(item => item.number === number);
+        if (lecture) {
+          handleSelectLectureFromBar(lecture.id, lecture.part);
+          return;
+        }
+        handleNavSelect(id as NavTab);
+        return;
+      }
+      const lecture = NUMBERED_LECTURES.find(item => item.number === number);
+      if (lecture) handleSelectLectureFromBar(lecture.id, lecture.part);
+    };
+    const dispose = mountLectureShell({
+      subject: 'Periodontics',
+      subjectKey: 'periodontics',
+      count: 23,
+      lectures: shellLectures,
+      tools: shellTools,
+      hideSelectors: ['#root > div > header', 'a[href$=".pdf"]'],
+    });
+    window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
+    return () => {
+      window.removeEventListener('precision-dental:shell-navigate', handleShellNavigation);
+      dispose();
+    };
+  }, [handleNavSelect, handleSelectLectureFromBar]);
+
+  useEffect(() => {
+    const lecture = NUMBERED_LECTURES.find(item => item.id === activeTab && (!item.part || item.part === activeMedCompPart))
+      ?? NUMBERED_LECTURES.find(item => item.id === 'med_compromised' && item.part === activeMedCompPart && activeTab === `med_compromised_${item.part === 'part1' ? '1' : '2'}`);
+    const tool = shellTools.find(item => item.target === activeTab);
+    updateLectureShell(lecture ? `periodontics-${lecture.number}` : null, lecture?.title.replace(/^Lecture \d+:\s*/, '') ?? tool?.title ?? 'Choose a lecture to begin');
+  }, [activeTab, activeMedCompPart]);
 
   const activeAdditionalLecture = ADDITIONAL_LECTURE_TABS.find(({ id }) => id === activeTab);
   const activeInteractivePeriodonticsLecture = INTERACTIVE_PERIODONTICS_TABS.find(({ id }) => id === activeTab);
 
   return (
     <div className="min-h-screen bg-[#0B1F4D] text-[#FAF8F3] flex flex-col font-sans selection:bg-[#C9A24B] selection:text-[#0B1F4D]">
-      {/* Navigation Bar */}
-      <Navbar
-        activeTab={activeTab}
-        onSelectTab={handleNavSelect}
-        streakDays={6}
-        remindersCount={2}
-      />
-
       {/* Main Content Viewport */}
       <main className={`flex-1 w-full mx-auto ${activeTab === 'laboratory' ? 'max-w-[1780px] p-2 sm:p-4' : 'max-w-7xl p-4 sm:p-6 lg:p-8 flex flex-col gap-6'}`}>
-        {/* Universal Sorted & Numbered Lecture Curriculum Strip */}
-        <NumberedLectureBar
-          activeTab={activeTab}
-          activePart={activeMedCompPart}
-          onSelectTab={handleSelectLectureFromBar}
-        />
 
         {/* Dedicated Flagship Tab: Periodontics by Kareem - Lectures 1, 2, 3, 4 */}
         {activeTab === 'kareem_lectures' && (

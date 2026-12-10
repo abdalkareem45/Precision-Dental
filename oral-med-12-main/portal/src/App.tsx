@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LECTURES_META as FIRST_LECTURES } from '../../lecture-1-10/src/data/lecturesMeta';
 import { LECTURES_META as MIDDLE_LECTURES } from '../../lecture-11-20/src/data/lecturesMeta';
 import { LECTURES_DATA as LAST_LECTURES } from '../../lecture-21-29/src/data/lecturesData';
+import { mountLectureShell, updateLectureShell } from '../../../scripts/precision-lecture-shell.js';
 import './index.css';
 
 type LectureSource = {
@@ -71,6 +72,13 @@ const LECTURE_TABS: LectureTab[] = [
   })),
 ];
 
+const shellLectures = LECTURE_TABS.map(lecture => ({
+  id: String(lecture.number),
+  number: lecture.number,
+  title: lecture.title,
+  unavailable: !lecture.source,
+}));
+
 function getLectureFromHash() {
   const number = Number(window.location.hash.match(/^#lecture-(\d+)$/i)?.[1]);
   return LECTURE_TABS.some((lecture) => lecture.number === number) ? number : 1;
@@ -78,7 +86,6 @@ function getLectureFromHash() {
 
 export default function App() {
   const [activeNumber, setActiveNumber] = useState(getLectureFromHash);
-  const tabRefs = useRef(new Map<number, HTMLButtonElement>());
   const activeLecture = useMemo(
     () => LECTURE_TABS.find((lecture) => lecture.number === activeNumber) ?? LECTURE_TABS[0],
     [activeNumber],
@@ -96,26 +103,39 @@ export default function App() {
 
   useEffect(() => {
     document.title = `Lecture ${activeLecture.number}: ${activeLecture.shortTitle} | Precision Dental`;
-    tabRefs.current.get(activeNumber)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [activeLecture, activeNumber]);
 
-  const selectLecture = (number: number) => {
+  const selectLecture = useCallback((number: number) => {
     setActiveNumber(number);
     const hash = `#lecture-${number}`;
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
-  };
+  }, []);
 
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let nextIndex: number | undefined;
-    if (event.key === 'ArrowRight') nextIndex = (index + 1) % LECTURE_TABS.length;
-    if (event.key === 'ArrowLeft') nextIndex = (index - 1 + LECTURE_TABS.length) % LECTURE_TABS.length;
-    if (event.key === 'Home') nextIndex = 0;
-    if (event.key === 'End') nextIndex = LECTURE_TABS.length - 1;
-    if (nextIndex === undefined) return;
-    event.preventDefault();
-    const next = LECTURE_TABS[nextIndex];
-    tabRefs.current.get(next.number)?.focus();
-  };
+  useEffect(() => {
+    const handleShellNavigation = (event: Event) => {
+      const { id } = (event as CustomEvent<{ id: string }>).detail;
+      const number = Number(id);
+      if (Number.isInteger(number) && shellLectures.some(lecture => lecture.number === number)) selectLecture(number);
+    };
+    const dispose = mountLectureShell({
+      subject: 'Oral Medicine',
+      subjectKey: 'oral-medicine',
+      count: 29,
+      lectures: shellLectures,
+      hideSelectors: ['.portal-header', '.lecture-rail', 'a[href$=".pdf"]'],
+    });
+    window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
+    return () => {
+      window.removeEventListener('precision-dental:shell-navigate', handleShellNavigation);
+      dispose();
+    };
+  }, [selectLecture]);
+
+  useEffect(() => {
+    const lecture = LECTURE_TABS.find(item => item.number === activeNumber);
+    updateLectureShell(String(activeNumber), lecture?.title ?? 'Choose a lecture to begin');
+  }, [activeNumber]);
+
 
   const iframeSource = activeLecture.source
     ? `./${activeLecture.source.directory}/index.html?embedded=1#${activeLecture.source.hash}`
@@ -123,45 +143,10 @@ export default function App() {
 
   return (
     <div className="portal">
-      <header className="portal-header">
-        <div>
-          <h1>Oral Medicine Lectures 1–29</h1>
-          <p>Interactive lecture workspaces · Use arrow keys to browse, then Enter to open a lecture</p>
-        </div>
-        <span className="lecture-count">29 lectures</span>
-      </header>
-
-      <div className="lecture-rail" role="tablist" aria-label="Oral Medicine lectures 1 through 29">
-        {LECTURE_TABS.map((lecture, index) => {
-          const selected = lecture.number === activeNumber;
-          return (
-            <button
-              key={lecture.number}
-              ref={(element) => {
-                if (element) tabRefs.current.set(lecture.number, element);
-                else tabRefs.current.delete(lecture.number);
-              }}
-              id={`lecture-tab-${lecture.number}`}
-              className="lecture-tab"
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => selectLecture(lecture.number)}
-              onKeyDown={(event) => handleTabKeyDown(event, index)}
-            >
-              <span className="lecture-number">Lec {lecture.number}</span>
-              <span className="lecture-short-title">{lecture.shortTitle}</span>
-            </button>
-          );
-        })}
-      </div>
-
       <main
         className="lecture-panel"
-        role="tabpanel"
+        id="lecture-panel"
         tabIndex={0}
-        aria-labelledby={`lecture-tab-${activeLecture.number}`}
       >
         {iframeSource ? (
           <iframe

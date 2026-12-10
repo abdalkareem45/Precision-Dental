@@ -31,7 +31,7 @@
     "name": "Orthodontics",
     "directory": "8666a648e8a3f5a983a00b19e5cc39db2ef0d29c",
     "slug": "orthodontics",
-    "lectures": 29,
+    "lectures": 30,
     "description": "Clinical examination, imaging, treatment planning, malocclusion, space management, and surgical orthodontics."
   },
   {
@@ -59,7 +59,7 @@
     "name": "Prosthodontics",
     "directory": "pros-main",
     "slug": "prosthodontics",
-    "lectures": 22,
+    "lectures": 23,
     "description": "Complete dentures, retention, occlusion, implants, overdentures, and maxillofacial prosthetics."
   }
 ]

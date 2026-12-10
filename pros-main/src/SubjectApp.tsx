@@ -1,8 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Moon, Sun } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { LECTURES as STUDIO_LECTURES } from './lectures/simulation-studio/data/lectures';
 import { LECTURES_CATALOG } from './data/lecturesCatalog';
 import type { LectureId as AtlasLectureId, LectureModuleProps } from './types/lecture';
+import { mountLectureShell, updateLectureShell } from '../../scripts/precision-lecture-shell.js';
 
 const SimulationStudio = lazy(() => import('./lectures/simulation-studio/App'));
 const ProvidedLecture1 = lazy(() => import('./provided-lectures/lectures/lecture1/Lecture1View').then(module => ({ default: module.Lecture1View })));
@@ -23,7 +24,7 @@ const ATLAS_COMPONENTS: Record<AtlasLectureId, LazyExoticComponent<ComponentType
   'lec-23': lazy(() => import('./lectures/Lec23NeutralZone')),
 };
 
-const THEME_STORAGE_KEY = 'precision-dental-pros-theme-v1';
+const THEME_STORAGE_KEY = 'precision-dental:prosthodontics:theme:v1';
 const QUIZ_STORAGE_KEY = 'precision-dental-pros-progress-v1';
 
 type QuizProgress = Record<string, { score: number; total: number }>;
@@ -60,15 +61,32 @@ const lectures: LectureNavigationItem[] = [
   })),
 ];
 
+const shellLectures = Array.from({ length: 23 }, (_, index) => {
+  const number = index + 1;
+  const lecture = lectures.find(item => item.number === number)
+    ?? (number === 14 ? lectures.find(item => item.id === 'lec-13-14') : undefined);
+  return {
+    id: `slot-${number}`,
+    target: number === 14 ? 'lecture-14' : lecture?.id ?? `lecture-${number}`,
+    number,
+    title: lecture?.title ?? `Lecture ${number}`,
+  };
+});
+
 function selectedLecture() {
+  if (window.location.hash === '#lecture-14') return lectures.find(item => item.id === 'lec-13-14');
   return lectures.find(lecture => `#${lecture.id}` === window.location.hash);
+}
+
+function selectedLectureNumber(lecture = selectedLecture()) {
+  return window.location.hash === '#lecture-14' ? 14 : lecture?.number ?? null;
 }
 
 function readInitialDark() {
   try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+    return window.localStorage.getItem(THEME_STORAGE_KEY) !== 'light';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -93,16 +111,18 @@ export default function SubjectApp() {
   const [lecture, setLecture] = useState(selectedLecture);
   const [isDark, setIsDark] = useState(readInitialDark);
   const [quizProgress, setQuizProgress] = useState(readSavedQuizProgress);
+  const [lecturePosition, setLecturePosition] = useState(selectedLectureNumber);
   const foundation = foundations.find(item => item.id === lecture?.id);
   const studio = STUDIO_LECTURES.find(item => item.id === lecture?.id);
   const atlasLecture = LECTURES_CATALOG.find(item => item.id === lecture?.id);
   const ProvidedLecture = foundation ? PROVIDED_LECTURE_COMPONENTS[foundation.id] : null;
   const AtlasComponent = atlasLecture ? ATLAS_COMPONENTS[atlasLecture.id] : null;
-  const tabStripRef = useRef<HTMLDivElement | null>(null);
-  const selectedLinkRef = useRef<HTMLAnchorElement | null>(null);
-
   useEffect(() => {
-    const sync = () => setLecture(selectedLecture());
+    const sync = () => {
+      const current = selectedLecture();
+      setLecture(current);
+      setLecturePosition(selectedLectureNumber(current));
+    };
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
@@ -112,7 +132,6 @@ export default function SubjectApp() {
       ? `${lecture.tabLabel ?? `Lecture ${lecture.number}`}: ${lecture.title} | Precision Dental`
       : 'Prosthodontics | Precision Dental';
     window.scrollTo({ top: 0, behavior: 'instant' });
-    selectedLinkRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }, [lecture]);
 
   useEffect(() => {
@@ -123,6 +142,15 @@ export default function SubjectApp() {
       // Theme persistence is optional.
     }
   }, [isDark]);
+
+  useEffect(() => {
+    const handleShellThemeChange = (event: Event) => {
+      const { theme } = (event as CustomEvent<{ theme: string }>).detail;
+      if (theme === 'dark' || theme === 'light') setIsDark(theme === 'dark');
+    };
+    window.addEventListener('precision-dental:shell-theme-change', handleShellThemeChange);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', handleShellThemeChange);
+  }, []);
 
   const handleCompleteQuiz = useCallback((id: AtlasLectureId, score: number, total: number) => {
     setQuizProgress(previous => {
@@ -136,59 +164,39 @@ export default function SubjectApp() {
     });
   }, []);
 
-  const scrollLectureNav = (direction: -1 | 1) => {
-    tabStripRef.current?.scrollBy({ left: direction * 260, behavior: 'smooth' });
-  };
-  const completedAtlasQuizzes = LECTURES_CATALOG.filter(item => quizProgress[item.id]).length;
+  useEffect(() => {
+    const handleShellNavigation = (event: Event) => {
+      const { number } = (event as CustomEvent<{ number: number }>).detail;
+      const next = number === 14
+        ? lectures.find(item => item.id === 'lec-13-14')
+        : lectures.find(item => item.number === number);
+      if (!next) return;
+      setLecture(next);
+      setLecturePosition(number);
+      const hash = number === 14 ? '#lecture-14' : `#${next.id}`;
+      if (window.location.hash !== hash) window.location.hash = hash;
+    };
+    const dispose = mountLectureShell({
+      subject: 'Prosthodontics',
+      subjectKey: 'prosthodontics',
+      count: 23,
+      lectures: shellLectures,
+      hideSelectors: ['#root > div > nav[aria-label="Prosthodontics lectures"]', 'a[href$=".pdf"]'],
+    });
+    window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
+    return () => {
+      window.removeEventListener('precision-dental:shell-navigate', handleShellNavigation);
+      dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    const shellItem = shellLectures.find(item => item.number === lecturePosition);
+    updateLectureShell(shellItem?.id ?? null, lecture?.title ?? 'Choose a lecture to begin');
+  }, [lecture, lecturePosition]);
 
   return (
-    <div className="min-h-screen bg-clinical text-slatenavy dark:bg-[#060F26] dark:text-[#FAF8F3]">
-      <nav aria-label="Prosthodontics lectures" className="border-b border-prostgold/40 bg-navybrand px-3 py-3 text-white">
-        <div className="mx-auto max-w-[1550px]">
-          <div className="flex items-center justify-between gap-3">
-            <a href="../index.html" className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold hover:bg-maxblue focus-visible:outline-2 focus-visible:outline-prostgold">
-              <ArrowLeft size={15} aria-hidden="true" /> All subjects
-            </a>
-            <div className="flex items-center gap-3">
-              <span className="hidden text-xs font-semibold text-white/80 sm:inline">
-                {completedAtlasQuizzes}/{LECTURES_CATALOG.length} quizzes completed
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsDark(value => !value)}
-                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold hover:bg-maxblue focus-visible:outline-2 focus-visible:outline-prostgold"
-              >
-                {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-                <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
-              </button>
-            </div>
-          </div>
-          <div className="mt-2 flex min-w-0 items-center gap-1 text-xs font-semibold">
-            <a href="#" aria-current={!lecture ? 'page' : undefined} className="shrink-0 rounded-lg px-2 py-1.5 hover:bg-maxblue aria-[current=page]:bg-maxblue">Prosthodontics</a>
-            <button type="button" onClick={() => scrollLectureNav(-1)} aria-label="Scroll lecture links left"
-              className="hidden min-h-9 min-w-8 shrink-0 items-center justify-center rounded-lg hover:bg-maxblue focus-visible:outline-2 focus-visible:outline-prostgold sm:inline-flex">
-              <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-            <div ref={tabStripRef} className="min-w-0 flex-1 overflow-x-auto scroll-smooth">
-              <div className="flex w-max flex-nowrap items-center gap-1">
-                {lectures.map(item => (
-                  <a key={item.id} ref={lecture?.id === item.id ? selectedLinkRef : null}
-                    href={`#${item.id}`} aria-current={lecture?.id === item.id ? 'page' : undefined}
-                    className="shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 hover:bg-maxblue aria-[current=page]:bg-prostgold aria-[current=page]:text-navybrand">
-                    {item.tabLabel ?? `Lecture ${item.number}`}
-                    {quizProgress[item.id] && <CheckCircle2 className="ml-1 inline-block" size={13} aria-hidden="true" />}
-                  </a>
-                ))}
-              </div>
-            </div>
-            <button type="button" onClick={() => scrollLectureNav(1)} aria-label="Scroll lecture links right"
-              className="hidden min-h-9 min-w-8 shrink-0 items-center justify-center rounded-lg hover:bg-maxblue focus-visible:outline-2 focus-visible:outline-prostgold sm:inline-flex">
-              <ChevronRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-[#102563] text-white">
 
       <Suspense fallback={<p role="status" className="p-8 text-center">Loading lecture…</p>}>
         {foundation ? (
@@ -215,9 +223,9 @@ export default function SubjectApp() {
           </main>
         ) : (
           <main className="mx-auto max-w-6xl px-5 py-12 sm:py-20">
-            <div className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-maxblue"><BookOpen size={18} aria-hidden="true" /> Precision Dental · {lectures.length} Lecture Tabs</div>
+            <div className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-maxblue"><BookOpen size={18} aria-hidden="true" /> Precision Dental · 23 Lecture Curriculum</div>
             <h1 className="text-3xl font-extrabold sm:text-5xl">Prosthodontics</h1>
-            <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">Choose an individual lecture to study the original foundations or explore interactive 3D models, clinical cases, quizzes, and source PDFs.</p>
+            <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">Choose a lecture to explore clinical assessment, anatomical landmarks, occlusion and jaw relations, implant protocols, and board exam checks.</p>
             <div className="mt-10 grid gap-5 md:grid-cols-2">
               {lectures.map(item => (
                 <a key={item.id} href={`#${item.id}`} className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-prostgold focus-visible:outline-2 focus-visible:outline-maxblue">

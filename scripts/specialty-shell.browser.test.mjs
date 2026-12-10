@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { chromium } from 'playwright';
+import { browserOptions, previewPrefix, startPreviewServer } from './preview-server.mjs';
+
+const specialties = [
+  { directory: 'f367df11cf62a3147e0a171e3f35c4a0333a68f9', name: 'Crown & Bridge', lectures: 12, unavailable: 0 },
+  { directory: 'endo-1-main', name: 'Endodontics', lectures: 13, unavailable: 0 },
+  { directory: 'fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160', name: 'Oral Surgery', label: 'Oral & Maxillofacial Surgery', lectures: 22, unavailable: 0 },
+  { directory: 'oral-med-12-main', name: 'Oral Medicine', lectures: 29, unavailable: 1 },
+  { directory: '8666a648e8a3f5a983a00b19e5cc39db2ef0d29c', name: 'Orthodontics', lectures: 30, unavailable: 1, tools: 6 },
+  { directory: '40b5e7081aa8886e9b639e3dff92927c51b00497', name: 'Pediatric Dentistry', lectures: 25, unavailable: 3, tools: 4 },
+  { directory: 'perio-1-2-3-4-5-6-7-8--main', name: 'Periodontics', lectures: 23, unavailable: 0, tools: 11 },
+  { directory: 'pros-main', name: 'Prosthodontics', lectures: 23, unavailable: 0 },
+];
+
+test('specialty lecture shells render complete navigation and preserve key routes', { timeout: 120_000 }, async t => {
+  const server = await startPreviewServer();
+  t.after(server.close);
+  const browser = await chromium.launch(browserOptions);
+  t.after(() => browser.close());
+
+  for (const specialty of specialties) {
+    await t.test(specialty.name, async () => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const page = await context.newPage();
+      const pageErrors = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
+
+      await page.goto(`${server.origin}${previewPrefix}${specialty.directory}/index.html`);
+      await page.locator('#precision-dental-lecture-shell').waitFor();
+      assert.match(await page.locator('[data-pd-position]').innerText(), new RegExp(`${specialty.label ?? specialty.name}.*(?:${specialty.lectures} lectures|of ${specialty.lectures})`));
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'dark');
+      assert.equal(await page.locator('a[href$=".pdf"]:visible').count(), 0);
+      assert.equal(await page.locator('[data-pd-roadmap] > button').count(), 5);
+      const visibleLabels = await page.locator('#root h1:visible, #root h2:visible, #root h3:visible, #root button:visible, #root a:visible').allInnerTexts();
+      assert.equal(visibleLabels.some(label => /\bSandbox\b|Source PDF/i.test(label)), false);
+
+      const bentoGrids = page.locator('#root main [data-pd-bento-grid]');
+      for (let index = 0; index < await bentoGrids.count(); index++) {
+        assert.equal(await bentoGrids.nth(index).evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length), 2);
+      }
+
+      await page.locator('[data-pd-open-drawer]').click();
+      assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), specialty.lectures);
+      assert.equal(await page.locator('.pd-shell-unavailable').count(), specialty.unavailable);
+      if (specialty.tools !== undefined) assert.equal(await page.locator('[data-pd-tools-section] .pd-shell-lecture').count(), specialty.tools);
+      assert.equal(await page.locator('.pd-shell-lecture-number').first().innerText(), '01');
+
+      if (specialty.name === 'Endodontics') {
+        await page.locator('[data-pd-lecture-grid] > button').nth(0).click();
+        await page.waitForURL(/#lecture-1$/);
+        await page.locator('[data-pd-next]').click();
+        await page.waitForURL(/#lecture-2$/);
+        await page.getByText('Pain Control in Endodontics', { exact: true }).first().waitFor();
+      }
+
+      if (specialty.name === 'Oral Medicine') {
+        await page.locator('[data-pd-lecture-grid] > button').nth(13).click();
+        await page.locator('[data-pd-title]').getByText(/Lecture 14/).waitFor();
+      }
+
+      if (specialty.name === 'Orthodontics') {
+        await page.locator('[data-pd-lecture-grid] > button').nth(21).click();
+        await page.getByRole('heading', { name: 'Lecture 22 source unavailable' }).waitFor();
+      }
+
+      if (specialty.name === 'Pediatric Dentistry') {
+        await page.locator('[data-pd-lecture-grid] > button').nth(3).click();
+        await page.getByRole('heading', { name: 'Lecture 4 source unavailable' }).waitFor();
+      }
+
+      if (specialty.name === 'Prosthodontics') {
+        await page.locator('[data-pd-lecture-grid] > button').nth(13).click();
+        await page.waitForURL(/#lecture-14$/);
+        await page.waitForFunction(() => document.querySelector('[data-pd-position]')?.textContent.includes('Lecture 14 of 23'));
+      }
+
+      if (await page.locator('[data-pd-drawer]').isVisible()) await page.locator('[data-pd-close-drawer]').click();
+      await page.locator('[data-pd-theme-toggle]').click();
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'light');
+      await page.reload();
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'light');
+      assert.deepEqual(pageErrors, []);
+      await context.close();
+    });
+  }
+});

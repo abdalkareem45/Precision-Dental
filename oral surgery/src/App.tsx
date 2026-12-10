@@ -1,5 +1,9 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import LegacyApp from './LegacyApp';
+import { LECTURES_META as INTERACTIVE_LECTURES } from './data/lecturesMeta';
+import { LECTURES_DATA as ORAL_SURGERY_LECTURES } from './oral-surgery-10-16/data/lecturesData';
+import { LECTURES_META as OMFS_LECTURES } from './omfs-17-22/data/lecturesMeta';
+import { mountLectureShell, updateLectureShell } from '../../scripts/precision-lecture-shell.js';
 
 const StudioApp = lazy(() => import('./StudioApp'));
 const OralSurgeryStudio = lazy(() => import('./oral-surgery-10-16/App'));
@@ -9,101 +13,102 @@ type Collection = 'foundations' | 'studio' | 'oral-surgery-studio' | 'omfs';
 
 function initialCollection(): Collection {
   const hash = window.location.hash;
+  if (/^#foundation-[12]$/.test(hash)) return 'foundations';
   if (/^#lecture-(10|11|12|13|14|15|16)$/.test(hash)) return 'oral-surgery-studio';
   if (/^#lecture-(17|18|19|20|21|22)$/.test(hash)) return 'omfs';
   return /^#lecture-[1-7]$/.test(hash) ? 'studio' : 'foundations';
 }
 
+const shellLectures = [
+  { id: 'oral-surgery-1', target: 'foundation-1', number: 1, title: 'Facial Fractures & ATLS' },
+  { id: 'oral-surgery-2', target: 'foundation-2', number: 2, title: 'Fractures of the Mandible' },
+  ...INTERACTIVE_LECTURES.map((lecture, index) => ({
+    id: `oral-surgery-${index + 3}`,
+    target: `studio-${lecture.id}`,
+    number: index + 3,
+    title: lecture.title,
+  })),
+  ...ORAL_SURGERY_LECTURES.map(lecture => ({
+    id: `oral-surgery-${lecture.number}`,
+    target: lecture.id,
+    number: lecture.number,
+    title: lecture.title,
+  })),
+  ...OMFS_LECTURES.map(lecture => ({
+    id: `oral-surgery-${lecture.number}`,
+    target: lecture.id,
+    number: lecture.number,
+    title: lecture.title,
+  })),
+].sort((a, b) => a.number - b.number);
+
+function initialGlobalLecture() {
+  const foundation = window.location.hash.match(/^#foundation-([12])$/)?.[1];
+  if (foundation) return Number(foundation);
+  const lecture = Number(window.location.hash.match(/^#lecture-(\d+)$/)?.[1]);
+  if (lecture >= 1 && lecture <= 7) return lecture + 2;
+  if (lecture >= 10 && lecture <= 22) return lecture;
+  return 1;
+}
+
 export default function App() {
   const [collection, setCollection] = useState<Collection>(initialCollection);
+  const [activeLectureNumber, setActiveLectureNumber] = useState(initialGlobalLecture);
+  const [foundationLecture, setFoundationLecture] = useState(() => initialGlobalLecture() === 2 ? 'lec2' : 'lec1');
 
-  const selectCollection = (next: Collection) => {
-    const destinations: Record<Exclude<Collection, 'foundations'>, string> = {
-      studio: 'lecture-1',
-      'oral-surgery-studio': 'lecture-10',
-      omfs: 'lecture-17',
+  useEffect(() => {
+    const handleShellNavigation = (event: Event) => {
+      const { number } = (event as CustomEvent<{ number: number }>).detail;
+      const lecture = shellLectures.find(item => item.number === number);
+      if (!lecture) return;
+      setActiveLectureNumber(number);
+      if (number <= 2) {
+        setCollection('foundations');
+        setFoundationLecture(number === 1 ? 'lec1' : 'lec2');
+        window.location.hash = `foundation-${number}`;
+      } else if (number <= 9) {
+        setCollection('studio');
+        window.location.hash = `lecture-${number - 2}`;
+      } else if (number <= 16) {
+        setCollection('oral-surgery-studio');
+        window.location.hash = `lecture-${number}`;
+      } else {
+        setCollection('omfs');
+        window.location.hash = `lecture-${number}`;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-    const ranges: Record<Collection, RegExp> = {
-      foundations: /^#$/,
-      studio: /^#lecture-[1-7]$/,
-      'oral-surgery-studio': /^#lecture-(10|11|12|13|14|15|16)$/,
-      omfs: /^#lecture-(17|18|19|20|21|22)$/,
+    const syncFromHash = () => {
+      const number = initialGlobalLecture();
+      setActiveLectureNumber(number);
+      setCollection(initialCollection());
+      if (number <= 2) setFoundationLecture(number === 2 ? 'lec2' : 'lec1');
     };
+    const dispose = mountLectureShell({
+      subject: 'Oral & Maxillofacial Surgery',
+      subjectKey: 'oral-surgery',
+      count: 22,
+      lectures: shellLectures,
+      hideSelectors: ['#root > div > header', '#root [data-pd-legacy-header]', '#root [data-pd-legacy-navigation]', 'a[href$=".pdf"]'],
+    });
+    window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
+    window.addEventListener('hashchange', syncFromHash);
+    return () => {
+      window.removeEventListener('precision-dental:shell-navigate', handleShellNavigation);
+      window.removeEventListener('hashchange', syncFromHash);
+      dispose();
+    };
+  }, []);
 
-    if (next !== 'foundations' && !ranges[next].test(window.location.hash)) {
-      window.location.hash = destinations[next];
-    } else if (next === 'foundations' && !ranges.foundations.test(window.location.hash)) {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
-    }
-
-    setCollection(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  useEffect(() => {
+    const lecture = shellLectures.find(item => item.number === activeLectureNumber);
+    updateLectureShell(lecture?.id ?? null, lecture?.title ?? 'Choose a lecture to begin');
+  }, [activeLectureNumber]);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3] text-[#0B1F4D]">
-      <header className="border-b border-[#D5D9E2] bg-white px-4 py-5 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1B3A8C]">
-              Precision Dental · Oral Surgery
-            </p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Lectures &amp; Interactive Studio
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Explore 22 lectures across the original courses, Oral Surgery 10–16, and the
-              advanced Oral &amp; Maxillofacial Surgery studio.
-            </p>
-          </div>
-
-          <div
-            role="group"
-            aria-label="Choose an Oral Surgery lecture collection"
-            className="flex min-w-0 gap-2 overflow-x-auto pb-1"
-          >
-            <button
-              type="button"
-              aria-pressed={collection === 'foundations'}
-              onClick={() => selectCollection('foundations')}
-              className="shrink-0 rounded-xl border-2 border-[#1B3A8C] px-4 py-2.5 text-left text-sm font-bold transition-colors aria-pressed:bg-[#1B3A8C] aria-pressed:text-white"
-            >
-              <span className="block">Foundational lectures</span>
-              <span className="mt-0.5 block text-xs font-medium opacity-80">2 lectures</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={collection === 'studio'}
-              onClick={() => selectCollection('studio')}
-              className="shrink-0 rounded-xl border-2 border-[#1B3A8C] px-4 py-2.5 text-left text-sm font-bold transition-colors aria-pressed:bg-[#1B3A8C] aria-pressed:text-white"
-            >
-              <span className="block">Interactive studio</span>
-              <span className="mt-0.5 block text-xs font-medium opacity-80">7 lectures</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={collection === 'oral-surgery-studio'}
-              onClick={() => selectCollection('oral-surgery-studio')}
-              className="shrink-0 rounded-xl border-2 border-[#1B3A8C] px-4 py-2.5 text-left text-sm font-bold transition-colors aria-pressed:bg-[#1B3A8C] aria-pressed:text-white"
-            >
-              <span className="block">Oral Surgery 10–16</span>
-              <span className="mt-0.5 block text-xs font-medium opacity-80">7 lectures</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={collection === 'omfs'}
-              onClick={() => selectCollection('omfs')}
-              className="shrink-0 rounded-xl border-2 border-[#1B3A8C] px-4 py-2.5 text-left text-sm font-bold transition-colors aria-pressed:bg-[#1B3A8C] aria-pressed:text-white"
-            >
-              <span className="block">Oral &amp; Maxillofacial Surgery</span>
-              <span className="mt-0.5 block text-xs font-medium opacity-80">6 lectures</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
+    <div className="min-h-screen bg-[#102563] text-white">
       {collection === 'foundations' ? (
-        <LegacyApp />
+        <LegacyApp activeLecture={foundationLecture} />
       ) : (
         <Suspense
           fallback={

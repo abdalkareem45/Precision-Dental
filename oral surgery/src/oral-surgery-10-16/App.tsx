@@ -33,7 +33,7 @@ function readInitialDarkMode(): boolean {
     if (saved === 'light') return false;
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -55,6 +55,15 @@ function readInitialLecture(): LectureNumber {
 export default function App() {
   const [isDark, setIsDark] = useState<boolean>(readInitialDarkMode);
   const [activeLecture, setActiveLecture] = useState<LectureNumber>(readInitialLecture);
+
+  useEffect(() => {
+    const handleShellThemeChange = (event: Event) => {
+      const { theme } = (event as CustomEvent<{ theme: string }>).detail;
+      if (theme === 'dark' || theme === 'light') setIsDark(theme === 'dark');
+    };
+    window.addEventListener('precision-dental:shell-theme-change', handleShellThemeChange);
+    return () => window.removeEventListener('precision-dental:shell-theme-change', handleShellThemeChange);
+  }, []);
 
   // Sync dark class onto <html> and persist preference
   useEffect(() => {
@@ -131,7 +140,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#0B1F4D] dark:bg-[#061029] dark:text-[#F1F5F9] transition-colors">
       {/* Top Precision Dental Studio Bar (3-zone header: Brand, Lecture Tabs, Dark Mode Toggle) */}
-      <header className="sticky top-0 z-30 border-b border-[#D4D8E2] dark:border-[#1E3368] bg-white/95 dark:bg-[#081536]/95 backdrop-blur-sm">
+      <header data-pd-legacy-header className="sticky top-0 z-30 border-b border-[#D4D8E2] dark:border-[#1E3368] bg-white/95 dark:bg-[#081536]/95 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
           {/* Zone 1: Brand Emblem & Subject Identity */}
           <div className="flex items-center gap-2.5 shrink-0">

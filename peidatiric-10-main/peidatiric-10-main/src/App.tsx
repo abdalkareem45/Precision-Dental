@@ -1,6 +1,5 @@
-import React, { lazy, Suspense, useState, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { LectureId, LectureTab } from './types';
-import { BrandHeader } from './components/brand/BrandHeader';
 import { BrandLogo } from './components/brand/BrandLogo';
 import { Lec1Exam } from './components/lectures/Lec1Exam';
 import { Lec2Intraoral } from './components/lectures/Lec2Intraoral';
@@ -13,29 +12,18 @@ import { Lec11RootFracturesBurns } from './components/lectures/Lec11RootFracture
 import { LecSystemicSpecialNeeds } from './components/lectures/LecSystemicSpecialNeeds';
 import { GrandRoundsQuiz } from './components/lectures/GrandRoundsQuiz';
 import { ADDITIONAL_PEDIATRIC_TABS } from './data/additionalPediatricTabs';
+import { mountLectureShell, updateLectureShell } from '../../../scripts/precision-lecture-shell.js';
 
 const AdditionalPediatricLecture = lazy(() =>
   import('./components/lectures/AdditionalPediatricLecture').then((module) => ({
     default: module.AdditionalPediatricLecture,
   })),
 );
-import {
-  BookOpen,
-  Award,
-  Sparkles,
-  Layers,
-  Activity,
-  Heart,
-  ShieldAlert,
-  ChevronRight,
-  ChevronLeft,
-} from 'lucide-react';
-
 export default function App() {
   const [activeTab, setActiveTab] = useState<LectureId>('lec1');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [unavailableLecture, setUnavailableLecture] = useState<number | null>(null);
 
-  const tabs: LectureTab[] = [
+  const tabs = useMemo<LectureTab[]>(() => [
     {
       id: 'lec1',
       badge: 'Lec 1',
@@ -117,95 +105,98 @@ export default function App() {
       summary: 'Interactive clinical case scenarios testing emergency trauma diagnosis, drug dosing, and pediatric decisions.',
     },
     ...ADDITIONAL_PEDIATRIC_TABS,
-  ];
+  ], []);
+
+  const shellLectures = useMemo(() => Array.from({ length: 25 }, (_, index) => {
+    const number = index + 1;
+    const tab = tabs.find(item => Number(item.badge.match(/\d+/)?.[0]) === number);
+    const missingTitles: Record<number, string> = {
+      4: 'Child behavior and non-pharmacologic management',
+      5: 'Crown and root fractures with pediatric pulp therapy',
+      6: 'Luxation, avulsion, and pediatric trauma protocols',
+    };
+    return tab
+      ? { id: tab.id, target: tab.id, number, title: tab.title }
+      : { id: `missing-${number}`, target: `missing-${number}`, number, title: missingTitles[number] ?? `Lecture ${number}`, unavailable: true };
+  }), [tabs]);
+
+  const shellTools = useMemo(() => [
+    { id: 'tool-exam', target: 'lec1', number: 0, title: 'Pediatric Clinical Examination' },
+    { id: 'tool-trauma', target: 'lec10', number: 0, title: 'Trauma Management Protocol' },
+    { id: 'tool-dosage', target: 'systemic', number: 0, title: 'Weight-Based Sedation & LA Calculator' },
+    { id: 'tool-grand-rounds', target: 'quiz', number: 0, title: 'Clinical Grand Rounds Quiz' },
+  ], []);
 
   const additionalLecture = ADDITIONAL_PEDIATRIC_TABS.find((tab) => tab.id === activeTab);
 
-  // Filtered tabs if search is active
-  const filteredTabs = useMemo(() => {
-    if (!searchQuery.trim()) return tabs;
-    const q = searchQuery.toLowerCase();
-    return tabs.filter(
-      (t) =>
-        t.title.toLowerCase().includes(q) ||
-        t.summary.toLowerCase().includes(q) ||
-        t.badge.toLowerCase().includes(q) ||
-        t.arabicTitle.includes(q)
-    );
-  }, [searchQuery, tabs]);
-
-  // Current tab index for prev/next buttons
-  const currentIndex = tabs.findIndex((t) => t.id === activeTab);
-
-  const handlePrevTab = () => {
-    if (currentIndex > 0) {
-      setActiveTab(tabs[currentIndex - 1].id);
+  useEffect(() => {
+    const handleShellNavigation = (event: Event) => {
+      const { id, type } = (event as CustomEvent<{ id: string; type: string }>).detail;
+      if (type === 'tool') {
+        setUnavailableLecture(null);
+        setActiveTab(id as LectureId);
+        return;
+      }
+      const selected = shellLectures.find(lecture => lecture.id === id);
+      if (!selected) return;
+      if (selected.unavailable) {
+        setUnavailableLecture(selected.number);
+      } else {
+        setUnavailableLecture(null);
+        setActiveTab(selected.target as LectureId);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+    };
+    const dispose = mountLectureShell({
+      subject: 'Pediatric Dentistry',
+      subjectKey: 'pediatric-dentistry',
+      count: 25,
+      lectures: shellLectures,
+      tools: shellTools,
+      hideSelectors: ['#root > div > header', 'a[href$=".pdf"]'],
+    });
+    window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
+    return () => {
+      window.removeEventListener('precision-dental:shell-navigate', handleShellNavigation);
+      dispose();
+    };
+  }, [shellLectures, shellTools]);
 
-  const handleNextTab = () => {
-    if (currentIndex < tabs.length - 1) {
-      setActiveTab(tabs[currentIndex + 1].id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+  useEffect(() => {
+    const currentLecture = unavailableLecture
+      ? shellLectures.find(lecture => lecture.number === unavailableLecture)
+      : shellLectures.find(lecture => lecture.target === activeTab);
+    updateLectureShell(currentLecture?.id ?? null, currentLecture?.title);
+  }, [activeTab, shellLectures, unavailableLecture]);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3] text-[#0B1F4D] flex flex-col font-montserrat">
-      {/* Brand Header with Navigation and Search */}
-      <BrandHeader
-        tabs={tabs}
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-      />
-
+    <div className="min-h-screen bg-[#102563] text-white flex flex-col font-montserrat">
       {/* Main Content Area */}
       <main
         id="lecture-panel"
-        role="tabpanel"
-        aria-labelledby={`lecture-tab-${activeTab}`}
+        aria-label="Pediatric Dentistry lecture content"
         tabIndex={0}
         className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C9A24B]"
       >
-        {/* If search query has results, show quick links */}
-        {searchQuery.trim() && (
-          <div className="mb-4 p-3 bg-white rounded-xl border border-[#C9A24B]/40 shadow-sm">
-            <span className="text-xs font-bold text-gray-500 block mb-2">
-              Found {filteredTabs.length} matching lectures:
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {filteredTabs.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => {
-                    setActiveTab(t.id);
-                    setSearchQuery('');
-                  }}
-                  className="px-3 py-1 bg-[#1B3A8C] text-white rounded-lg text-xs font-bold hover:bg-[#0B1F4D] transition-all flex items-center gap-1.5"
-                >
-                  <span>{t.badge}:</span>
-                  <span>{t.title}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* Dynamic Lecture Tab Components */}
-        {activeTab === 'lec1' && <Lec1Exam />}
-        {activeTab === 'lec2' && <Lec2Intraoral />}
-        {activeTab === 'lec3' && <Lec3Behavior />}
-        {activeTab === 'lec7' && <Lec7TraumaExamFractures />}
-        {activeTab === 'lec8' && <Lec8VitalPulpImmature />}
-        {activeTab === 'lec9' && <Lec9ReactionsToTrauma />}
-        {activeTab === 'lec10' && <Lec10LuxationAvulsion />}
-        {activeTab === 'lec11' && <Lec11RootFracturesBurns />}
-        {activeTab === 'systemic' && <LecSystemicSpecialNeeds />}
-        {activeTab === 'quiz' && <GrandRoundsQuiz />}
-        {additionalLecture && (
+        {unavailableLecture ? (
+          <section className="rounded-2xl border border-[#C9A24B]/50 bg-[#162E6E] p-6 text-white" role="status">
+            <h1 className="text-xl font-bold">Lecture {unavailableLecture} source unavailable</h1>
+            <p className="mt-3 text-sm text-slate-200">The supplied project does not contain this lecture module. The curriculum slot is reserved; no lesson content has been invented.</p>
+          </section>
+        ) : (
+          <>
+            {activeTab === 'lec1' && <Lec1Exam />}
+            {activeTab === 'lec2' && <Lec2Intraoral />}
+            {activeTab === 'lec3' && <Lec3Behavior />}
+            {activeTab === 'lec7' && <Lec7TraumaExamFractures />}
+            {activeTab === 'lec8' && <Lec8VitalPulpImmature />}
+            {activeTab === 'lec9' && <Lec9ReactionsToTrauma />}
+            {activeTab === 'lec10' && <Lec10LuxationAvulsion />}
+            {activeTab === 'lec11' && <Lec11RootFracturesBurns />}
+            {activeTab === 'systemic' && <LecSystemicSpecialNeeds />}
+            {activeTab === 'quiz' && <GrandRoundsQuiz />}
+            {additionalLecture && (
           <Suspense
             fallback={
               <div role="status" aria-live="polite" className="rounded-xl bg-white p-8 text-center text-sm text-[#52607A]">
@@ -215,38 +206,9 @@ export default function App() {
           >
             <AdditionalPediatricLecture lectureNumber={additionalLecture.lectureNumber} />
           </Suspense>
+            )}
+          </>
         )}
-
-        {/* Bottom Module Pagination */}
-        <div className="mt-8 pt-4 border-t border-gray-200 flex items-center justify-between">
-          <button
-            onClick={handlePrevTab}
-            disabled={currentIndex === 0}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
-              currentIndex > 0
-                ? 'bg-white text-[#1B3A8C] border border-gray-300 hover:bg-gray-50 shadow-sm'
-                : 'opacity-40 bg-gray-100 text-gray-400 cursor-not-allowed'
-            }`}
-          >
-            <ChevronLeft className="w-4 h-4" /> Previous Lecture
-          </button>
-
-          <span className="text-xs font-semibold text-gray-500 hidden sm:inline">
-            Module {currentIndex + 1} of {tabs.length}
-          </span>
-
-          <button
-            onClick={handleNextTab}
-            disabled={currentIndex === tabs.length - 1}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
-              currentIndex < tabs.length - 1
-                ? 'bg-[#1B3A8C] text-white hover:bg-[#0B1F4D] shadow-sm'
-                : 'opacity-40 bg-gray-100 text-gray-400 cursor-not-allowed'
-            }`}
-          >
-            Next Lecture <ChevronRight className="w-4 h-4 text-[#C9A24B]" />
-          </button>
-        </div>
       </main>
 
       {/* Brand Footer */}

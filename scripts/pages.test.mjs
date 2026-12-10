@@ -41,9 +41,9 @@ test('homepage source reserves a static subject-card slot and loads enhancements
   assert.equal(html.split('<!-- SUBJECT_CARDS -->').length, 2);
 });
 
-test('subject catalogue has nine subjects, unique slugs, and 200 lectures', () => {
+test('subject catalogue has nine subjects, unique slugs, and 202 lectures', () => {
   assert.equal(subjects.length, 9);
-  assert.equal(subjects.reduce((sum, item) => sum + item.lectures, 0), 200);
+  assert.equal(subjects.reduce((sum, item) => sum + item.lectures, 0), 202);
   assert.equal(subjects.find(item => item.slug === 'pediatric-dentistry').lectures, 25);
   assert.equal(new Set(subjects.map(item => item.slug)).size, subjects.length);
   assert.equal(subjects.length, visibleModules.length);
@@ -101,7 +101,7 @@ test('invalid subject IDs cannot redirect outside the site', () => {
 test('production homepage exposes all subject details and friendly routes in HTML', async () => {
   const site = path.join(root, '_site');
   const html = await readFile(path.join(site, 'index.html'), 'utf8');
-  assert.match(html, /Explore 200 lectures across 9 subjects/);
+  assert.match(html, /Explore 202 lectures across 9 subjects/);
   assert.doesNotMatch(html, /\{\{(?:SUBJECT_CARDS|TOTAL_LECTURES|SUBJECT_COUNT)\}\}/);
   for (const item of subjects) {
     assert.ok(html.includes(`href="./${item.slug}/"`), `${item.name}: missing friendly route`);
