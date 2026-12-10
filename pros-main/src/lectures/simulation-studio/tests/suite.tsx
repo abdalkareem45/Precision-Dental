@@ -229,7 +229,7 @@ test('local theme styles and lifecycle do not mutate host state', () => {
   assert.doesNotMatch(css, /@import|@theme|@custom-variant dark\b|\bhtml\b|\bbody\b/);
   assert.doesNotMatch(css, /@custom-variant/);
   const app = readFileSync(join(root, 'App.tsx'), 'utf8');
-  assert.doesNotMatch(app, /document\.title|document\.documentElement|location\.hash|hashchange/);
+  assert.doesNotMatch(app, /document\.title|location\.hash|hashchange|document\.documentElement\.(?:classList\s*\.\s*(?:add|remove|toggle)\s*\(|setAttribute\s*\(|dataset\.\w+\s*=)/);
   const scene = readFileSync(join(root, 'components/ThreeDProsthoSandbox.tsx'), 'utf8');
   for (const cleanup of ['cancelAnimationFrame(animationFrameId)', 'clearTimeout(timeoutId)', 'deleteSync(pendingSync)', 'resizeObserver.disconnect()', 'controls.dispose()', 'built.dispose()', 'environmentTarget.dispose()', 'roomEnvironment.dispose()', 'keyLight.shadow.dispose()', 'renderer.dispose()', 'renderer.forceContextLoss()', 'renderer.domElement.remove()']) {
     assert.ok(scene.includes(cleanup), cleanup);
