@@ -18,7 +18,7 @@ const ROADMAP_STEPS = {
   'oral-surgery': ['Surgical anatomy', 'Classification & diagnosis', 'Operative approach', 'Post-op & complications', 'Surgical board quiz'],
   'oral-medicine': ['Clinical presentation', 'Differential diagnosis', 'Diagnostic workup & biopsy', 'Clinical pearls', 'Self-assessment quiz'],
   'pediatric-dentistry': ['Child data & challenges', 'Extraoral & intraoral exam', 'TMJ & quadrant sequence', 'Treatment priorities', 'Clinical grand rounds quiz'],
-  periodontics: ['Bone loss pathways', 'Radius of action', 'Defect anatomy', 'Clinical pearl summary', 'Board exam quiz'],
+  periodontics: ['Bone loss pathways', 'Radius of action', '1-, 2- & 3-Wall Defect Anatomy', 'Clinical pearl summary', 'Board exam quiz'],
   orthodontics: ['Diagnostic criteria', 'Cephalometric angles', 'Biomechanical treatment', 'Clinical protocol', 'Board exam quiz'],
 };
 
