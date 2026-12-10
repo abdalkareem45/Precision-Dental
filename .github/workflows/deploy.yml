@@ -60,6 +60,8 @@ jobs:
           npm audit --prefix crown --audit-level=high
       - name: Verify imported Orthodontics content
         run: node --test orthodontics-main/orthodontics-main/src/lectures/lectures-04-07/content.test.mjs
+      - name: Install test browser
+        run: node scripts/node_modules/playwright/cli.js install --with-deps chromium
       - name: Verify Endodontics curriculum content, progress, and scene resources
         run: node endo-1-main/src/lectures/curriculum/tests/run.mjs
       - name: Verify Crown content, progress, and scene resources
@@ -69,8 +71,6 @@ jobs:
       - name: Verify production output and navigation
         run: node --test scripts/module-source.test.mjs scripts/dependency-fixes.test.mjs scripts/vite-pages-options.test.mjs scripts/pages.test.mjs
 
-      - name: Install test browser
-        run: node scripts/node_modules/playwright/cli.js install --with-deps chromium
       # Software-rendered WebGL suites share the runner CPU; avoid competing browsers.
       - name: Test subject entries and lecture interactions
         run: node --test --test-concurrency=1 scripts/endodontics.browser.test.mjs scripts/endodontics-additional.browser.test.mjs scripts/endodontics-curriculum.browser.test.mjs scripts/subjects.browser.test.mjs scripts/oral-surgery-studios.browser.test.mjs scripts/orthodontics.browser.test.mjs scripts/orthodontics-studio.browser.test.mjs scripts/crown.browser.test.mjs scripts/prosthodontics.browser.test.mjs scripts/oral-medicine.browser.test.mjs scripts/periodontics.browser.test.mjs scripts/pediatric-dentistry.browser.test.mjs scripts/prevention.browser.test.mjs scripts/specialty-shell.browser.test.mjs
