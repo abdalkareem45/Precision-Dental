@@ -3,7 +3,7 @@ import { LECTURE_CASES, LECTURE_QUIZZES } from './data/quizzesAndCases';
 import type { CourseProgressMap, LectureId } from './types/lecture';
 
 export const PROGRESS_STORAGE_KEY = 'endo-curriculum:progress:v1';
-export const THEME_STORAGE_KEY = 'precision-dental:endodontics:theme:v1';
+export const THEME_STORAGE_KEY = 'endo-curriculum:theme:v1';
 export type ThemeMode = 'light' | 'dark';
 type StorageReader = Pick<Storage, 'getItem'>;
 type StorageWriter = Pick<Storage, 'setItem'>;

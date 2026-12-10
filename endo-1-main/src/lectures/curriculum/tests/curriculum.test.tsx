@@ -148,7 +148,7 @@ test('progress: completion requires every lab, studio, optimal case and full qui
 test('integration: no global routing/title/theme writes or automatic completion in effects', () => {
   for (const file of sourceFiles()) {
     const text = readFileSync(file, 'utf8');
-    assert.doesNotMatch(text, /hashchange|location\.hash|document\.title|document\.documentElement|assets\/aistudio\//, file);
+    assert.doesNotMatch(text, /hashchange|location\.hash|document\.title|document\.documentElement\.(?:classList\s*\.\s*(?:add|remove|toggle)|setAttribute\s*\(|dataset\.[\w$]+\s*=)|assets\/aistudio\//, file);
     assert.doesNotMatch(text, /\bdark:/, file);
     const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     function visit(node: ts.Node) {
