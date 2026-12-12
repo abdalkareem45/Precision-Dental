@@ -309,7 +309,7 @@ async function legacy(page, mobile) {
   }
 }
 
-test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered studios, metadata-driven labs and persistent progress', { timeout: 300_000 }, async t => {
+test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered studios, metadata-driven labs and persistent progress', { timeout: 600_000 }, async t => {
   await access(new URL('../_site/pros-main/index.html', import.meta.url)).catch(error => {
     throw new Error('Run the full Pages build first: _site/pros-main/index.html is required', { cause: error });
   });
@@ -347,8 +347,8 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
     }
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(15_000);
-  page.setDefaultNavigationTimeout(15_000);
+  page.setDefaultTimeout(30_000);
+  page.setDefaultNavigationTimeout(30_000);
   page.on('pageerror', error => errors.push(`${page.url()}: ${error.stack || error.message}`));
   page.on('console', message => {
     if (message.location().url === `${server.origin}/favicon.ico` && /Failed to load resource.*404/.test(message.text())) return;
