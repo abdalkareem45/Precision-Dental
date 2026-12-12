@@ -29,6 +29,59 @@ async function metadata() {
   return result;
 }
 
+test('Crown overview and virtual lectures use the high-contrast dark theme responsively', { timeout: 30_000 }, async t => {
+  const server = await startPreviewServer();
+  t.after(server.close);
+  const browser = await chromium.launch(browserOptions);
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  await page.goto(`${server.origin}${previewPrefix}${subjectDirectory}/`);
+  await page.getByRole('heading', { level: 1, name: 'Crown & Bridge', exact: true }).waitFor();
+  const cards = page.locator('#root main a[href^="#lecture-"]');
+  assert.equal(await cards.count(), 12);
+  const cardStyles = await cards.evaluateAll(elements => elements.map(card => {
+    const style = getComputedStyle(card);
+    const eyebrow = card.querySelector('span.text-xs');
+    const title = card.querySelector('h2');
+    const summary = card.querySelector('p');
+    const action = card.querySelector('span.mt-5');
+    return {
+      background: style.backgroundImage,
+      border: style.borderColor,
+      eyebrow: eyebrow && getComputedStyle(eyebrow).color,
+      title: title && getComputedStyle(title).color,
+      titleWeight: title && getComputedStyle(title).fontWeight,
+      summary: summary && getComputedStyle(summary).color,
+      action: action && getComputedStyle(action).color,
+    };
+  }));
+  for (const [index, style] of cardStyles.entries()) {
+    assert.match(style.background, /linear-gradient/i, `Lecture card ${index + 1} has a dark gradient`);
+    assert.match(style.border, /201, 162, 75/, `Lecture card ${index + 1} has a gold border`);
+    assert.equal(style.eyebrow, 'rgb(201, 162, 75)');
+    assert.equal(style.title, 'rgb(255, 255, 255)');
+    assert.equal(style.titleWeight, '700');
+    assert.equal(style.summary, 'rgb(203, 213, 225)');
+    assert.equal(style.action, 'rgb(229, 193, 108)');
+  }
+
+  await cards.nth(3).click();
+  await page.waitForURL(/#lecture-4$/);
+  await page.locator('.crown-virtual-lab').waitFor();
+  assert.equal(await page.getByText(/^Objective [123] ·/).count(), 0);
+  assert.equal(await page.getByRole('button', { name: 'View learning activity', exact: true }).count(), 1);
+  assert.equal(await page.locator('.crown-virtual-lab [href*=".pdf"]').count(), 1, 'source material stays available in the footer');
+  const labBackground = await page.locator('.crown-virtual-lab').evaluate(element => getComputedStyle(element).backgroundColor);
+  assert.notEqual(labBackground, 'rgb(250, 248, 243)', 'dark-default lab does not retain the ivory page background');
+
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 768, height: 1024 }]) {
+    await page.setViewportSize(viewport);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await noOverflow(page, `Crown lecture 4 at ${viewport.width}px`);
+  }
+});
+
 test('Crown: long Lecture 7A checklist labels fit narrow screens', { timeout: 30_000 }, async t => {
   const server = await startPreviewServer();
   t.after(server.close);
@@ -234,14 +287,14 @@ async function quiz(page, lecture) {
 }
 
 async function dashboard(page, progress) {
-  const trigger = page.getByRole('button', { name: /^Open progress dashboard/ });
+  const trigger = page.getByRole('button', { name: 'View learning activity', exact: true });
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Precision Dental · Virtual Lab Progress Summary', exact: true });
   await dialog.waitFor();
   if (progress) {
     const metrics = [
-      ['Bridge Biomechanics & Ante’s Law', `${Object.keys(progress.completed3D).length}/9`],
-      ['Pontic & Margin Design Guide', `${Object.keys(progress.completedSandboxes).length}/36`],
+      ['3D Sandboxes', `${Object.keys(progress.completed3D).length}/9`],
+      ['Step-by-Step Clinical Procedures', `${Object.keys(progress.completedSandboxes).length}/36`],
       ['Visual Libraries', `${Object.keys(progress.visitedVisuals).length}/9`],
       ['Quizzes Recorded', `${Object.keys(progress.quizScores).length}/9`],
     ];
@@ -426,12 +479,12 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
           await dashboard(page);
         }
       }
-      await page.getByRole('button', { name: /^Open progress dashboard/ }).click();
+      await page.getByRole('button', { name: 'View learning activity', exact: true }).click();
       const dialog = page.getByRole('dialog');
       await dialog.getByRole('button', { name: `Open ${LECTURES.at(-1).numberLabel}: ${LECTURES.at(-1).title}`, exact: true }).click();
       await ready(LECTURES.at(-1));
       await dialog.waitFor({ state: 'detached' });
-      await page.getByRole('button', { name: /^Open progress dashboard/ }).click();
+      await page.getByRole('button', { name: 'View learning activity', exact: true }).click();
       await dialog.getByRole('button', { name: 'Reset All Progress', exact: true }).click();
       await dialog.waitFor({ state: 'detached' });
       const reset = await stored(page);

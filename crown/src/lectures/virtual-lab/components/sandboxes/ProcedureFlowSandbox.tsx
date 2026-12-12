@@ -83,7 +83,7 @@ export const ProcedureFlowSandbox: React.FC<ProcedureFlowSandboxProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
           <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-royal">
-            2D Sandbox 01 · Procedure Sequencing
+          Step-by-Step Clinical Procedure · Procedure Sequencing
           </span>
           <h3 id="proc-flow-heading" className="text-lg font-bold text-navy mt-0.5">
             {config.title}

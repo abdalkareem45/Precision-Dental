@@ -1,6 +1,5 @@
-import React, { Suspense, lazy, startTransition, useMemo } from 'react';
+import React, { Suspense, lazy, startTransition } from 'react';
 import './index.css';
-import { getLectureProgress } from './store/progress';
 import { MotionConfig } from 'motion/react';
 import {
   Box,
@@ -48,10 +47,10 @@ const SECTION_TABS: {
   countLabel: string;
   Icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: 'lab3d', label: '3D Interactive Lab', countLabel: '1 Model', Icon: Box },
-  { id: 'sandboxes', label: '2D Sandboxes', countLabel: '4 Labs', Icon: SlidersHorizontal },
-  { id: 'visuals', label: 'Visual Library', countLabel: '10 Modules', Icon: LayoutGrid },
-  { id: 'assessment', label: 'Quiz Assessment', countLabel: '4 Questions', Icon: ClipboardCheck },
+  { id: 'lab3d', label: 'Clinical Case & Anatomy Model', countLabel: '1 Model', Icon: Box },
+  { id: 'sandboxes', label: 'Step-by-Step Clinical Procedure', countLabel: '4 Labs', Icon: SlidersHorizontal },
+  { id: 'visuals', label: 'Clinical Comparison & Reference', countLabel: '10 Modules', Icon: LayoutGrid },
+  { id: 'assessment', label: 'Clinical Concept Check', countLabel: '4 Questions', Icon: ClipboardCheck },
 ];
 
 export interface VirtualLabProps {
@@ -62,23 +61,11 @@ export interface VirtualLabProps {
 export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabProps) {
   const activeSection = useLabStore((s) => s.activeSection);
   const showDashboard = useLabStore((s) => s.showDashboard);
-  const completed3D = useLabStore((s) => s.completed3D);
-  const completedSandboxes = useLabStore((s) => s.completedSandboxes);
-  const quizScores = useLabStore((s) => s.quizScores);
-  const visitedVisuals = useLabStore((s) => s.visitedVisuals);
   const setActiveSection = useLabStore((s) => s.setActiveSection);
   const setShowDashboard = useLabStore((s) => s.setShowDashboard);
 
   const lecture = getLectureById(lectureId);
   const currentIdx = LECTURES.findIndex((l) => l.id === lecture.id);
-
-  const completedLecturesCount = useMemo(
-    () =>
-      LECTURES.filter((l) => {
-        return getLectureProgress({ completed3D, completedSandboxes, visitedVisuals, quizScores }, l.id).complete;
-      }).length,
-    [completed3D, completedSandboxes, visitedVisuals, quizScores]
-  );
 
   const handleSelectLecture = (id: LectureId) => {
     startTransition(() => {
@@ -101,13 +88,7 @@ export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabPro
     <MotionConfig reducedMotion="user">
       <div className="crown-virtual-lab min-h-screen flex flex-col bg-ivory text-navy">
         <div className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-          <div className="flex justify-end">
-            <button type="button" onClick={() => setShowDashboard(true)}
-              className="rounded-lg bg-royal px-4 py-2 text-sm font-semibold text-ivory focus-visible:outline-2 focus-visible:outline-gold">
-              Open progress dashboard · {completedLecturesCount}/{LECTURES.length} lectures complete
-            </button>
-          </div>
-          {/* Lecture Hero + Learning Objectives */}
+          {/* Lecture Header */}
           <section
             aria-labelledby="virtual-lab-lecture-title"
             className="rounded-2xl border border-marble bg-white p-5 sm:p-6 shadow-sm space-y-4"
@@ -150,21 +131,6 @@ export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabPro
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
-            </div>
-
-            {/* Learning Objectives Row */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-marble/70">
-              {lecture.objectives.map((obj, idx) => (
-                <div
-                  key={obj.id}
-                  className="rounded-xl border border-marble bg-ivory/60 p-3 text-xs space-y-1"
-                >
-                  <div className="font-mono font-bold text-royal">
-                    Objective {idx + 1} · {obj.bloomLevel}
-                  </div>
-                  <p className="text-navy/85 leading-relaxed">{obj.text}</p>
-                </div>
-              ))}
             </div>
 
             {/* Section Workspace Switcher */}
@@ -321,6 +287,12 @@ export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabPro
                   </li>
                 </ul>
               </div>
+            </div>
+            <div className="flex justify-end border-t border-marble/70 pt-4">
+              <button type="button" onClick={() => setShowDashboard(true)}
+                className="min-h-11 rounded-lg border border-gold/60 bg-[#102563] px-4 py-2 text-sm font-semibold text-[#E5C16C] transition hover:bg-[#1B3A8C] focus-visible:outline-2 focus-visible:outline-gold">
+                View learning activity
+              </button>
             </div>
           </footer>
         </div>

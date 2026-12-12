@@ -41,7 +41,7 @@ export const MaterialComparisonSandbox: React.FC<MaterialComparisonSandboxProps>
     >
       <div>
         <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-royal">
-          2D Sandbox 03 · Comparative Material &amp; Design Matrix
+          Clinical Comparison &amp; Reference · Comparative Material &amp; Design Matrix
         </span>
         <h3 id="mat-compare-heading" className="text-lg font-bold text-navy mt-0.5">
           {config.title}

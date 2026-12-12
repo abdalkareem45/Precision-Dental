@@ -117,7 +117,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           </div>
           <div className="p-3 rounded-xl border border-marble bg-ivory/60">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
-              2D Sandboxes
+              Step-by-Step Clinical Procedures
             </div>
             <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal">
               {totalSandboxesDone}/{totalSandboxesPossible}

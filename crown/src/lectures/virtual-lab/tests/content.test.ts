@@ -113,6 +113,8 @@ test('content shell has scoped CSS and delegates lecture navigation without a se
   assert.match(css, /\.crown-virtual-lab/);
   assert.doesNotMatch(app, /<main\b|<Header\b|<LectureSelectorBar\b|window\.location|document\.title/);
   assert.match(app, /onSelectLecture\(id\)/);
-  assert.match(app, /Open progress dashboard/);
-  assert.match(app, /href=\{lecture.sourcePdf\}/);
+  assert.doesNotMatch(app, /Open progress dashboard\s*[·•]/);
+  assert.match(app, /View learning activity/);
+  assert.equal(app.includes('Objective {idx + 1}'), false);
+  assert.ok(app.includes('href={lecture.sourcePdf}'));
 });

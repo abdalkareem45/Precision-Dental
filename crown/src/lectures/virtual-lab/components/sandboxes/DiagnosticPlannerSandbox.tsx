@@ -71,7 +71,7 @@ export const DiagnosticPlannerSandbox: React.FC<DiagnosticPlannerSandboxProps> =
     >
       <div>
         <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-royal">
-          2D Sandbox 04 · Treatment &amp; Quantitative Diagnostic Planner
+          Clinical Comparison &amp; Reference · Treatment &amp; Quantitative Diagnostic Planner
         </span>
         <h3 id="diag-planner-heading" className="text-lg font-bold text-navy mt-0.5">
           {config.title}

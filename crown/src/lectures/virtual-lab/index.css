@@ -2,6 +2,51 @@
   font-family: "Montserrat", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
+html[data-pd-theme="dark"] .crown-virtual-lab {
+  background: linear-gradient(145deg, #0B1F4D 0%, #102863 55%, #1B3A8C 100%);
+  color: #D6E0F5;
+}
+
+html[data-pd-theme="dark"] .crown-virtual-lab [class~="bg-white"],
+html[data-pd-theme="dark"] .crown-virtual-lab [class*="bg-white/"],
+html[data-pd-theme="dark"] .crown-virtual-lab [class~="bg-ivory"],
+html[data-pd-theme="dark"] .crown-virtual-lab [class*="bg-ivory/"],
+html[data-pd-theme="dark"] .crown-virtual-lab [class~="bg-slate-50"],
+html[data-pd-theme="dark"] .crown-virtual-lab [class~="bg-slate-100"] {
+  background: linear-gradient(145deg, #132E73 0%, #0F255E 100%);
+  color: #D6E0F5;
+}
+
+html[data-pd-theme="dark"] .crown-virtual-lab [class~="text-navy"],
+html[data-pd-theme="dark"] .crown-virtual-lab [class*="text-slate-700"],
+html[data-pd-theme="dark"] .crown-virtual-lab [class*="text-slate-800"] {
+  color: #FFFFFF;
+}
+
+html[data-pd-theme="dark"] .crown-virtual-lab [class*="text-navy/"],
+html[data-pd-theme="dark"] .crown-virtual-lab [class*="text-slate-500"],
+html[data-pd-theme="dark"] .crown-virtual-lab [class*="text-slate-600"] {
+  color: #CBD5E1;
+}
+
+html[data-pd-theme="dark"] .crown-virtual-lab [class*="text-royal"] {
+  color: #DFBA63;
+}
+
+html[data-pd-theme="dark"] .crown-virtual-lab [class*="border-marble"] {
+  border-color: rgba(201, 162, 75, 0.32);
+}
+
+html[data-pd-theme="dark"] .crown-virtual-lab [role="tab"][aria-selected="true"] {
+  border-color: #C9A24B;
+  background: #C9A24B;
+  color: #0B1F4D;
+}
+
+html[data-pd-theme="dark"] .crown-virtual-lab :focus-visible {
+  outline-color: #C9A24B;
+}
+
 .crown-virtual-lab .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
