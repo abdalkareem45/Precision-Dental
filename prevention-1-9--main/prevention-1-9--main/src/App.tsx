@@ -187,7 +187,6 @@ export default function App() {
         lectureNumber={activeLectureId}
         lectureTitle={currentCurriculumLecture.title}
         isDirectory={directoryOpen}
-        isDark={isDark}
         activeStep={activeRoadmapStep}
         onSelectStep={selectRoadmapStep}
         onOpenSearch={() => setSearchModalOpen(true)}
