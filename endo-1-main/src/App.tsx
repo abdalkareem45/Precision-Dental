@@ -114,6 +114,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const { overflowX, overflowY } = document.body.style;
+    const isCurriculumLecture = lecture && CURRICULUM_LECTURES.some(item => item.id === lecture.id);
+    if (!isCurriculumLecture) {
+      document.body.style.overflowX = 'hidden';
+      document.body.style.overflowY = 'auto';
+    }
+    return () => {
+      document.body.style.overflowX = overflowX;
+      document.body.style.overflowY = overflowY;
+    };
+  }, [lecture?.id]);
+
+  useEffect(() => {
     document.title = lecture
       ? `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`
       : 'Endodontics | Precision Dental';
