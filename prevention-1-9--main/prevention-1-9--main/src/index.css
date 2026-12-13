@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --brand-navy: #0B1F4D;
-    --brand-blue: #1B3A8C;
+    --brand-navy: #0A192F;
+    --brand-blue: #1D4ED8;
     --brand-gold: #C9A24B;
     --brand-gold-light: #DFBE72;
     --brand-ivory: #FAF8F3;
@@ -14,13 +14,13 @@
 
   body {
     font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
-    background-color: #FAF8F3;
-    color: #0B1F4D;
+    background-color: #0A192F;
+    color: #F8FAFC;
     overflow-x: hidden;
   }
 
   html.dark body {
-    background: linear-gradient(180deg, #102563 0%, #1B3A8C 100%);
+    background: #0A192F;
     background-attachment: fixed;
     color: #FFFFFF;
   }
@@ -31,28 +31,35 @@
 }
 
 .pd-app[data-theme="dark"] {
-  background: linear-gradient(180deg, #102563 0%, #1B3A8C 100%);
-  color: #FFFFFF;
+  background: #0A192F;
+  color: #F8FAFC;
 }
 
-.pd-app[data-theme="dark"] main .bg-white {
-  background-color: #162E6E;
-  border-color: rgb(201 162 75 / 26%);
+.pd-app[data-theme="dark"] > header,
+.pd-app[data-theme="dark"] > footer,
+.pd-app[data-theme="dark"] > nav {
+  background-color: #0A192F !important;
+  border-color: #334155 !important;
+  color: #F8FAFC;
 }
 
-.pd-app[data-theme="dark"] main [class~="bg-[#FAF8F3]"],
-.pd-app[data-theme="dark"] main [class~="bg-[#FAF8F3]/85"],
-.pd-app[data-theme="dark"] main [class~="bg-[#FAF8F3]/80"],
-.pd-app[data-theme="dark"] main [class~="bg-[#FAF8F3]/75"] {
-  background-color: #102563;
-  border-color: rgb(255 255 255 / 16%);
+.pd-app[data-theme="dark"] main :is(div, header, section, article):not([data-pd-viewport])[class*="bg-white"],
+.pd-app[data-theme="dark"] main :is(div, header, section, article):not([data-pd-viewport])[class*="bg-[#FAF8F3"],
+.pd-app[data-theme="dark"] main :is(div, header, section, article):not([data-pd-viewport])[class*="dark:bg-[#162E6E]"],
+.pd-app[data-theme="dark"] main :is(div, header, section, article):not([data-pd-viewport])[class*="dark:bg-[#102563]"],
+.pd-app[data-theme="dark"] main :is(div, header, section, article):not([data-pd-viewport])[class*="dark:bg-[#0B1F4D]"],
+.pd-app[data-theme="dark"] main :is(div, header, section, article):not([data-pd-viewport])[class~="bg-slate-50"],
+.pd-app[data-theme="dark"] main :is(div, header, section, article):not([data-pd-viewport])[class~="bg-slate-100"] {
+  background-color: #0F172A !important;
+  border-color: #334155 !important;
+  color: #F8FAFC;
 }
 
 .pd-app[data-theme="dark"] main .bg-slate-50,
 .pd-app[data-theme="dark"] main .bg-slate-100 {
-  background-color: #102563;
-  border-color: rgb(255 255 255 / 14%);
-  color: #E6E8EC;
+  background-color: #0F172A;
+  border-color: #334155;
+  color: #F8FAFC;
 }
 
 .pd-app[data-theme="dark"] main [class~="bg-amber-50"],
@@ -65,9 +72,26 @@
 .pd-app[data-theme="dark"] main [class~="bg-purple-50"],
 .pd-app[data-theme="dark"] main [class~="bg-rose-50"],
 .pd-app[data-theme="dark"] main [class~="bg-red-50"] {
-  background-color: #0B1F4D;
-  color: #E6E8EC;
-  border-color: rgb(201 162 75 / 38%);
+  background-color: #0F172A;
+  color: #F8FAFC;
+  border-color: #334155;
+}
+
+.pd-app[data-theme="dark"] [data-pd-viewport] {
+  background-color: #0B1120 !important;
+  color: #F8FAFC;
+}
+
+.pd-app[data-theme="dark"] button:is([aria-pressed="true"], [aria-selected="true"], [aria-current="step"], [aria-current="page"], [aria-checked="true"], [data-selected="true"]):not(:disabled) {
+  background-color: #1D4ED8 !important;
+  border-color: #1D4ED8 !important;
+  color: #FFFFFF !important;
+}
+
+.pd-app[data-theme="dark"] main button[aria-pressed="false"]:not(:disabled) {
+  background-color: #1E293B !important;
+  border: 1px solid #334155 !important;
+  color: #F8FAFC !important;
 }
 
 .pd-app[data-theme="dark"] main [class~="text-[#0B1F4D]"],
@@ -100,7 +124,7 @@
 }
 
 .pd-slider {
-  accent-color: #C9A24B;
+  accent-color: #1D4ED8;
 }
 
 dialog:modal {
@@ -118,14 +142,14 @@ dialog::backdrop {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FAF8F3;
+  background: #0A192F;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C9A24B;
+  background: #1D4ED8;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9F7B28;
+  background: #1E40AF;
 }
 
 /* Gold gradient text helper */

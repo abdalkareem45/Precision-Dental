@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Maximize2, Minimize2, RotateCcw, Eye, Sliders, Info, Sparkles } from 'lucide-react';
+import { sanitizeStudentFacingLabel } from '../utils/student-facing-label';
 
 interface ThreeCanvasContainerProps {
   title: string;
@@ -42,6 +43,8 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
   annotations,
   heightClass = 'h-[380px] sm:h-[460px] md:h-[520px]'
 }) => {
+  const displayTitle = sanitizeStudentFacingLabel(title);
+  const displayBadge = sanitizeStudentFacingLabel(badge);
   const mountRef = useRef<HTMLDivElement>(null);
   const [sliderValue, setSliderValue] = useState(sliderInitial);
   const [activeLayers, setActiveLayers] = useState<Record<string, boolean>>(
@@ -82,8 +85,8 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
     if (!container) return;
 
     const getIsDark = () => document.documentElement.dataset.theme === 'dark';
-    const lightBg = new THREE.Color(0xFAF8F3);
-    const darkBg = new THREE.Color(0x0B193C);
+    const lightBg = new THREE.Color(0x0a192f);
+    const darkBg = new THREE.Color(0x0b1120);
 
     // 1. Scene & Camera Setup
     const scene = new THREE.Scene();
@@ -273,35 +276,37 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
     <div
       className={
         isFullscreen
-          ? 'fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#FAF8F3] dark:bg-[#0B193C]'
-          : `relative w-full rounded-2xl overflow-hidden border border-[#E6E8EC] dark:border-[#C9A24B]/30 bg-[#FAF8F3] dark:bg-[#162E6E] shadow-md group ${heightClass}`
+          ? 'fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#0B1120]'
+          : `relative w-full rounded-2xl overflow-hidden border border-[#334155] bg-[#0B1120] shadow-md group ${heightClass}`
       }
+      data-pd-viewport
     >
       {/* Clinical Model Canvas Mount */}
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none select-none" />
 
       {/* Top Floating Badge & Controls */}
       <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none z-10">
-        <div className="pointer-events-auto bg-[#0B1F4D]/92 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-[#C9A24B]/40 flex items-center gap-2 max-w-[65%]">
+        <div className="pointer-events-auto bg-[#0F172A]/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-[#334155] flex items-center gap-2 max-w-[65%]">
           <Sparkles className="w-4 h-4 text-[#C9A24B] shrink-0" />
           <div className="min-w-0">
-            <span className="text-[10px] uppercase font-bold tracking-widest text-[#DFBE72] block leading-none">
-              {badge}
+            <span className="text-[10px] uppercase font-bold tracking-widest text-[#DFBE72] block leading-none" data-module-badge>
+              {displayBadge}
             </span>
-            <span className="text-xs font-bold text-white truncate block leading-tight mt-0.5">
-              {title}
+            <span className="text-xs font-bold text-white truncate block leading-tight mt-0.5" data-module-title>
+              {displayTitle}
             </span>
           </div>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1 bg-white/95 dark:bg-[#0B1F4D]/95 backdrop-blur-md p-1 rounded-xl shadow-md border border-[#E6E8EC] dark:border-[#C9A24B]/40">
+        <div className="pointer-events-auto flex items-center gap-1 bg-[#0F172A]/95 backdrop-blur-md p-1 rounded-xl shadow-md border border-[#334155]">
           <button
             type="button"
             onClick={() => setIsAutoRotating(!isAutoRotating)}
+            aria-pressed={isAutoRotating}
             className={`px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               isAutoRotating
-                ? 'bg-[#C9A24B] text-[#0B1F4D]'
-                : 'text-[#0B1F4D] dark:text-white hover:bg-[#E6E8EC] dark:hover:bg-white/10'
+                ? 'bg-[#1D4ED8] text-white'
+                : 'bg-[#1E293B] text-[#F8FAFC] hover:bg-[#1E40AF]'
             }`}
             title="Toggle Auto Rotation"
             aria-label="Toggle Auto Rotation"
@@ -311,7 +316,7 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="px-2 py-1.5 rounded-lg text-xs font-semibold text-[#0B1F4D] dark:text-white hover:bg-[#E6E8EC] dark:hover:bg-white/10 transition-colors"
+            className="px-2 py-1.5 rounded-lg text-xs font-semibold text-[#F8FAFC] hover:bg-[#1E293B] transition-colors"
             title="Reset Camera & View"
             aria-label="Reset Camera & View"
           >
@@ -320,7 +325,8 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
           <button
             type="button"
             onClick={() => setIsFullscreen(prev => !prev)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#0B1F4D] text-white dark:bg-[#C9A24B] dark:text-[#0B1F4D] hover:opacity-90 transition-opacity"
+            aria-pressed={isFullscreen}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#1E293B] text-white hover:bg-[#1E40AF] transition-colors"
             aria-label={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -339,10 +345,11 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
                 key={ann.label}
                 type="button"
                 onClick={() => setActiveAnnotationIndex(isSelected ? null : idx)}
+                aria-pressed={isSelected}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all shadow-xs flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#C9A24B] text-[#0B1F4D] ring-2 ring-[#0B1F4D]'
-                    : 'bg-white/90 dark:bg-[#162E6E]/92 backdrop-blur-md text-[#0B1F4D] dark:text-white hover:bg-white dark:hover:bg-[#1B3A8C] border border-[#E6E8EC] dark:border-[#C9A24B]/35'
+                    ? 'bg-[#1D4ED8] text-white ring-2 ring-[#1E40AF]'
+                    : 'bg-[#1E293B] backdrop-blur-md text-[#F8FAFC] hover:bg-[#1E40AF] border border-[#334155]'
                 }`}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#1B3A8C] dark:bg-[#C9A24B]" />
@@ -355,7 +362,7 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
 
       {/* Active Annotation Card Overlay */}
       {activeAnnotationIndex !== null && annotations && annotations[activeAnnotationIndex] && (
-        <div className="absolute top-28 left-3 right-3 sm:right-auto sm:max-w-xs z-20 bg-white/95 dark:bg-[#162E6E]/95 backdrop-blur-md p-3 rounded-xl shadow-lg border border-[#C9A24B]/60 animate-in fade-in slide-in-from-top-2">
+        <div className="absolute top-28 left-3 right-3 sm:right-auto sm:max-w-xs z-20 bg-[#0F172A]/95 backdrop-blur-md p-3 rounded-xl shadow-lg border border-[#334155] animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center justify-between pb-1 border-b border-[#E6E8EC] dark:border-white/15">
             <span className="text-xs font-bold text-[#0B1F4D] dark:text-white flex items-center gap-1.5">
               <Info className="w-3.5 h-3.5 text-[#1B3A8C] dark:text-[#DFBE72]" />
@@ -382,7 +389,7 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
           <button
             type="button"
             onClick={() => setDockCollapsed(!dockCollapsed)}
-            className="bg-[#0B1F4D] text-[#FAF8F3] hover:text-[#C9A24B] text-[10px] font-bold px-3 py-0.5 rounded-t-lg shadow-sm border-t border-x border-[#C9A24B]/50 transition-colors flex items-center gap-1"
+            className="bg-[#0F172A] text-[#F8FAFC] hover:bg-[#1E293B] text-[10px] font-bold px-3 py-0.5 rounded-t-lg shadow-sm border-t border-x border-[#334155] transition-colors flex items-center gap-1"
           >
             {dockCollapsed ? '▲ Show Controls' : '▼ Collapse Controls'}
           </button>
@@ -390,7 +397,7 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
 
         {/* Dock Panel */}
         <div
-          className={`bg-white/95 dark:bg-[#162E6E]/95 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 shadow-xl border border-[#C9A24B]/45 transition-all duration-300 ${
+          className={`bg-[#0F172A]/95 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 shadow-xl border border-[#334155] transition-all duration-300 ${
             dockCollapsed ? 'opacity-0 translate-y-8 pointer-events-none' : 'opacity-100 translate-y-0'
           }`}
         >
@@ -402,7 +409,7 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
                   <Sliders className="w-3.5 h-3.5 text-[#1B3A8C] dark:text-[#DFBE72]" />
                   {sliderLabel}
                 </span>
-                <span className="text-[#C9A24B] font-mono font-bold bg-[#0B1F4D] px-2 py-0.5 rounded-md text-[11px]">
+                <span className="text-[#F8FAFC] font-mono font-bold bg-[#1E293B] px-2 py-0.5 rounded-md text-[11px]">
                   {sliderValue}
                 </span>
               </div>
@@ -413,7 +420,7 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
                 step={sliderStep}
                 value={sliderValue}
                 onChange={handleSlider}
-                className="w-full h-1.5 bg-[#E6E8EC] dark:bg-[#0B1F4D] rounded-lg appearance-none cursor-pointer accent-[#C9A24B]"
+                className="w-full h-1.5 bg-[#1E293B] rounded-lg appearance-none cursor-pointer accent-[#1D4ED8]"
               />
             </div>
           )}
@@ -431,10 +438,11 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
                     key={layer.id}
                     type="button"
                     onClick={() => handleToggleLayer(layer.id)}
+                    aria-pressed={active}
                     className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all shrink-0 ${
                       active
-                        ? 'bg-[#1B3A8C] dark:bg-[#C9A24B] text-white dark:text-[#0B1F4D] shadow-xs'
-                        : 'bg-[#E6E8EC] dark:bg-[#0B1F4D] text-slate-600 dark:text-[#E6E8EC] hover:bg-slate-200 dark:hover:bg-[#102563]'
+                        ? 'bg-[#1D4ED8] text-white shadow-xs'
+                        : 'bg-[#1E293B] text-[#F8FAFC] hover:bg-[#1E40AF]'
                     }`}
                   >
                     {layer.label}

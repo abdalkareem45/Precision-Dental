@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ChevronDown, ChevronUp, Layers, Maximize2, Minimize2, RotateCcw, Sparkles } from 'lucide-react';
 import { Sandbox3DSpec } from '../../types/lecture';
+import { sanitizeStudentFacingLabel } from '../../utils/student-facing-label';
 import { buildBiofilmMicrobiologyScene, buildHygieneErgonomicsScene } from './buildersBiofilmAndHygiene';
 import { buildCounselingDietEcologyScene, buildSalivaFluorideSystemicScene } from './buildersSystemicAndEcology';
 import { buildLaserOpticsScene, buildToothCariesCrystalScene } from './buildersToothAndLaser';
@@ -51,6 +52,8 @@ function createSceneByFamily(spec: Sandbox3DSpec, isSoftwareGl: boolean): BuiltD
 }
 
 export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec, isDark }) => {
+  const displayTitle = sanitizeStudentFacingLabel(spec.title);
+  const displaySubtitle = sanitizeStudentFacingLabel(spec.subtitle);
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [primaryVal, setPrimaryVal] = useState<number>(spec.slider.defaultValue);
   const [secondaryVal, setSecondaryVal] = useState<number>(spec.secondarySlider?.defaultValue ?? 50);
@@ -138,10 +141,10 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const bgLight = new THREE.Color(0xf6f3eb);
-    const bgDark = new THREE.Color(0x0b193c);
+    const bgLight = new THREE.Color(0x0a192f);
+    const bgDark = new THREE.Color(0x0b1120);
     scene.background = stateRef.current.isDark ? bgDark : bgLight;
-    scene.fog = new THREE.FogExp2(stateRef.current.isDark ? 0x0b193c : 0xf6f3eb, 0.045);
+    scene.fog = new THREE.FogExp2(stateRef.current.isDark ? 0x0b1120 : 0x0a192f, 0.045);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
@@ -356,8 +359,8 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
     <div
       className={
         isFullscreen
-          ? 'fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-white dark:bg-[#162E6E]'
-          : 'rounded-2xl border border-[#0B1F4D]/12 dark:border-[#C9A24B]/25 bg-white dark:bg-[#162E6E] overflow-hidden shadow-sm'
+          ? 'fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-[#0F172A]'
+          : 'rounded-2xl border border-[#334155] bg-[#0F172A] overflow-hidden shadow-sm'
       }
     >
       {/* Header strip above canvas (zero occlusion) */}
@@ -366,20 +369,21 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFBE72]">
             <span>Clinical Case Model</span>
             <span aria-hidden="true">·</span>
-            <span className="normal-case tracking-normal text-[#0B1F4D]/65 dark:text-[#E6E8EC] truncate">{spec.subtitle}</span>
+            <span className="normal-case tracking-normal text-[#F8FAFC] truncate" data-module-badge>{displaySubtitle}</span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-white leading-snug">
-            {spec.title}
+          <h3 className="text-base sm:text-lg font-bold text-white leading-snug" data-module-title>
+            {displayTitle}
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setExploded((v) => !v)}
+            aria-pressed={exploded}
             className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer ${
               exploded
-                ? 'bg-[#1B3A8C] text-white border-[#1B3A8C] dark:bg-[#C9A24B] dark:text-[#0B1F4D] dark:border-[#C9A24B]'
-                : 'bg-[#FAF8F3] dark:bg-[#102563] text-[#0B1F4D] dark:text-white border-[#0B1F4D]/15 dark:border-white/15 hover:border-[#1B3A8C] dark:hover:border-[#C9A24B]'
+                ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                : 'bg-[#1E293B] text-[#F8FAFC] border-[#334155] hover:border-[#1E40AF]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -398,7 +402,8 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
             aria-label={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-[#0B1F4D] text-white dark:bg-[#C9A24B] dark:text-[#0B1F4D] hover:opacity-90 transition-opacity min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer"
+            aria-pressed={isFullscreen}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-[#1E293B] text-white hover:bg-[#1E40AF] transition-colors min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />}
             <span>{isFullscreen ? 'Exit' : 'Full Screen'}</span>
@@ -407,7 +412,7 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
       </div>
 
       {/* Interactive Clinical Case Canvas Viewport with collapsible bottom dock */}
-      <div className={`relative w-full bg-[#F6F3EB] dark:bg-[#0B193C] ${isFullscreen ? 'flex-1 min-h-0' : 'h-[370px] sm:h-[430px] lg:h-[460px]'}`}>
+      <div className={`relative w-full bg-[#0B1120] ${isFullscreen ? 'flex-1 min-h-0' : 'h-[370px] sm:h-[430px] lg:h-[460px]'}`} data-pd-viewport>
         {webglError ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
             <Sparkles className="w-8 h-8 text-[#C9A24B] mb-2" aria-hidden="true" />
@@ -417,7 +422,7 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
             <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC] mt-2 max-w-lg">{spec.learningGoal}</p>
           </div>
         ) : (
-          <div ref={mountRef} className="w-full h-full" aria-label={`Clinical case model: ${spec.title}`} />
+          <div ref={mountRef} className="w-full h-full" aria-label={`Clinical case model: ${displayTitle}`} />
         )}
 
         {/* Top-left subtle hint */}
@@ -492,10 +497,11 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
                       key={m.id}
                       type="button"
                       onClick={() => setActiveMode(m.id)}
+                      aria-pressed={active}
                       className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer ${
                         active
-                          ? 'bg-[#1B3A8C] text-white dark:bg-[#C9A24B] dark:text-[#0B1F4D]'
-                          : 'bg-[#E6E8EC] dark:bg-[#162E6E] text-[#0B1F4D] dark:text-white hover:bg-[#1B3A8C]/15 dark:hover:bg-[#1B3A8C]'
+                          ? 'bg-[#1D4ED8] text-white'
+                          : 'bg-[#1E293B] text-[#F8FAFC] hover:bg-[#1E40AF]'
                       }`}
                     >
                       {m.label}
@@ -517,10 +523,11 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
               key={key}
               type="button"
               onClick={() => setSelectedPartKey(key)}
+              aria-pressed={(selectedPartKey ?? inspectorEntries[0]?.[0]) === key}
               className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors capitalize cursor-pointer ${
                 (selectedPartKey ?? inspectorEntries[0]?.[0]) === key
-                  ? 'bg-[#1B3A8C] text-white border-[#1B3A8C] dark:bg-[#C9A24B] dark:text-[#0B1F4D] dark:border-[#C9A24B]'
-                  : 'bg-white dark:bg-[#162E6E] text-[#0B1F4D] dark:text-[#E6E8EC] border-[#0B1F4D]/15 dark:border-white/15'
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                  : 'bg-[#1E293B] text-[#F8FAFC] border-[#334155]'
               }`}
             >
               {key.replace(/([A-Z])/g, ' $1')}

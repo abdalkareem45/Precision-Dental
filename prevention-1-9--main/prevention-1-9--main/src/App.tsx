@@ -176,12 +176,8 @@ export default function App() {
 
   return (
     <div
-      className={`pd-app min-h-screen flex flex-col font-sans selection:bg-[#C9A24B]/30 selection:text-[#0B1F4D] ${
-        isDark
-          ? 'bg-gradient-to-b from-[#102563] to-[#1B3A8C] text-white'
-          : 'bg-[#FAF8F3] text-[#0B1F4D]'
-      }`}
-      data-theme={isDark ? 'dark' : 'light'}
+      className="pd-app min-h-screen flex flex-col bg-[#0A192F] font-sans text-white selection:bg-[#1D4ED8]/30 selection:text-white"
+      data-theme="dark"
     >
       <PlatformHeader
         lectureNumber={activeLectureId}
@@ -504,7 +500,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setLectureDrawerOpen(true)}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#C9A24B]/70 bg-[#162E6E] px-3 text-xs font-bold text-white hover:border-[#C9A24B] hover:bg-[#1B3A8C]"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#334155] bg-[#1E293B] px-3 text-xs font-bold text-[#F8FAFC] hover:border-[#1E40AF]"
             aria-label={`Choose a lecture, currently Lecture ${activeLectureId} of 25`}
           >
             <span>Lecture {activeLectureId} of 25</span>
@@ -517,7 +513,7 @@ export default function App() {
           onClick={handleNextLecture}
           disabled={activeLectureId === 25}
           aria-label="Next Lecture"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#C9A24B] px-3.5 text-xs font-bold text-[#0B1F4D] hover:bg-[#DFBE72] disabled:opacity-35 disabled:bg-white/10 disabled:text-white"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-3.5 text-xs font-bold text-white hover:bg-[#1E40AF] disabled:opacity-35 disabled:bg-white/10 disabled:text-white"
         >
           <span>Next Lecture</span>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />

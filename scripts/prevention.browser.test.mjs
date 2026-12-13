@@ -5,7 +5,12 @@ import { browserOptions, previewPrefix, startPreviewServer } from './preview-ser
 
 const moduleDirectory = 'prevention-main';
 
-test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark theme', { timeout: 60_000 }, async t => {
+const assertStudentTitlesAreClean = async page => {
+  const visibleTitles = (await page.locator('main h1, main h2, main h3, main h4, main h5, main h6, main [role="tab"], main [data-module-title], main [data-module-badge]').allTextContents()).join(' ');
+  assert.doesNotMatch(visibleTitles, /\b(?:3D|2D|Sandboxes?)\b/i, 'student-facing module titles and tabs omit implementation jargon');
+};
+
+test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark theme', { timeout: 180_000 }, async t => {
   const server = await startPreviewServer();
   t.after(server.close);
   const browser = await chromium.launch(browserOptions);
@@ -19,6 +24,24 @@ test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark 
   assert.equal(await page.locator('main h1').count(), 1);
   assert.equal(await page.locator('.pd-app').getAttribute('data-theme'), 'dark');
   assert.equal(await page.getByRole('button', { name: /Switch to (light|dark) mode/ }).count(), 0, 'the permanent dark theme has no toggle');
+  const themeColors = await page.locator('.pd-app').evaluate(app => {
+    const card = app.querySelector('main > header');
+    const viewport = app.querySelector('[data-pd-viewport]');
+    const selected = app.querySelector('main button[aria-pressed="true"]');
+    return {
+      page: getComputedStyle(app).backgroundColor,
+      card: card ? getComputedStyle(card).backgroundColor : null,
+      viewport: viewport ? getComputedStyle(viewport).backgroundColor : null,
+      selected: selected ? getComputedStyle(selected).backgroundColor : null,
+    };
+  });
+  assert.deepEqual(themeColors, {
+    page: 'rgb(10, 25, 47)',
+    card: 'rgb(15, 23, 42)',
+    viewport: 'rgb(11, 17, 32)',
+    selected: 'rgb(29, 78, 216)',
+  });
+  await assertStudentTitlesAreClean(page);
   assert.equal(await page.locator('main p[lang="ar"]').first().isVisible(), true);
   assert.equal(await page.getByRole('navigation', { name: 'Lecture progress roadmap' }).getByRole('button').count(), 5);
 
@@ -46,6 +69,7 @@ test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark 
   await drawer.getByRole('button', { name: /^LECTURE 10 Health Education & Motivation/ }).click();
   await page.waitForURL(/#lecture-10$/);
   await page.getByRole('heading', { level: 1, name: 'Health Education & Motivation' }).waitFor();
+  await assertStudentTitlesAreClean(page);
   assert.equal(await page.locator('main h1').count(), 1);
   assert.equal(await page.locator('main p[lang="ar"]').first().isVisible(), true);
 
@@ -65,6 +89,7 @@ test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark 
   await result.click();
   await page.waitForURL(/#lecture-25$/);
   await page.getByRole('heading', { level: 1, name: 'Professionally Applied Fluorides' }).waitFor();
+  await assertStudentTitlesAreClean(page);
 
   await page.getByRole('button', { name: 'View clinical pearls from all 25 lectures' }).click();
   const pearls = page.getByRole('dialog', { name: 'Clinical Pearls & Golden Rules' });
@@ -78,5 +103,17 @@ test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark 
   await page.waitForURL(/#lecture-24$/);
   await page.getByRole('button', { name: 'Next Lecture' }).click();
   await page.waitForURL(/#lecture-25$/);
+  for (let lectureNumber = 1; lectureNumber <= 25; lectureNumber += 1) {
+    await page.evaluate(number => {
+      window.location.hash = `lecture-${number}`;
+    }, lectureNumber);
+    await page.waitForFunction(number => {
+      const button = Array.from(document.querySelectorAll('button')).find(item =>
+        item.getAttribute('aria-label')?.startsWith('Choose a lecture, currently Lecture')
+      );
+      return button?.getAttribute('aria-label')?.includes(`Lecture ${number} of 25`) ?? false;
+    }, lectureNumber);
+    await assertStudentTitlesAreClean(page);
+  }
   assert.deepEqual(pageErrors, []);
 });

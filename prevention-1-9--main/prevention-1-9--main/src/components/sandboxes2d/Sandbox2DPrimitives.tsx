@@ -1,6 +1,7 @@
 import React from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Sandbox2DSpec } from '../../types/lecture';
+import { sanitizeStudentFacingLabel } from '../../utils/student-facing-label';
 
 export const Sandbox2DCard: React.FC<{
   spec: Sandbox2DSpec;
@@ -9,9 +10,12 @@ export const Sandbox2DCard: React.FC<{
   badgeText?: string;
   children: React.ReactNode;
 }> = ({ spec, index, onReset, badgeText, children }) => {
+  const displayTitle = sanitizeStudentFacingLabel(spec.title);
+  const displaySubtitle = sanitizeStudentFacingLabel(spec.subtitle);
+
   return (
     <section
-      aria-label={spec.title}
+      aria-label={displayTitle}
       className="flex flex-col rounded-2xl border border-[#0B1F4D]/12 dark:border-[#C9A24B]/25 bg-white dark:bg-[#162E6E] shadow-sm transition-colors"
     >
       <div className="flex items-start justify-between gap-3 border-b border-[#0B1F4D]/10 dark:border-white/12 px-4 py-3.5 sm:px-5">
@@ -21,21 +25,21 @@ export const Sandbox2DCard: React.FC<{
             {badgeText && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{badgeText}</span>
+                <span data-module-badge>{sanitizeStudentFacingLabel(badgeText)}</span>
               </>
             )}
           </div>
-          <h4 className="mt-0.5 text-base font-bold text-[#0B1F4D] dark:text-white text-balance">
-            {spec.title}
+          <h4 className="mt-0.5 text-base font-bold text-[#0B1F4D] dark:text-white text-balance" data-module-title>
+            {displayTitle}
           </h4>
-          <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]">
-            {spec.subtitle}
+          <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]" data-module-badge>
+            {displaySubtitle}
           </p>
         </div>
         <button
           type="button"
           onClick={onReset}
-          aria-label={`Reset ${spec.title}`}
+          aria-label={`Reset ${displayTitle}`}
           className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#102563] px-2.5 text-xs font-semibold text-[#0B1F4D] dark:text-white hover:border-[#1B3A8C] dark:hover:border-[#C9A24B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] transition-colors whitespace-nowrap"
         >
           <RotateCcw className="h-3.5 w-3.5" />
