@@ -584,7 +584,8 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
     if (title) await page.getByRole('heading', { name: title, exact: true }).waitFor();
     else await page.getByRole('button', { name: 'Root Canal Anatomy & Working Length', exact: true }).waitFor();
     assert.equal(new URL(page.url()).hash, `#lecture-${number}`);
-    assert.equal(await root(page).count(), 0, 'Original lectures are not replaced by curriculum');
+    await root(page).waitFor({ state: 'detached' });
+    assert.equal(await root(page).count(), 0, `Original lecture ${number} is not replaced by curriculum`);
     if (number === 1) {
       await page.getByRole('button', { name: control, exact: true }).click();
       await page.getByRole('button', { name: /Lecture Notes & Board Quiz/ }).click();
