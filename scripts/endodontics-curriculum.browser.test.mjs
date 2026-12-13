@@ -396,6 +396,7 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
     } catch { /* Browser storage is optional. */ }
     window.__endoDraws = new WeakMap();
     window.__endoGlErrors = [];
+    window.__endoDefaultFramebuffer = new WeakMap();
     for (const Type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
       if (!Type) continue;
       const getError = Type.prototype.getError;
@@ -404,13 +405,22 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
         if (error !== this.NO_ERROR) window.__endoGlErrors.push({ error, canvas: this.canvas?.className ?? '' });
         return error;
       };
+      const bindFramebuffer = Type.prototype.bindFramebuffer;
+      if (bindFramebuffer) {
+        Type.prototype.bindFramebuffer = function (target, framebuffer, ...args) {
+          if (target === this.FRAMEBUFFER || target === this.DRAW_FRAMEBUFFER) {
+            window.__endoDefaultFramebuffer.set(this, framebuffer == null);
+          }
+          return bindFramebuffer.call(this, target, framebuffer, ...args);
+        };
+      }
       for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
         const original = Type.prototype[name];
         if (!original) continue;
         Type.prototype[name] = function (...args) {
           const result = original.apply(this, args);
           const count = name.startsWith('drawArrays') ? args[2] : args[1];
-          if (count > 0 && this.getParameter(this.FRAMEBUFFER_BINDING) === null) {
+          if (count > 0 && window.__endoDefaultFramebuffer.get(this) !== false) {
             window.__endoDraws.set(this.canvas, (window.__endoDraws.get(this.canvas) || 0) + 1);
           }
           return result;
