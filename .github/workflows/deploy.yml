@@ -77,7 +77,15 @@ jobs:
       - name: Test Endodontics additional lectures
         run: node --test --test-concurrency=1 scripts/endodontics-additional.browser.test.mjs
       - name: Test Endodontics interactive curriculum
-        run: node --test --test-concurrency=1 scripts/endodontics-curriculum.browser.test.mjs
+        run: |
+          set +e
+          node --test --test-concurrency=1 scripts/endodontics-curriculum.browser.test.mjs 2>&1 | tee "$RUNNER_TEMP/endo-curriculum-test.log"
+          test_status=${PIPESTATUS[0]}
+          if [ "$test_status" -ne 0 ]; then
+            echo '### Endodontics curriculum browser test failure' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 "$RUNNER_TEMP/endo-curriculum-test.log" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$test_status"
       - name: Test homepage and subject entries
         run: node --test --test-concurrency=1 scripts/subjects.browser.test.mjs
       - name: Test Oral Surgery and specialty studios
