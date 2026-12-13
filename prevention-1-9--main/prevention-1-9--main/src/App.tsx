@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import { LECTURES_DATA } from './data/lecturesData';
 import { CURRICULUM_LECTURES } from './data/curriculum';
 import { PlatformHeader, type RoadmapStep } from './components/PlatformHeader';
@@ -8,6 +8,7 @@ import { ClinicalPearlsModal } from './components/ClinicalPearlsModal';
 import { LectureQuiz } from './components/LectureQuiz';
 import { LectureWorkspace, type ViewFilter } from './components/LectureWorkspace';
 import { ALL_LECTURES } from './data/lectures';
+import { createLectureDirectory } from '../../../scripts/lecture-directory.js';
 
 // Clinical Case Models (Lectures 1–9)
 import { HealthDimensions3D } from './components/visuals/3d/HealthDimensions3D';
@@ -59,6 +60,7 @@ function readInitialTheme(): boolean {
 
 export default function App() {
   const [activeLectureId, setActiveLectureId] = useState<number>(lectureFromHash);
+  const [directoryOpen, setDirectoryOpen] = useState(() => !window.location.hash);
   const [workspaceFilter, setWorkspaceFilter] = useState<ViewFilter>('all');
   const [activeRoadmapStep, setActiveRoadmapStep] = useState<RoadmapStep>('concepts');
   const [syllabusExpanded, setSyllabusExpanded] = useState<boolean>(false);
@@ -76,6 +78,7 @@ export default function App() {
   useEffect(() => {
     const syncLecture = () => {
       setActiveLectureId(lectureFromHash());
+      setDirectoryOpen(!window.location.hash);
       setWorkspaceFilter('all');
       setActiveRoadmapStep('concepts');
       setSyllabusExpanded(false);
@@ -87,13 +90,15 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-    document.title = `Lecture ${activeLectureId}: ${currentCurriculumLecture.title} | Preventive Dentistry`;
+    document.title = directoryOpen
+      ? 'Preventive Dentistry Lectures | Precision Dental'
+      : `Lecture ${activeLectureId}: ${currentCurriculumLecture.title} | Preventive Dentistry`;
     try {
       window.localStorage.setItem('precision-dental-prevention-theme', isDark ? 'dark' : 'light');
     } catch {
       // Theme selection remains available when storage is disabled.
     }
-  }, [activeLectureId, currentCurriculumLecture.title, isDark]);
+  }, [activeLectureId, currentCurriculumLecture.title, isDark, directoryOpen]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -140,6 +145,7 @@ export default function App() {
 
   const selectLecture = (id: number) => {
     if (!Number.isInteger(id) || id < 1 || id > 25) return;
+    setDirectoryOpen(false);
     setActiveLectureId(id);
     setWorkspaceFilter('all');
     setActiveRoadmapStep('concepts');
@@ -194,15 +200,34 @@ export default function App() {
       <PlatformHeader
         lectureNumber={activeLectureId}
         lectureTitle={currentCurriculumLecture.title}
+        isDirectory={directoryOpen}
         isDark={isDark}
         activeStep={activeRoadmapStep}
         onSelectStep={selectRoadmapStep}
         onOpenSearch={() => setSearchModalOpen(true)}
         onOpenClinicalPearls={() => setPearlsModalOpen(true)}
         onToggleTheme={() => setIsDark((dark) => !dark)}
+        onShowDirectory={() => {
+          setDirectoryOpen(true);
+          window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        }}
       />
 
-      {activeLectureId <= 9 ? (
+      {directoryOpen ? (
+        <main>
+          {createLectureDirectory(
+            { createElement },
+            'Preventive Dentistry',
+            CURRICULUM_LECTURES.map(lecture => ({
+              id: lecture.id,
+              number: lecture.id,
+              title: lecture.title,
+              summary: lecture.summary,
+            })),
+            lecture => selectLecture(lecture.number ?? 1),
+          )}
+        </main>
+      ) : activeLectureId <= 9 ? (
         <main
           id="lecture-panel"
           className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-6 sm:pt-8 pb-28 space-y-6"
@@ -476,7 +501,7 @@ export default function App() {
       />
 
       {/* Floating Bottom Dock */}
-      <nav
+      {!directoryOpen && <nav
         aria-label="Lecture navigation"
         className="fixed bottom-3 left-1/2 z-30 flex w-[min(calc(100%-1.5rem),54rem)] -translate-x-1/2 items-center justify-between gap-2 rounded-2xl border border-[#C9A24B]/55 bg-[#0B1F4D]/95 px-3 py-2 text-white shadow-2xl backdrop-blur-md"
       >
@@ -513,7 +538,7 @@ export default function App() {
           <span>Next Lecture</span>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
-      </nav>
+      </nav>}
 
       {/* Footer */}
       <footer className="border-t border-[#E6E8EC] dark:border-[#C9A24B]/25 bg-white dark:bg-[#0B1F4D] py-6 mt-12 mb-20 text-center text-xs text-slate-500 dark:text-[#E6E8EC]">

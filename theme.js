@@ -27,7 +27,15 @@ for (const button of themeButtons) {
   });
 }
 
+let initialTheme = 'dark';
+try {
+  initialTheme = localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark';
+} catch (error) {
+  console.warn('Theme preference could not be read.', error);
+}
+applyTheme(initialTheme);
+
 window.addEventListener('storage', event => {
   if (event.key !== themeKey) return;
-  applyTheme(event.newValue === 'dark' ? 'dark' : 'light');
+  applyTheme(event.newValue === 'light' ? 'light' : 'dark');
 });

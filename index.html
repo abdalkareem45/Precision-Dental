@@ -6,10 +6,11 @@
   <meta name="color-scheme" content="light dark">
   <script>
     try {
-      document.documentElement.dataset.theme = localStorage.getItem('precision-dental-theme') || 'light';
+      const savedTheme = localStorage.getItem('precision-dental-theme');
+      document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
     } catch (error) {
       console.warn('Theme preference could not be read.', error);
-      document.documentElement.dataset.theme = 'light';
+      document.documentElement.dataset.theme = 'dark';
     }
   </script>
   <meta name="description" content="Explore {{TOTAL_LECTURES}} dentistry lectures across {{SUBJECT_COUNT}} subjects, with interactive learning, clinical topics, and study resources.">
@@ -34,7 +35,7 @@
       <a href="#subjects" aria-current="page">Subjects</a>
       <a href="#about">About</a>
       <a href="https://www.instagram.com/precisiondentaliq?cplk=YmtqeHp3d2s5dzVz" target="_blank" rel="noopener noreferrer">Contact</a>
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">☾</button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">☼</button>
     </nav>
   </header>
 

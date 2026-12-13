@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { createElement, lazy, Suspense, useEffect, useState } from 'react';
 import LegacyApp from './LegacyApp';
 import { LECTURES_META as INTERACTIVE_LECTURES } from './data/lecturesMeta';
 import { LECTURES_DATA as ORAL_SURGERY_LECTURES } from './oral-surgery-10-16/data/lecturesData';
 import { LECTURES_META as OMFS_LECTURES } from './omfs-17-22/data/lecturesMeta';
 import { mountLectureShell, updateLectureShell } from '../../scripts/precision-lecture-shell.js';
+import { createLectureDirectory } from '../../scripts/lecture-directory.js';
 
 const StudioApp = lazy(() => import('./StudioApp'));
 const OralSurgeryStudio = lazy(() => import('./oral-surgery-10-16/App'));
@@ -20,23 +21,26 @@ function initialCollection(): Collection {
 }
 
 const shellLectures = [
-  { id: 'oral-surgery-1', target: 'foundation-1', number: 1, title: 'Facial Fractures & ATLS' },
-  { id: 'oral-surgery-2', target: 'foundation-2', number: 2, title: 'Fractures of the Mandible' },
+  { id: 'oral-surgery-1', target: 'foundation-1', href: '#foundation-1', number: 1, title: 'Facial Fractures & ATLS' },
+  { id: 'oral-surgery-2', target: 'foundation-2', href: '#foundation-2', number: 2, title: 'Fractures of the Mandible' },
   ...INTERACTIVE_LECTURES.map((lecture, index) => ({
     id: `oral-surgery-${index + 3}`,
     target: `studio-${lecture.id}`,
+    href: `#lecture-${index + 1}`,
     number: index + 3,
     title: lecture.title,
   })),
   ...ORAL_SURGERY_LECTURES.map(lecture => ({
     id: `oral-surgery-${lecture.number}`,
     target: lecture.id,
+    href: `#lecture-${lecture.number}`,
     number: lecture.number,
     title: lecture.title,
   })),
   ...OMFS_LECTURES.map(lecture => ({
     id: `oral-surgery-${lecture.number}`,
     target: lecture.id,
+    href: `#lecture-${lecture.number}`,
     number: lecture.number,
     title: lecture.title,
   })),
@@ -55,12 +59,14 @@ export default function App() {
   const [collection, setCollection] = useState<Collection>(initialCollection);
   const [activeLectureNumber, setActiveLectureNumber] = useState(initialGlobalLecture);
   const [foundationLecture, setFoundationLecture] = useState(() => initialGlobalLecture() === 2 ? 'lec2' : 'lec1');
+  const [directoryOpen, setDirectoryOpen] = useState(() => !window.location.hash);
 
   useEffect(() => {
     const handleShellNavigation = (event: Event) => {
       const { number } = (event as CustomEvent<{ number: number }>).detail;
       const lecture = shellLectures.find(item => item.number === number);
       if (!lecture) return;
+      setDirectoryOpen(false);
       setActiveLectureNumber(number);
       if (number <= 2) {
         setCollection('foundations');
@@ -80,6 +86,7 @@ export default function App() {
     };
     const syncFromHash = () => {
       const number = initialGlobalLecture();
+      setDirectoryOpen(!window.location.hash);
       setActiveLectureNumber(number);
       setCollection(initialCollection());
       if (number <= 2) setFoundationLecture(number === 2 ? 'lec2' : 'lec1');
@@ -102,12 +109,27 @@ export default function App() {
 
   useEffect(() => {
     const lecture = shellLectures.find(item => item.number === activeLectureNumber);
-    updateLectureShell(lecture?.id ?? null, lecture?.title ?? 'Choose a lecture to begin');
-  }, [activeLectureNumber]);
+    updateLectureShell(directoryOpen ? null : lecture?.id ?? null, directoryOpen ? 'Choose a lecture to begin' : lecture?.title ?? 'Choose a lecture to begin');
+  }, [activeLectureNumber, directoryOpen]);
 
   return (
     <div className="min-h-screen bg-[#102563] text-white">
-      {collection === 'foundations' ? (
+      {directoryOpen ? (
+        <main>
+          {createLectureDirectory(
+            { createElement },
+            'Oral & Maxillofacial Surgery',
+            shellLectures,
+            lecture => {
+              const target = shellLectures.find(item => item.number === lecture.number);
+              if (!target) return;
+              window.dispatchEvent(new CustomEvent('precision-dental:shell-navigate', {
+                detail: { id: target.target, number: target.number, type: 'lecture' },
+              }));
+            },
+          )}
+        </main>
+      ) : collection === 'foundations' ? (
         <LegacyApp activeLecture={foundationLecture} />
       ) : (
         <Suspense

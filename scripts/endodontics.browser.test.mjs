@@ -24,16 +24,21 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
   });
 
   async function chooseLecture(number) {
+    const directory = page.locator('[data-subject-lecture-directory]');
+    if (await directory.isVisible()) {
+      await directory.locator(`[data-subject-lecture-card][data-lecture-number="${number}"]`).click();
+      return;
+    }
     const drawer = page.locator('[data-pd-drawer]');
     if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
     await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
   }
   async function openOverview() {
-    await page.locator('.pd-shell-brand').click();
+    await page.locator('[data-pd-all-lectures]').click();
     await page.getByRole('heading', { name: 'Endodontics', exact: true }).waitFor();
   }
 
-  await page.goto(`${origin}${prefix}subject.html?id=endo-1-main`);
+  await page.goto(subjectUrl);
   await page.getByRole('heading', { name: 'Endodontics', exact: true }).waitFor();
   await chooseLecture(2);
   await page.getByRole('heading', { name: 'Pulpal Neurophysiology & Nociception', exact: true }).waitFor();

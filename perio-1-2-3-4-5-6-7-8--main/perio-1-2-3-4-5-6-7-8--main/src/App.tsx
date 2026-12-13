@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import React, { createElement, lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type { NavTab } from './components/Navbar';
 import { DentalLaboratory } from './components/DentalLaboratory';
 import { PeriodonticsByKareemTab } from './components/PeriodonticsByKareemTab';
@@ -33,6 +33,7 @@ import { ADDITIONAL_LECTURE_TABS } from './additionalPeriodontology/lectureTabs'
 import { INTERACTIVE_PERIODONTICS_TABS } from './interactivePeriodontics/lectureTabs';
 import { InteractivePeriodonticsLecture } from './components/InteractivePeriodonticsLecture';
 import { mountLectureShell, updateLectureShell } from '../../../scripts/precision-lecture-shell.js';
+import { createLectureDirectory } from '../../../scripts/lecture-directory.js';
 
 const AdditionalPeriodontologyLecture = lazy(() =>
   import('./components/AdditionalPeriodontologyLecture').then((module) => ({
@@ -45,6 +46,7 @@ const shellLectures = NUMBERED_LECTURES.map(lecture => ({
   target: lecture.id,
   number: lecture.number,
   title: lecture.title.replace(/^Lecture \d+:\s*/, ''),
+  summary: lecture.subtitle,
 }));
 
 const furcationLecture = NUMBERED_LECTURES.find(lecture => lecture.number === 2);
@@ -66,6 +68,7 @@ const shellTools = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('furcation');
+  const [directoryOpen, setDirectoryOpen] = useState(() => !window.location.hash);
   const [activeMedCompPart, setActiveMedCompPart] = useState<'part1' | 'part2'>('part2');
   const [liveProbingPD, setLiveProbingPD] = useState<number>(2);
   const [liveProbingCAL, setLiveProbingCAL] = useState<number>(2);
@@ -108,10 +111,22 @@ export default function App() {
     }
   }, []);
 
+  const selectLecture = useCallback((number: number, id?: string | number) => {
+    const lecture = NUMBERED_LECTURES.find(item => item.id === id && item.number === number)
+      ?? NUMBERED_LECTURES.find(item => item.id === id)
+      ?? NUMBERED_LECTURES.find(item => item.number === number);
+    if (!lecture) return;
+    setDirectoryOpen(false);
+    handleSelectLectureFromBar(lecture.id, lecture.part);
+    const hash = `#lecture-${number}`;
+    if (window.location.hash !== hash) window.location.hash = hash;
+  }, [handleSelectLectureFromBar]);
+
   useEffect(() => {
     const handleShellNavigation = (event: Event) => {
       const { id, type, number } = (event as CustomEvent<{ id: string; type: string; number: number }>).detail;
       if (type === 'tool') {
+        setDirectoryOpen(false);
         const lecture = NUMBERED_LECTURES.find(item => item.number === number);
         if (lecture) {
           handleSelectLectureFromBar(lecture.id, lecture.part);
@@ -120,8 +135,7 @@ export default function App() {
         handleNavSelect(id as NavTab);
         return;
       }
-      const lecture = NUMBERED_LECTURES.find(item => item.number === number);
-      if (lecture) handleSelectLectureFromBar(lecture.id, lecture.part);
+      selectLecture(number, id);
     };
     const dispose = mountLectureShell({
       subject: 'Periodontics',
@@ -136,14 +150,14 @@ export default function App() {
       window.removeEventListener('precision-dental:shell-navigate', handleShellNavigation);
       dispose();
     };
-  }, [handleNavSelect, handleSelectLectureFromBar]);
+  }, [handleNavSelect, handleSelectLectureFromBar, selectLecture]);
 
   useEffect(() => {
     const lecture = NUMBERED_LECTURES.find(item => item.id === activeTab && (!item.part || item.part === activeMedCompPart))
       ?? NUMBERED_LECTURES.find(item => item.id === 'med_compromised' && item.part === activeMedCompPart && activeTab === `med_compromised_${item.part === 'part1' ? '1' : '2'}`);
     const tool = shellTools.find(item => item.target === activeTab);
-    updateLectureShell(lecture ? `periodontics-${lecture.number}` : null, lecture?.title.replace(/^Lecture \d+:\s*/, '') ?? tool?.title ?? 'Choose a lecture to begin');
-  }, [activeTab, activeMedCompPart]);
+    updateLectureShell(directoryOpen ? null : lecture ? `periodontics-${lecture.number}` : null, directoryOpen ? 'Choose a lecture to begin' : lecture?.title.replace(/^Lecture \d+:\s*/, '') ?? tool?.title ?? 'Choose a lecture to begin');
+  }, [activeTab, activeMedCompPart, directoryOpen]);
 
   const activeAdditionalLecture = ADDITIONAL_LECTURE_TABS.find(({ id }) => id === activeTab);
   const activeInteractivePeriodonticsLecture = INTERACTIVE_PERIODONTICS_TABS.find(({ id }) => id === activeTab);
@@ -152,6 +166,12 @@ export default function App() {
     <div className="min-h-screen bg-[#0B1F4D] text-[#FAF8F3] flex flex-col font-sans selection:bg-[#C9A24B] selection:text-[#0B1F4D]">
       {/* Main Content Viewport */}
       <main className={`flex-1 w-full mx-auto ${activeTab === 'laboratory' ? 'max-w-[1780px] p-2 sm:p-4' : 'max-w-7xl p-4 sm:p-6 lg:p-8 flex flex-col gap-6'}`}>
+        {directoryOpen ? createLectureDirectory(
+          { createElement },
+          'Periodontics',
+          shellLectures,
+          lecture => selectLecture(lecture.number ?? 1, lecture.target ?? lecture.id),
+        ) : <>
 
         {/* Dedicated Flagship Tab: Periodontics by Kareem - Lectures 1, 2, 3, 4 */}
         {activeTab === 'kareem_lectures' && (
@@ -388,6 +408,7 @@ export default function App() {
             <StudentDashboard />
           </div>
         )}
+        </>}
       </main>
 
       {/* Academic Brand Footer */}

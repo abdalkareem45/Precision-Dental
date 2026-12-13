@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { LECTURES_META as FIRST_LECTURES } from '../../lecture-1-10/src/data/lecturesMeta';
 import { LECTURES_META as MIDDLE_LECTURES } from '../../lecture-11-20/src/data/lecturesMeta';
 import { LECTURES_DATA as LAST_LECTURES } from '../../lecture-21-29/src/data/lecturesData';
 import { mountLectureShell, updateLectureShell } from '../../../scripts/precision-lecture-shell.js';
+import { createLectureDirectory } from '../../../scripts/lecture-directory.js';
 import './index.css';
 
 type LectureSource = {
@@ -86,13 +87,17 @@ function getLectureFromHash() {
 
 export default function App() {
   const [activeNumber, setActiveNumber] = useState(getLectureFromHash);
+  const [directoryOpen, setDirectoryOpen] = useState(() => !window.location.hash);
   const activeLecture = useMemo(
     () => LECTURE_TABS.find((lecture) => lecture.number === activeNumber) ?? LECTURE_TABS[0],
     [activeNumber],
   );
 
   useEffect(() => {
-    const syncFromHash = () => setActiveNumber(getLectureFromHash());
+    const syncFromHash = () => {
+      setActiveNumber(getLectureFromHash());
+      setDirectoryOpen(!window.location.hash);
+    };
     window.addEventListener('hashchange', syncFromHash);
     window.addEventListener('popstate', syncFromHash);
     return () => {
@@ -102,11 +107,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = `Lecture ${activeLecture.number}: ${activeLecture.shortTitle} | Precision Dental`;
-  }, [activeLecture, activeNumber]);
+    document.title = directoryOpen
+      ? 'Oral Medicine Lectures | Precision Dental'
+      : `Lecture ${activeLecture.number}: ${activeLecture.shortTitle} | Precision Dental`;
+  }, [activeLecture, activeNumber, directoryOpen]);
 
   const selectLecture = useCallback((number: number) => {
     setActiveNumber(number);
+    setDirectoryOpen(false);
     const hash = `#lecture-${number}`;
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
   }, []);
@@ -133,8 +141,8 @@ export default function App() {
 
   useEffect(() => {
     const lecture = LECTURE_TABS.find(item => item.number === activeNumber);
-    updateLectureShell(String(activeNumber), lecture?.title ?? 'Choose a lecture to begin');
-  }, [activeNumber]);
+    updateLectureShell(directoryOpen ? null : String(activeNumber), directoryOpen ? 'Choose a lecture to begin' : lecture?.title ?? 'Choose a lecture to begin');
+  }, [activeNumber, directoryOpen]);
 
 
   const iframeSource = activeLecture.source
@@ -143,28 +151,42 @@ export default function App() {
 
   return (
     <div className="portal">
-      <main
-        className="lecture-panel"
-        id="lecture-panel"
-        tabIndex={0}
-      >
-        {iframeSource ? (
-          <iframe
-            key={activeLecture.number}
-            title={`Lecture ${activeLecture.number}: ${activeLecture.title}`}
-            src={iframeSource}
-            allow="fullscreen"
-          />
-        ) : (
-          <section className="missing-source" role="status">
-            <h2>Lecture 14 source unavailable</h2>
-            <p>
-              The supplied archives do not include a Lecture 14 module or source file. This tab is
-              reserved for Lecture 14; no lecture content has been invented.
-            </p>
-          </section>
-        )}
-      </main>
+      {directoryOpen ? (
+        <main>
+          {createLectureDirectory(
+            { createElement },
+            'Oral Medicine',
+            shellLectures.map(lecture => ({
+              ...lecture,
+              summary: lecture.unavailable ? undefined : 'Explore clinical presentation, differential diagnosis, diagnostic workup, and oral medicine management.',
+            })),
+            lecture => selectLecture(lecture.number ?? 1),
+          )}
+        </main>
+      ) : (
+        <main
+          className="lecture-panel"
+          id="lecture-panel"
+          tabIndex={0}
+        >
+          {iframeSource ? (
+            <iframe
+              key={activeLecture.number}
+              title={`Lecture ${activeLecture.number}: ${activeLecture.title}`}
+              src={iframeSource}
+              allow="fullscreen"
+            />
+          ) : (
+            <section className="missing-source" role="status">
+              <h2>Lecture 14 source unavailable</h2>
+              <p>
+                The supplied archives do not include a Lecture 14 module or source file. This tab is
+                reserved for Lecture 14; no lecture content has been invented.
+              </p>
+            </section>
+          )}
+        </main>
+      )}
 
       <footer className="portal-footer">
         Educational use only. Clinical decisions require review by a qualified practitioner.

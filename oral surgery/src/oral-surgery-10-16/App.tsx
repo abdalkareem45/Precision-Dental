@@ -31,7 +31,7 @@ function readInitialDarkMode(): boolean {
     const saved = localStorage.getItem(STORAGE_THEME_KEY);
     if (saved === 'dark') return true;
     if (saved === 'light') return false;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
   } catch {
     return true;
   }

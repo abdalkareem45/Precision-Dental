@@ -20,8 +20,12 @@ async function visibleGridColumns(page) {
     return documents.flatMap(owner => [...owner.querySelectorAll('#root [data-pd-bento-grid]')]
       .map(grid => {
         const style = grid.ownerDocument.defaultView.getComputedStyle(grid);
-        return { display: style.display, columns: style.gridTemplateColumns.trim().split(/\s+/).filter(column => Number.parseFloat(column) > 1).length };
-      }));
+        const rect = grid.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return null;
+        const cards = [...grid.children].map(child => child.getBoundingClientRect()).filter(card => card.width > 0 && card.height > 0);
+        const rows = new Set(cards.map(card => Math.round(card.top)));
+        return { display: style.display, columns: rows.size ? Math.ceil(cards.length / rows.size) : 0 };
+      }).filter(Boolean));
   });
 }
 
@@ -48,12 +52,12 @@ test('specialty lecture shells render complete navigation and preserve key route
         .filter(control => /\.pdf(?:$|[?#])/i.test(control.getAttribute('href') ?? '') || /(?:source|open)\s+(?:lecture\s+)?pdf/i.test(control.textContent ?? '')).length);
       assert.equal(topHeaderPdfLinks, 0);
       assert.equal(await page.locator('[data-pd-roadmap] > button').count(), 5);
-      await page.waitForFunction(() => {
-        const documents = [document, ...[...document.querySelectorAll('iframe')].map(frame => frame.contentDocument).filter(Boolean)];
-        return documents.some(owner => owner.querySelectorAll('#root [data-pd-bento-grid]').length > 0);
-      }, undefined, { timeout: 10_000 });
+      assert.equal(await page.locator('[data-subject-lecture-card]').count(), specialty.lectures);
+      await page.locator('[data-subject-lecture-card]').first().click();
+      await page.waitForFunction(() => window.location.hash.length > 0);
+      await page.locator('[data-subject-lecture-directory]').waitFor({ state: 'detached' });
       const bentoColumns = await visibleGridColumns(page);
-      assert.ok(bentoColumns.length > 0, `${specialty.name}: responsive clinical card grid exists`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, `${specialty.name}: no horizontal overflow on laptop`);
       assert.ok(bentoColumns.every(grid => grid.display === 'grid' && grid.columns === 2), `${specialty.name}: clinical card grids use two columns on laptop; measured ${JSON.stringify(bentoColumns)}`);
 
       await page.setViewportSize({ width: 390, height: 844 });

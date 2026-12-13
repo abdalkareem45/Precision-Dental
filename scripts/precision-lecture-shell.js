@@ -30,20 +30,25 @@ const styles = `
   #precision-dental-lecture-shell button, #precision-dental-lecture-shell input { font: inherit; }
   #precision-dental-lecture-shell button:focus-visible, #precision-dental-lecture-shell a:focus-visible, #precision-dental-lecture-shell input:focus-visible { outline: 2px solid var(--pd-gold); outline-offset: 3px; }
   .pd-shell-header { position: sticky; top: 0; z-index: 200; background: rgba(11,31,77,.97); border-bottom: 1px solid rgba(201,162,75,.38); box-shadow: 0 8px 24px rgba(4,14,43,.22); backdrop-filter: blur(14px); }
-  .pd-shell-top { display: grid; grid-template-columns: auto minmax(145px,1fr) minmax(190px,1.3fr) minmax(210px,auto); align-items: center; gap: 16px; max-width: 1540px; margin: auto; padding: 12px clamp(14px,3vw,34px); }
-  .pd-shell-home { color: #f5d98d; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .pd-shell-top { display: grid; grid-template-columns: minmax(300px,1.4fr) minmax(190px,1fr) minmax(210px,auto); align-items: center; gap: 16px; max-width: 1540px; margin: auto; padding: 12px clamp(14px,3vw,34px); }
+  .pd-shell-leading { display: flex; min-width: 0; align-items: center; gap: 12px; }
+  .pd-shell-links { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+  .pd-shell-home, .pd-shell-all-lectures { min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid rgba(201,162,75,.38); border-radius: 10px; color: #f5d98d; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .pd-shell-home:hover, .pd-shell-all-lectures:hover { background: rgba(255,255,255,.1); border-color: var(--pd-gold); }
   .pd-shell-brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: white; text-decoration: none; }
   .pd-shell-mark { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border: 1px solid var(--pd-gold); border-radius: 11px; color: var(--pd-gold); font-weight: 900; }
   .pd-shell-brand-name { display: block; font-size: 13px; font-weight: 800; letter-spacing: .07em; }
+  .pd-shell-arabic { display: block; color: #dfbe72; font: 700 11px/1.2 Tajawal, Montserrat, sans-serif; }
   .pd-shell-subject { display: block; overflow: hidden; color: #f5d98d; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
   .pd-shell-current { min-width: 0; }
   .pd-shell-position { display: block; color: #f5d98d; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
   .pd-shell-title { display: block; overflow: hidden; margin-top: 2px; color: white; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
   .pd-shell-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-  .pd-shell-search { width: min(250px, 24vw); min-width: 140px; height: 40px; padding: 0 12px; border: 1px solid rgba(201,162,75,.4); border-radius: 11px; background: rgba(27,58,140,.62); color: white; }
+  .pd-shell-search { width: min(250px, 24vw); min-width: 140px; height: 44px; padding: 0 12px; border: 1px solid rgba(201,162,75,.4); border-radius: 11px; background: rgba(27,58,140,.62); color: white; }
   .pd-shell-search::placeholder { color: #d3d9e8; }
-  .pd-shell-theme { min-width: 42px; min-height: 42px; border: 1px solid rgba(201,162,75,.55); border-radius: 11px; background: rgba(27,58,140,.72); color: #f5d98d; cursor: pointer; font-size: 17px !important; }
+  .pd-shell-theme { min-width: 44px; min-height: 44px; border: 1px solid rgba(201,162,75,.55); border-radius: 11px; background: rgba(27,58,140,.72); color: #f5d98d; cursor: pointer; font-size: 17px !important; }
   .pd-shell-roadmap { display: flex; gap: 8px; overflow-x: auto; max-width: 1540px; margin: auto; padding: 0 clamp(14px,3vw,34px) 10px; scrollbar-width: none; }
+  html[data-pd-directory="true"] .pd-shell-roadmap, html[data-pd-directory="true"] .pd-shell-dock { display: none !important; }
   .pd-shell-roadmap::-webkit-scrollbar { display: none; }
   .pd-shell-step { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; max-width: 220px; min-height: 34px; padding: 6px 11px; border: 1px solid rgba(230,232,236,.18); border-radius: 999px; background: rgba(22,46,110,.75); color: #dce4f6; cursor: pointer; font-size: 10px !important; font-weight: 700 !important; white-space: nowrap; }
   .pd-shell-step > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -59,7 +64,7 @@ const styles = `
   .pd-shell-dock button { min-height: 44px; border: 1px solid rgba(230,232,236,.2); border-radius: 12px; background: rgba(22,46,110,.7); color: white; cursor: pointer; font-size: 12px !important; font-weight: 750 !important; }
   .pd-shell-dock button:disabled { opacity: .42; cursor: not-allowed; }
   .pd-shell-dock .pd-shell-dock-current { border-color: var(--pd-gold); color: #f5d98d; }
-  .pd-shell-drawer-backdrop { position: fixed; z-index: 130; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 18px; background: rgba(3,10,31,.66); }
+  .pd-shell-drawer-backdrop { position: fixed; z-index: 300; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 18px; background: rgba(3,10,31,.66); }
   .pd-shell-drawer-backdrop[hidden] { display: none; }
   .pd-shell-drawer { width: min(960px,100%); max-height: min(78vh,800px); overflow-y: auto; padding: 22px; border: 1px solid rgba(201,162,75,.5); border-radius: 22px 22px 16px 16px; background: #102563; box-shadow: 0 22px 70px rgba(0,0,0,.4); }
   .pd-shell-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
@@ -75,29 +80,38 @@ const styles = `
   .pd-shell-unavailable { display: block; margin-top: 4px; color: #f2cf79; font-size: 9px; font-weight: 600; }
   .pd-shell-hidden { display: none !important; }
   .pd-shell-empty { color: #dce4f6; font-size: 12px; }
-  body.pd-shell-active #root { padding-bottom: 76px; }
+  body.pd-shell-active #root { padding-bottom: 96px; }
   body[data-pd-subject="endodontics"] #root { padding-bottom: 152px !important; }
   #root [role="dialog"][aria-modal="true"] { z-index: 10000 !important; }
-  #root [data-pd-bento-grid] { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: clamp(12px,2vw,20px) !important; }
+  #root [data-pd-bento-grid]:not([data-pd-grid-layout="wide"]) { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: clamp(12px,2vw,20px) !important; }
   #root [data-pd-bento-grid] > * { min-width: 0; border-radius: 18px; }
   html[data-pd-theme="dark"] #root > :first-child { background-color: #102563 !important; color: #fff !important; }
+  html[data-pd-theme="dark"] #root :is([class~="bg-white"],[class~="bg-gray-50"],[class~="bg-slate-50"],[class*="bg-ivory"],[class*="bg-[#FAF8F3"],[class*="bg-[#F8FAFC"],[class*="bg-[#FFFFFF"]) { background-color: #0f255e !important; color: #fff !important; }
+  html[data-pd-theme="dark"] #root :is([class*="from-white"],[class*="to-white"],[class*="from-slate-50"],[class*="to-slate-50"]) { background-image: linear-gradient(145deg,#122b6b 0%,#0d2052 100%) !important; }
+  html[data-pd-theme="dark"] #root :is([class*="text-slate-900"],[class*="text-slate-800"],[class*="text-slate-700"],[class*="text-slate-600"],[class*="text-slate-500"],[class*="text-gray-900"],[class*="text-gray-800"],[class*="text-gray-700"],[class*="text-gray-600"],[class*="text-gray-500"],[class*="text-zinc-500"],[class*="text-neutral-500"],[class*="text-navy"],[class*="text-royal"],[class*="text-black"],[class*="text-[#0B1F4D"],[class*="text-[#1B3A8C"],[class*="text-[#334155"],[class*="text-[#475569"],[class*="text-maxblue"]) { color: #d6e0f5 !important; }
+  html[data-pd-theme="dark"] #root :is([class~="bg-gold"],[class~="bg-[#C9A24B"]) { background-color: #c9a24b !important; color: #0b1f4d !important; }
+  html[data-pd-theme="dark"] #root :is([class~="bg-gold"],[class~="bg-[#C9A24B"]) :is([class*="text-navy"],[class*="text-royal"],[class*="text-[#0B1F4D"]) { color: #0b1f4d !important; }
+  html[data-pd-theme="dark"] #root [class*="border-slate-200"], html[data-pd-theme="dark"] #root [class*="border-gray-200"], html[data-pd-theme="dark"] #root [class*="border-marble"], html[data-pd-theme="dark"] #root [class*="border-[#E6E8EC"] { border-color: rgba(201,162,75,.32) !important; }
   html[data-pd-theme="light"] body.pd-shell-active { background: #faf8f3; color: #0b1f4d; }
   html[data-pd-theme="light"] #root > :first-child { background-color: #faf8f3 !important; color: #0b1f4d !important; }
   html[data-pd-theme="light"] #root [class*="bg-deep-navy"], html[data-pd-theme="light"] #root [class*="bg-luxury-navy"], html[data-pd-theme="light"] #root [class*="bg-clinical"], html[data-pd-theme="light"] #root [class*="bg-navybrand"], html[data-pd-theme="light"] #root [class*="bg-[#0B1F4D"], html[data-pd-theme="light"] #root [class*="bg-[#102563"], html[data-pd-theme="light"] #root [class*="bg-[#071330"], html[data-pd-theme="light"] #root [class*="bg-[#1B3A8C"], html[data-pd-theme="light"] #root [class*="bg-[#162E6E"] { background-color: #fff !important; }
   html[data-pd-theme="light"] #root [class*="text-white"], html[data-pd-theme="light"] #root [class*="text-ivory-white"], html[data-pd-theme="light"] #root [class*="text-slate-100"], html[data-pd-theme="light"] #root [class*="text-slate-200"], html[data-pd-theme="light"] #root [class*="text-[#FAF8F3"]], html[data-pd-theme="light"] #root [class*="text-[#E6E8EC"]] { color: #0b1f4d !important; }
-  @media (max-width: 760px) {
-    .pd-shell-top { grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; padding: 9px 12px; }
-    .pd-shell-home { font-size: 10px; }
+  @media (max-width: 860px) {
+    .pd-shell-top { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 9px 12px; }
+    .pd-shell-leading { grid-column: 1; grid-row: 1; flex-wrap: wrap; gap: 7px; }
+    .pd-shell-links { gap: 4px; }
+    .pd-shell-home, .pd-shell-all-lectures { min-height: 44px; padding: 0 7px; font-size: 10px; }
     .pd-shell-brand { gap: 6px; }
     .pd-shell-mark { width: 30px; height: 30px; border-radius: 9px; }
     .pd-shell-brand-name { font-size: 10px; }
+    .pd-shell-arabic { font-size: 9px; }
     .pd-shell-subject { font-size: 8px; }
-    .pd-shell-current { grid-column: 1 / 3; grid-row: 2; padding-left: 2px; }
+    .pd-shell-current { grid-column: 1; grid-row: 2; padding-left: 2px; }
     .pd-shell-position { font-size: 10px; }
     .pd-shell-title { font-size: 11px; }
-    .pd-shell-actions { grid-column: 3; grid-row: 1 / 3; align-self: stretch; flex-direction: column; justify-content: center; }
-    .pd-shell-search { width: min(38vw,180px); min-width: 100px; height: 36px; font-size: 11px !important; }
-    .pd-shell-theme { min-width: 38px; min-height: 36px; }
+    .pd-shell-actions { grid-column: 2; grid-row: 1 / 3; align-self: stretch; flex-direction: column; justify-content: center; }
+    .pd-shell-search { width: min(38vw,180px); min-width: 100px; height: 44px; font-size: 11px !important; }
+    .pd-shell-theme { min-width: 44px; min-height: 44px; }
     .pd-shell-roadmap { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; overflow-x: hidden; padding: 0 12px 8px; }
     .pd-shell-step { width: auto; min-width: 0; max-width: none; min-height: 30px; padding: 5px 4px; gap: 3px; font-size: 9px !important; }
     .pd-shell-dock { grid-template-columns: 1fr 1.1fr 1fr; gap: 6px; padding: 7px 8px max(8px,env(safe-area-inset-bottom)); }
@@ -107,7 +121,7 @@ const styles = `
     .pd-shell-lecture-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
     .pd-shell-lecture { min-height: 62px; padding: 8px; gap: 7px; }
     .pd-shell-lecture-title { font-size: 10px; }
-    #root [data-pd-bento-grid] { grid-template-columns: minmax(0,1fr) !important; }
+    #root [data-pd-bento-grid]:not([data-pd-grid-layout="wide"]), #root [data-pd-bento-grid][data-pd-grid-layout="wide"] { grid-template-columns: minmax(0,1fr) !important; }
   }
   @media (prefers-reduced-motion: reduce) { #precision-dental-lecture-shell *, #precision-dental-lecture-shell *::before, #precision-dental-lecture-shell *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 `;
@@ -191,6 +205,8 @@ function createItemButton(item, currentKey, type = 'lecture') {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'pd-shell-lecture';
+  button.dataset.pdLectureNumber = String(item.number);
+  button.dataset.pdLectureId = String(item.target ?? item.id);
   if (item.id === currentKey) button.setAttribute('aria-current', 'page');
   const number = document.createElement('span');
   number.className = 'pd-shell-lecture-number';
@@ -308,7 +324,7 @@ function refreshRoadmap() {
 function hideLegacyUi() {
   if (!currentConfig) return;
   const labelReplacements = {
-    'crown-and-bridge': [[/3D Interactive Lab/gi, 'Tooth Preparation & Taper Geometry'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Bridge Biomechanics & Ante’s Law'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Pontic & Margin Design Guide'], [/Interactive 3D\s*&\s*2D educational models/gi, 'Clinical visual guides and case assessments'], [/Clinical Knowledge Check/gi, 'Clinical Board Quiz']],
+    'crown-and-bridge': [[/3D Interactive Lab/gi, 'Tooth Preparation & Taper Geometry'], [/3D.{0,20}Sandbox(?:es)?/gi, '3D Clinical Models'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Pontic & Margin Design Guide'], [/Interactive 3D\s*&\s*2D educational models/gi, 'Clinical visual guides and case assessments'], [/Clinical Knowledge Check/gi, 'Clinical Board Quiz']],
     prosthodontics: [[/3D Interactive Lab/gi, 'Anatomical Landmark & Stress Explorer'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Implant & Overdenture Protocol'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Occlusion & Jaw Relation Guide'], [/3D\s*&\s*2D Lab/gi, 'Anatomical Landmark & Stress Explorer'], [/3D\s*&\s*2D Interactive Visuals/gi, 'Clinical Anatomy & Biomechanics Guide'], [/Interactive 3D\s*&\s*2D Simulation Studio/gi, 'Clinical Anatomy & Biomechanics'], [/Clinical Knowledge Check/gi, 'Clinical Self-Check']],
     endodontics: [[/3D Interactive Simulation Stage/gi, 'Root Canal Anatomy & Working Length'], [/2D Interactive Studio/gi, 'Rotary & Hand File Protocol'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Obturation Technique'], [/\b3D Model\b/gi, 'Root Canal Anatomy & Working Length'], [/\b2D Studios?\b/gi, 'Rotary & Hand File Protocol'], [/\b3D Labs\b/gi, 'Root Canal Anatomy & Working Length'], [/\bCases\s*&\s*Quiz\b/gi, 'Clinical Case Assessment'], [/Clinical Case Simulator/gi, 'Clinical Case Quiz']],
     'oral-surgery': [[/Spatial Anatomical Simulation/gi, 'Anatomical Fracture & Flap Model'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Radiographic & Pathology Guide'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Surgical Procedure Steps'], [/Clinical Case Quiz/gi, 'Surgical Board Quiz']],
@@ -331,11 +347,11 @@ function hideLegacyUi() {
   };
 
   const hideSourceControls = root => {
-    root.querySelectorAll('header a,header button,nav a,nav button,[role="banner"] a,[role="banner"] button').forEach(element => {
-      if (element.closest('main')) return;
+    root.querySelectorAll('a,button,[role="button"]').forEach(element => {
+      if (element.closest(`#${SHELL_ID}`)) return;
       const href = element.getAttribute('href') ?? '';
-      const label = `${element.textContent} ${element.getAttribute('aria-label') ?? ''}`;
-      if (/\.pdf(?:$|[?#])/i.test(href) || /(?:source|open)\s+(?:lecture\s+)?pdf/i.test(label)) {
+      const label = `${element.textContent} ${element.getAttribute('aria-label') ?? ''} ${element.getAttribute('title') ?? ''}`;
+      if (/\.pdf(?:$|[?#])/i.test(href) || /(?:source|open)\s+(?:lecture\s+)?pdf|mark\s+as\s+studied|open\s+progress\s+dashboard/i.test(label)) {
         element.classList.add('pd-shell-hidden');
       }
     });
@@ -344,10 +360,14 @@ function hideLegacyUi() {
   const normalizeBentoGrids = root => {
     if (!root) return;
     root.querySelectorAll('[class~="grid"]').forEach(grid => {
+      if (grid.closest('nav,[role="tablist"],[role="navigation"]')) return;
       const children = [...grid.children];
       if (children.length < 2) return;
-      const containsOnlyCards = children.every(child => child.matches('article,section,button,[class*="card"],[class*="rounded"],[class*="border"],[class*="bg-"]'));
-      if (containsOnlyCards) grid.dataset.pdBentoGrid = '';
+      const containsOnlyCards = children.every(child => child.matches('article,section,[class*="card"],[class*="rounded"],[class*="border"],[class*="bg-"]'));
+      if (containsOnlyCards) {
+        grid.dataset.pdBentoGrid = '';
+        if ([...grid.classList].some(className => className.endsWith('grid-cols-12'))) grid.dataset.pdGridLayout = 'wide';
+      }
     });
   };
 
@@ -376,11 +396,9 @@ function observeEmbeddedDocument(frameDocument) {
   const Observer = frameDocument.defaultView?.MutationObserver;
   if (!frameRoot || !Observer) return;
   const observer = new Observer(() => {
+    hideLegacyUi();
     window.clearTimeout(roadmapTimer);
-    roadmapTimer = window.setTimeout(() => {
-      hideLegacyUi();
-      refreshRoadmap();
-    }, 120);
+    roadmapTimer = window.setTimeout(refreshRoadmap, 120);
   });
   observer.observe(frameRoot, { childList: true, subtree: true });
   embeddedObservers.push(observer);
@@ -420,11 +438,16 @@ export function mountLectureShell(config) {
   shell.innerHTML = `
     <header class="pd-shell-header">
       <div class="pd-shell-top">
-        <a class="pd-shell-home" href="${config.allSubjectsHref || '../index.html'}">← All Subjects</a>
-        <a class="pd-shell-brand" href="#" aria-label="${config.subject} home">
-          <span class="pd-shell-mark" aria-hidden="true">PD</span>
-          <span><span class="pd-shell-brand-name">PRECISION DENTAL</span><span class="pd-shell-subject">${config.subject}</span></span>
-        </a>
+        <div class="pd-shell-leading">
+          <div class="pd-shell-links">
+            <a class="pd-shell-home" href="${config.allSubjectsHref || '../index.html'}">← All Subjects</a>
+            <a class="pd-shell-all-lectures" data-pd-all-lectures>All Lectures</a>
+          </div>
+          <a class="pd-shell-brand" href="${config.allSubjectsHref || '../index.html'}" aria-label="Precision Dental home">
+            <span class="pd-shell-mark" aria-hidden="true">PD</span>
+            <span><span class="pd-shell-brand-name">PRECISION DENTAL</span><span class="pd-shell-arabic" lang="ar" dir="rtl">دقة الأسنان</span><span class="pd-shell-subject">${config.subject}</span></span>
+          </a>
+        </div>
         <div class="pd-shell-current" aria-live="polite"><span class="pd-shell-position" data-pd-position></span><span class="pd-shell-title" data-pd-title></span></div>
         <div class="pd-shell-actions"><input class="pd-shell-search" data-pd-search type="search" autocomplete="off" placeholder="Quick search…" aria-label="Search lectures"><button class="pd-shell-theme" data-pd-theme-toggle type="button"></button></div>
       </div>
@@ -445,6 +468,8 @@ export function mountLectureShell(config) {
       </section>
     </div>`;
   document.body.prepend(shell);
+  const allLecturesLink = shell.querySelector('[data-pd-all-lectures]');
+  allLecturesLink.href = `${window.location.pathname}${window.location.search}`;
 
   const search = shell.querySelector('[data-pd-search]');
   const searchResults = shell.querySelector('[data-pd-search-results]');
@@ -525,11 +550,9 @@ export function mountLectureShell(config) {
   document.addEventListener('load', handleFrameLoad, true);
   if (content) {
     contentObserver = new MutationObserver(() => {
+      hideLegacyUi();
       window.clearTimeout(roadmapTimer);
-      roadmapTimer = window.setTimeout(() => {
-        hideLegacyUi();
-        refreshRoadmap();
-      }, 120);
+      roadmapTimer = window.setTimeout(refreshRoadmap, 120);
     });
     contentObserver.observe(content, { childList: true, subtree: true });
   }
@@ -548,6 +571,7 @@ export function mountLectureShell(config) {
     delete document.body.dataset.pdSubject;
     document.documentElement.classList.remove('dark');
     delete document.documentElement.dataset.pdTheme;
+    delete document.documentElement.dataset.pdDirectory;
     document.getElementById(STYLE_ID)?.remove();
     document.getElementById(LEGACY_STYLE_ID)?.remove();
     for (const frame of document.querySelectorAll('iframe')) {
@@ -570,6 +594,7 @@ export function updateLectureShell(activeId, activeTitle = '') {
   currentActiveKey = activeId ?? null;
   const index = currentConfig.lectures.findIndex(item => item.id === currentActiveKey);
   const item = index >= 0 ? currentConfig.lectures[index] : null;
+  document.documentElement.dataset.pdDirectory = String(!item);
   const position = document.querySelector('[data-pd-position]');
   const title = document.querySelector('[data-pd-title]');
   const currentButton = document.querySelector('[data-pd-open-drawer]');

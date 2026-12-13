@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { createElement, lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { LectureTab } from './types/ortho';
 import { BrandLogo } from './components/common/BrandLogo';
-import { AcademyOverview } from './components/common/AcademyOverview';
 import { Lecture1And2View } from './components/lecture1_2/Lecture1And2View';
 import { Lecture3View } from './components/lecture3/Lecture3View';
 import { VirtualLabView } from './components/lab/VirtualLabView';
@@ -21,6 +20,7 @@ import {
   tabHashes,
 } from './navigation';
 import { mountLectureShell, updateLectureShell } from '../../../scripts/precision-lecture-shell.js';
+import { createLectureDirectory } from '../../../scripts/lecture-directory.js';
 
 const AdditionalLecture = lazy(() => import('./lectures/lectures-04-07/App'));
 const OrthodonticsStudioLecture = lazy(() => import('./lectures/lectures-08-30/AdditionalOrthodonticsLecture'));
@@ -134,12 +134,13 @@ export default function App() {
             <p className="mt-3 text-sm text-slate-200">The supplied project does not contain this lecture module. The curriculum slot is reserved; no lesson content has been invented.</p>
           </section>
         ) : <>
-        {activeTab === 'overview' && (
-          <AcademyOverview onSelectTab={selectTab} onSelectUnavailableLecture={number => {
-            setSelectedCourseNumber(number);
-            setUnavailableLecture(number);
-            window.location.hash = `#lecture-${number}`;
-          }} />
+        {activeTab === 'overview' && createLectureDirectory(
+          { createElement },
+          'Orthodontics',
+          shellLectures,
+          lecture => window.dispatchEvent(new CustomEvent('precision-dental:shell-navigate', {
+            detail: { id: lecture.target ?? lecture.id, number: lecture.number, type: 'lecture' },
+          })),
         )}
 
         {activeTab === 'lecture1_2' && (

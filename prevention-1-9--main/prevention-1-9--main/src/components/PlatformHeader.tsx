@@ -13,23 +13,27 @@ const ROADMAP_STEPS: { id: RoadmapStep; label: string }[] = [
 interface PlatformHeaderProps {
   lectureNumber: number;
   lectureTitle: string;
+  isDirectory: boolean;
   isDark: boolean;
   activeStep: RoadmapStep;
   onSelectStep: (step: RoadmapStep) => void;
   onOpenSearch: () => void;
   onOpenClinicalPearls: () => void;
   onToggleTheme: () => void;
+  onShowDirectory: () => void;
 }
 
 export function PlatformHeader({
   lectureNumber,
   lectureTitle,
+  isDirectory,
   isDark,
   activeStep,
   onSelectStep,
   onOpenSearch,
   onOpenClinicalPearls,
   onToggleTheme,
+  onShowDirectory,
 }: PlatformHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-[#C9A24B]/45 bg-[#0B1F4D] text-white shadow-lg">
@@ -39,9 +43,17 @@ export function PlatformHeader({
             href="../index.html"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#C9A24B]/45 bg-white/5 px-2.5 text-xs font-bold text-white transition-colors hover:border-[#C9A24B] hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#C9A24B] sm:px-3"
           >
-            <ArrowLeft className="h-4 w-4 text-[#DFBE72]" aria-hidden="true" />
             <span>All Subjects</span>
           </a>
+
+          <button
+            type="button"
+            onClick={onShowDirectory}
+            className="inline-flex min-h-11 items-center rounded-lg border border-[#C9A24B]/45 bg-white/5 px-2.5 text-xs font-bold text-[#DFBE72] transition-colors hover:border-[#C9A24B] hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#C9A24B] sm:px-3"
+            aria-current={isDirectory ? 'page' : undefined}
+          >
+            All Lectures
+          </button>
 
           <a
             href="../index.html"
@@ -63,9 +75,9 @@ export function PlatformHeader({
 
         <div className="order-3 min-w-0 basis-full text-center sm:order-2 sm:basis-auto sm:flex-1 sm:text-left">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#DFBE72]">
-            Preventive Dentistry • Lecture {lectureNumber} of 25
+            {isDirectory ? 'Preventive Dentistry • 25 Lectures' : `Preventive Dentistry • Lecture ${lectureNumber} of 25`}
           </p>
-          <p className="truncate text-sm font-bold text-white" aria-live="polite">{lectureTitle}</p>
+          <p className="truncate text-sm font-bold text-white" aria-live="polite">{isDirectory ? 'Choose a lecture to begin' : lectureTitle}</p>
         </div>
 
         <div className="order-2 flex items-center gap-1 sm:order-3 sm:gap-2">
@@ -101,7 +113,7 @@ export function PlatformHeader({
         </div>
       </div>
 
-      <nav aria-label="Lecture progress roadmap" className="border-t border-white/10 bg-[#0B1F4D]">
+      {!isDirectory && <nav aria-label="Lecture progress roadmap" className="border-t border-white/10 bg-[#0B1F4D]">
         <ol className="mx-auto flex max-w-7xl list-none items-center gap-1.5 overflow-x-auto px-4 py-2 sm:justify-center sm:px-6">
           {ROADMAP_STEPS.map((step, index) => {
             const active = step.id === activeStep;
@@ -124,7 +136,7 @@ export function PlatformHeader({
             );
           })}
         </ol>
-      </nav>
+      </nav>}
     </header>
   );
 }

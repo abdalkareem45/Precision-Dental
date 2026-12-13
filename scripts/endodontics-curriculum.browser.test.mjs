@@ -52,6 +52,11 @@ async function webglErrors(canvas) {
 }
 
 async function chooseLecture(page, number) {
+  const directory = page.locator('[data-subject-lecture-directory]');
+  if (await directory.isVisible()) {
+    await directory.locator(`[data-subject-lecture-card][data-lecture-number="${number}"]`).click();
+    return;
+  }
   const drawer = page.locator('[data-pd-drawer]');
   if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
   await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
@@ -64,14 +69,14 @@ async function chooseCurriculumLecture(page, lecture) {
 }
 
 async function openOverview(page) {
-  await page.locator('.pd-shell-brand').click();
+  await page.locator('[data-pd-all-lectures]').click();
   await page.getByRole('heading', { name: 'Endodontics', exact: true }).waitFor();
 }
 
 async function ready(page, lecture) {
   await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
   await root(page).waitFor();
-  await root(page).getByRole('link', { name: 'Source PDF', exact: true }).waitFor();
+  assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, 'Lecture views expose no source PDF actions');
   assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
   const position = 3 + expectedIds.indexOf(lecture.id);
   assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${position} of 13`));
@@ -418,13 +423,16 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
   const first = lectures[0];
   await page.goto(subjectUrl, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { level: 1, name: 'Endodontics', exact: true }).waitFor();
-  await page.locator('[data-pd-open-drawer]').click();
-  assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 13, 'Shared drawer includes all 13 numbered lectures');
-  await page.locator('[data-pd-close-drawer]').click();
+  assert.equal(await page.locator('[data-subject-lecture-card]').count(), 13, 'The entry directory contains all 13 lectures');
   for (const id of ['lecture-1', 'lecture-2', ...expectedIds]) {
     assert.equal(await page.locator(`main a[href="#${id}"]`).count(), 1, `Overview links to ${id}`);
   }
   await noOverflow(page, 'Desktop overview');
+  await page.locator('[data-subject-lecture-card]').first().click();
+  await page.waitForURL(/#lecture-1$/);
+  await page.locator('[data-pd-open-drawer]').click();
+  assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 13, 'Shared drawer includes all 13 numbered lectures');
+  await page.locator('[data-pd-close-drawer]').click();
   // A valid legacy value proves curriculum writes/reset do not clear older case records.
   await page.evaluate(key => localStorage.setItem(key, '[]'), legacyKey);
   for (const [index, lecture] of lectures.entries()) {
@@ -434,12 +442,11 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
     await ready(page, lecture);
     await page.waitForFunction(key => localStorage.getItem(key) !== null, data.PROGRESS_STORAGE_KEY);
     assert.deepEqual((await stored(page, data.PROGRESS_STORAGE_KEY))[lecture.id], data.createInitialProgress()[lecture.id], 'Loading/selecting a lecture does not award progress');
-    const pdf = root(page).getByRole('link', { name: 'Source PDF', exact: true });
-    const url = new URL(await pdf.getAttribute('href'), page.url());
+    assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, 'Source PDF actions stay hidden');
+    const url = new URL(lecture.sourcePdfPath, subjectUrl);
     assert.equal(url.href, new URL(lecture.sourcePdfPath, subjectUrl).href);
     assert.equal(url.origin, server.origin);
     assert.ok(url.pathname.startsWith(`${previewPrefix}endo-1-main/assets/endo-curriculum/`));
-    assert.equal(await pdf.getAttribute('target'), '_blank');
     const response = await context.request.get(url.href, { timeout: 15_000 });
     assert.equal(response.status(), 200, `${lecture.id}: source PDF`);
     assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-', `${lecture.id}: PDF body, not an HTML fallback`);
@@ -565,7 +572,7 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
   ]) {
     await chooseLecture(page, number);
     if (title) await page.getByRole('heading', { name: title, exact: true }).waitFor();
-    else await page.getByRole('button', { name: '3D Model', exact: true }).waitFor();
+    else await page.getByRole('button', { name: 'Root Canal Anatomy & Working Length', exact: true }).waitFor();
     assert.equal(new URL(page.url()).hash, `#lecture-${number}`);
     assert.equal(await root(page).count(), 0, 'Original lectures are not replaced by curriculum');
     if (number === 1) {
@@ -575,7 +582,7 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
     } else assert.equal(await page.getByRole('button', { name: control, exact: true }).isVisible(), true);
     await page.reload({ waitUntil: 'domcontentloaded' });
     if (title) await page.getByRole('heading', { name: title, exact: true }).waitFor();
-    else await page.getByRole('button', { name: '3D Model', exact: true }).waitFor();
+    else await page.getByRole('button', { name: 'Root Canal Anatomy & Working Length', exact: true }).waitFor();
   }
   await openOverview(page);
   await noOverflow(page, '360px parent overview after original lectures');

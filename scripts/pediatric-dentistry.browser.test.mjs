@@ -50,6 +50,11 @@ test('Pediatric Dentistry preserves its modules and exposes the 25-lecture curri
     });
 
     await page.locator('#precision-dental-lecture-shell').waitFor();
+    const directoryCards = page.locator('[data-subject-lecture-card]');
+    assert.equal(await directoryCards.count(), 25, 'The entry directory contains all 25 numbered lectures');
+    assert.equal(await directoryCards.nth(3).getByText('Module In Preparation').count(), 1, 'Lecture 4 is clearly reserved');
+    await directoryCards.first().click();
+    await page.waitForURL(/#lecture-1$/);
     await page.locator('[data-pd-open-drawer]').click();
     assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 25);
     assert.equal(await page.locator('.pd-shell-unavailable').count(), 3, 'Lectures 4–6 remain visibly unavailable');
@@ -65,10 +70,9 @@ test('Pediatric Dentistry preserves its modules and exposes the 25-lecture curri
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
       assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 25`));
 
-      const pdf = page.getByRole('link', { name: 'Source lecture PDF' });
-      const href = await pdf.getAttribute('href');
-      assert.equal(href, `./assets/pediatric-lectures/lecture-${lecture.number}-source.pdf`);
-      const response = await page.request.get(new URL(href, page.url()).href);
+      assert.equal(await page.locator('#root a[href*=".pdf"]:visible').count(), 0, 'Source PDF actions are hidden from lecture views');
+      const sourceUrl = new URL(`./assets/pediatric-lectures/lecture-${lecture.number}-source.pdf`, page.url());
+      const response = await page.request.get(sourceUrl.href);
       assert.equal(response.status(), 200);
       assert.equal((await response.body()).subarray(0, 4).toString(), '%PDF');
     }

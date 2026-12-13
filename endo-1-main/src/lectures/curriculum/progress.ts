@@ -90,10 +90,10 @@ export function loadTheme(storage?: StorageReader): ThemeMode {
   try {
     const saved = (storage ?? window.localStorage).getItem(THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   } catch {
-    return 'light';
+    return 'dark';
   }
+  return 'dark';
 }
 
 export function saveTheme(theme: ThemeMode, storage?: StorageWriter): void {

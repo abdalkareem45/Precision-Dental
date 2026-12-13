@@ -27,14 +27,14 @@ function renderSubjectCards() {
   const cards = subjects.map(subject => {
     const name = escapeHtml(subject.name);
     const description = escapeHtml(subject.description);
-    const slug = escapeHtml(subject.slug);
+    const directory = escapeHtml(subject.directory);
     const count = escapeHtml(subject.lectures);
     return `        <article class="subject-card">
-          <a class="subject-card-link" href="./${slug}/">
+          <a class="subject-card-link" href="./${directory}/index.html">
             <span class="card-topline"><span class="card-count">${count} ${subject.lectures === 1 ? 'lecture' : 'lectures'}</span><span class="card-mark" aria-hidden="true">+</span></span>
             <h3>${name}</h3>
             <p>${description}</p>
-            <span class="card-action">Explore subject <span aria-hidden="true">→</span></span>
+            <span class="card-action">Browse lectures <span aria-hidden="true">→</span></span>
           </a>
         </article>`;
   }).join('\n');

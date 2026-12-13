@@ -22,7 +22,7 @@ async function studioLectures() {
   return lectures.sort((a, b) => a.number - b.number);
 }
 
-test('Orthodontics integrates every studio lecture in the unified curriculum with its source PDF', { timeout: 240_000 }, async () => {
+test('Orthodontics integrates every studio lecture in the unified curriculum with deployed source files but no PDF controls', { timeout: 240_000 }, async () => {
   const lectures = await studioLectures();
   assert.deepEqual(lectures.map(lecture => lecture.number), [
     8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30,
@@ -72,8 +72,8 @@ test('Orthodontics integrates every studio lecture in the unified curriculum wit
       assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
       assert.equal(await page.title(), `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`);
 
-      const pdf = page.getByRole('link', { name: `Source PDF (${lecture.pdfFile})`, exact: true });
-      const pdfUrl = new URL(await pdf.getAttribute('href'), page.url());
+      assert.equal(await page.locator('#root a[href*=".pdf"]:visible').count(), 0, `Lecture ${lecture.number}: source PDF actions are hidden`);
+      const pdfUrl = new URL(`${previewPrefix}${subjectDirectory}/assets/orthodontics-studio/${lecture.pdfFile}`, server.origin);
       assert.equal(pdfUrl.origin, server.origin);
       assert.ok(pdfUrl.pathname.startsWith(`${previewPrefix}${subjectDirectory}/assets/orthodontics-studio/`));
       const response = await context.request.get(pdfUrl.href);

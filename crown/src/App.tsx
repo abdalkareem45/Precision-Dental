@@ -1,7 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { createElement, lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { CROWN_LECTURES, isFoundation, isVirtualLab, lectureHash, pageFromHash, type CrownPage } from './navigation';
 import { mountLectureShell, updateLectureShell } from '../../scripts/precision-lecture-shell.js';
+import { createLectureDirectory } from '../../scripts/lecture-directory.js';
 
 const shellLectures = CROWN_LECTURES.map((lecture, index) => ({
   id: lecture.id,
@@ -61,26 +61,19 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#102563] text-white">
       <main>
-        {page === 'overview' ? (
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-            <h1 className="text-3xl font-extrabold">Crown &amp; Bridge</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#CBD5E1]">Choose one of {CROWN_LECTURES.length} learning modules, including the newly supplied Lectures 1–3 and nine interactive simulation modules. Source labels include split lectures 7A/7B and 10A/10B; Lectures 8 and 9 were not supplied.</p>
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
-              {CROWN_LECTURES.map(lecture => (
-                <a key={lecture.id} href={lectureHash(lecture.id)} onClick={event => { event.preventDefault(); selectPage(lecture.id); }}
-                  className="flex flex-col rounded-2xl border p-5 text-white shadow-sm transition hover:border-[#DFBA63] focus-visible:outline-2 focus-visible:outline-gold"
-                  style={{ backgroundImage: 'linear-gradient(145deg, #122B6B 0%, #0D2052 100%)', borderColor: 'rgba(201, 162, 75, 0.32)' }}>
-                  <BookOpen size={25} className="mb-4 text-[#C9A24B]" aria-hidden="true" />
-                  <span className="text-xs font-bold uppercase text-[#C9A24B]">{lecture.numberLabel}</span>
-                  <h2 className="mt-2 block text-lg font-bold text-white opacity-100">{lecture.title}</h2>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-[#CBD5E1]">{lecture.summary}</p>
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#E5C16C]">Open lecture <ArrowRight size={15} aria-hidden="true" /></span>
-                </a>
-              ))}
-            </div>
-            <p className="mt-8 text-xs leading-relaxed text-[#CBD5E1]">Educational simulations only. Simplified models and source-derived thresholds are not patient-specific treatment guidance; clinical use requires qualified professional review.</p>
-          </div>
-        ) : (
+        {page === 'overview' ? createLectureDirectory(
+        { createElement },
+        'Crown & Bridge',
+        CROWN_LECTURES.map((lecture, index) => ({
+          id: lecture.id,
+          number: index + 1,
+          href: lectureHash(lecture.id),
+          badge: `LECTURE ${lecture.numberLabel.replace(/^Lecture\s+/i, '')}`,
+          title: lecture.title,
+          summary: lecture.summary,
+        })),
+        lecture => selectPage(String(lecture.id ?? '') as CrownPage),
+      ) : (
           <Suspense fallback={<p role="status" className="p-8 text-center">Loading lecture…</p>}>
             {isFoundation(page) && <CrownLectureStudio />}
             {isVirtualLab(page) && <VirtualLab key={page} lectureId={page} onSelectLecture={selectPage} />}

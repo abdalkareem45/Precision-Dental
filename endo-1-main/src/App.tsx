@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Box, Stethoscope, Syringe } from 'lucide-react';
+import { createElement, lazy, Suspense, useEffect, useState } from 'react';
+import { Box, Stethoscope, Syringe } from 'lucide-react';
 import { LECTURES as CURRICULUM_LECTURES } from './lectures/curriculum/data/lectures';
 import { mountLectureShell, updateLectureShell } from '../../scripts/precision-lecture-shell.js';
+import { createLectureDirectory } from '../../scripts/lecture-directory.js';
 
 const Lecture01 = lazy(() => import('./Lecture01'));
 const Lecture02 = lazy(() => import('./lectures/lecture-02/App'));
@@ -129,24 +130,21 @@ export default function App() {
             <ActiveLecture />
           </Suspense>
         ) : (
-          <main className="mx-auto max-w-5xl px-5 py-12 sm:py-20">
-            <div className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-precision-gold">
-              <BookOpen size={18} aria-hidden="true" /> Precision Dental · {lectures.length} Lectures
-            </div>
-            <h1 className="text-3xl font-extrabold sm:text-5xl">Endodontics</h1>
-            <p className="mt-4 max-w-2xl leading-relaxed text-marble-grey">Choose a lecture to open its interactive study tools, clinical cases, and learning materials.</p>
-            <div className="mt-10 grid gap-5 md:grid-cols-2">
-              {lectures.map(item => (
-                <a key={item.id} href={`#${item.id}`} className="group flex flex-col rounded-2xl border border-precision-gold/30 bg-deep-navy-light p-6 transition hover:border-precision-gold focus-visible:outline-2 focus-visible:outline-precision-gold">
-                  <item.icon size={30} className="mb-5 text-precision-gold" aria-hidden="true" />
-                  <span className="text-xs font-bold uppercase tracking-widest text-precision-gold">Lecture {item.number}</span>
-                  <h2 className="mt-2 text-xl font-bold">{item.title}</h2>
-                  <p className="mb-6 mt-3 flex-1 text-sm leading-relaxed text-marble-grey">{item.description}</p>
-                  <span className="inline-flex items-center gap-2 text-sm font-bold text-precision-gold">Open lecture <ArrowRight size={16} aria-hidden="true" /></span>
-                </a>
-              ))}
-            </div>
-            <p className="mt-8 text-xs leading-relaxed text-marble-grey">Educational simulations only. Clinical decisions require professional assessment and current clinical guidance.</p>
+          <main>
+            {createLectureDirectory(
+              { createElement },
+              'Endodontics',
+              lectures.map((item, index) => ({
+                id: item.id,
+                number: index + 1,
+                href: `#${item.id}`,
+                title: item.title,
+                summary: item.description,
+              })),
+              lecture => window.dispatchEvent(new CustomEvent('precision-dental:shell-navigate', {
+                detail: { id: String(lecture.id ?? ''), number: lecture.number, type: 'lecture' },
+              })),
+            )}
           </main>
         )}
       </div>

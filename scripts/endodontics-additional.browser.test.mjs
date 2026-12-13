@@ -11,7 +11,7 @@ const expectedLectures = [
   { number: 13, title: 'Tooth Discoloration and Bleaching', pdf: 'endo_13_e634a21f.pdf' },
 ];
 
-test('Endodontics Lectures 10–13 have individual tabs and working source PDFs', { timeout: 180_000 }, async t => {
+test('Endodontics Lectures 10–13 have individual tabs and deployed source files without PDF controls', { timeout: 180_000 }, async t => {
   await access(new URL('../_site/endo-1-main/index.html', import.meta.url)).catch(error => {
     throw new Error('Run the full Pages build first: _site/endo-1-main/index.html is required', { cause: error });
   });
@@ -32,6 +32,11 @@ test('Endodontics Lectures 10–13 have individual tabs and working source PDFs'
 
   await page.goto(`${server.origin}${previewPrefix}endo-1-main/index.html`);
   async function chooseLecture(number) {
+    const directory = page.locator('[data-subject-lecture-directory]');
+    if (await directory.isVisible()) {
+      await directory.locator(`[data-subject-lecture-card][data-lecture-number="${number}"]`).click();
+      return;
+    }
     const drawer = page.locator('[data-pd-drawer]');
     if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
     await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
@@ -40,8 +45,8 @@ test('Endodontics Lectures 10–13 have individual tabs and working source PDFs'
     await chooseLecture(lecture.number);
     await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
 
-    const sourcePdf = page.getByRole('link', { name: 'Source PDF', exact: true });
-    const pdfUrl = new URL(await sourcePdf.getAttribute('href'), page.url());
+    assert.equal(await page.locator('#root a[href*=".pdf"]:visible').count(), 0, 'Lecture views expose no source PDF actions');
+    const pdfUrl = new URL(`${previewPrefix}endo-1-main/assets/endo-studio/aistudio/${lecture.pdf}`, server.origin);
     assert.ok(pdfUrl.pathname.endsWith(`/assets/endo-studio/aistudio/${lecture.pdf}`));
     const response = await page.request.get(pdfUrl.href);
     assert.equal(response.status(), 200, `Lecture ${lecture.number} PDF responds successfully`);

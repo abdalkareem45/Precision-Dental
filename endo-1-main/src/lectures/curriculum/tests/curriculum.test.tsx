@@ -107,7 +107,7 @@ test('progress: storage keys are isolated, themes tolerate denied storage, and d
   saveTheme('dark', storage);
   assert.equal(values.get(THEME_STORAGE_KEY), 'dark');
   assert.equal(loadTheme(storage), 'dark');
-  assert.equal(loadTheme({ getItem() { throw new Error('denied'); } }), 'light');
+  assert.equal(loadTheme({ getItem() { throw new Error('denied'); } }), 'dark');
   assert.doesNotThrow(() => saveTheme('light', { setItem() { throw new Error('denied'); } }));
   assert.ok([...values.keys()].every((key) => key.startsWith('endo-curriculum:')));
 });

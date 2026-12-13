@@ -59,13 +59,19 @@ async function atlasCatalog() {
 async function ready(page, lecture) {
   await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
   await root(page).waitFor();
-  await root(page).getByRole('link', { name: 'Source PDF', exact: true }).waitFor();
+  assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, 'Lecture views expose no source PDF actions');
   assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
   assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
   assert.equal(await root(page).getByRole('heading', { level: 1 }).count(), 0, 'The parent owns the new lecture h1');
 }
 
 async function select(page, lecture) {
+  const directory = page.locator('[data-subject-lecture-directory]');
+  if (await directory.isVisible()) {
+    await directory.locator(`[data-subject-lecture-card][data-lecture-number="${lecture.number}"]`).click();
+    await ready(page, lecture);
+    return;
+  }
   const drawer = page.locator('[data-pd-drawer]');
   if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
   await page.locator('[data-pd-lecture-grid] > button').nth(lecture.number - 1).click();
@@ -73,6 +79,11 @@ async function select(page, lecture) {
 }
 
 async function selectPosition(page, number) {
+  const directory = page.locator('[data-subject-lecture-directory]');
+  if (await directory.isVisible()) {
+    await directory.locator(`[data-subject-lecture-card][data-lecture-number="${number}"]`).click();
+    return;
+  }
   const drawer = page.locator('[data-pd-drawer]');
   if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
   await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
@@ -368,32 +379,31 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   const allSubjects = page.locator('.pd-shell-home');
   const subjectsUrl = new URL(await allSubjects.getAttribute('href'), page.url()).href;
   assert.ok(subjectsUrl.startsWith(`${server.origin}${previewPrefix}`));
-  await page.locator('[data-pd-open-drawer]').click();
-  assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 23);
-  assert.equal(await page.locator('[data-pd-tools-section] .pd-shell-lecture').count(), 0);
-  await page.locator('[data-pd-close-drawer]').click();
+  assert.equal(await page.locator('[data-subject-lecture-card]').count(), 23);
   for (let number = 1; number <= 10; number++) {
     assert.equal(await page.locator(`main a[href="#lecture-${number}"]`).count(), 1);
   }
   for (const lecture of atlas) {
-    assert.equal(await page.locator(`main a[href="#${lecture.id}"]`).count(), 1, `${lecture.id}: individual overview link`);
+    assert.equal(await page.locator(`main a[href="#lecture-${lecture.number}"]`).count(), 1, `${lecture.id}: individual overview link`);
   }
+  await selectPosition(page, 1);
+  await page.locator('[data-pd-open-drawer]').click();
+  assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 23);
+  assert.equal(await page.locator('[data-pd-tools-section] .pd-shell-lecture').count(), 0);
+  await page.locator('[data-pd-close-drawer]').click();
   await noOverflow(page, 'Desktop overview');
   for (const lecture of atlas) {
     await selectPosition(page, lecture.number);
     await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
     assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
     assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
-    const pdf = page.getByRole('link', { name: 'Source PDF', exact: true });
-    assert.equal(await pdf.getAttribute('href'), lecture.sourcePdfUrl, `${lecture.id}: source PDF is module-specific`);
-    assert.equal(await pdf.getAttribute('target'), '_blank');
-    assert.ok((await pdf.getAttribute('rel')).includes('noopener'));
+    assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, `${lecture.id}: source PDF action is hidden`);
     const response = await context.request.get(new URL(lecture.sourcePdfUrl, page.url()).href);
     assert.equal(response.status(), 200, `${lecture.id}: source PDF is deployed`);
     assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
     await response.dispose();
   }
-  await page.locator('.pd-shell-brand').click();
+  await page.locator('[data-pd-all-lectures]').click();
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
   // Seed only unrelated keys, once: never overwrite progress/theme on subsequent reloads.
   const unrelated = { theme: 'light', precision_dental_case_records: '[]', 'prosthodontics-browser-test-unrelated': 'retain-me' };
@@ -408,13 +418,9 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
     await ready(page, lecture);
     await page.waitForFunction(key => localStorage.getItem(key) !== null, data.STORAGE_KEY);
     assert.deepEqual((await stored(page, data.STORAGE_KEY))[lecture.id], data.createInitialProgress()[lecture.id], 'Loading a lecture does not earn progress');
-    const pdf = root(page).getByRole('link', { name: 'Source PDF', exact: true });
-    const href = await pdf.getAttribute('href');
-    assert.ok(href.startsWith('./assets/prostho-studio/'), `${lecture.id}: relative Vite base`);
-    const url = new URL(href, page.url());
-    assert.equal(url.href, new URL(data.sourcePdfUrl(lecture.id), subjectUrl).href);
-    assert.equal(await pdf.getAttribute('target'), '_blank');
-    assert.ok((await pdf.getAttribute('rel')).includes('noopener'));
+    assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, `${lecture.id}: source PDF action is hidden`);
+    const url = new URL(data.sourcePdfUrl(lecture.id), subjectUrl);
+    assert.ok(url.pathname.startsWith(`${previewPrefix}pros-main/assets/prostho-studio/`), `${lecture.id}: source stays within the subject base`);
     if (!fetchedPdfs.has(url.href)) {
       const response = await context.request.get(url.href, { timeout: 10_000 });
       assert.equal(response.status(), 200, url.href);
@@ -500,7 +506,7 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   await noOverflow(page, 'Mobile progress dialog');
   await button(dialog, 'Continue Learning').click();
   await legacy(page, true);
-  await page.locator('.pd-shell-brand').click();
+  await page.locator('[data-pd-all-lectures]').click();
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
   await noOverflow(page, 'Mobile overview');
   await page.locator('.pd-shell-home').scrollIntoViewIfNeeded();

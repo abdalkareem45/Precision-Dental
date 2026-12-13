@@ -120,25 +120,31 @@ async function withPeriodonticsPage(runChecks) {
   }
 }
 
-async function verifySourcePdfs(page, directory, pdfs, linkName) {
-  const pdfLinks = page.getByRole('link', { name: linkName });
-  assert.equal(await pdfLinks.count(), pdfs.length);
-  for (const [index, filename] of pdfs.entries()) {
-    const href = await pdfLinks.nth(index).getAttribute('href');
-    assert.equal(href, `./assets/${directory}/${filename}`);
-    const response = await page.request.get(new URL(href, page.url()).href);
+async function verifySourcePdfs(page, directory, pdfs) {
+  assert.equal(await page.locator('#root a[href*=".pdf"]:visible').count(), 0, 'Source PDF controls are hidden from lesson views');
+  for (const filename of pdfs) {
+    const url = new URL(`${previewPrefix}${modulePath}/assets/${directory}/${filename}`, server.origin);
+    const response = await page.request.get(url.href);
     assert.equal(response.status(), 200);
     assert.equal((await response.body()).subarray(0, 4).toString(), '%PDF');
   }
 }
 
-test('Periodontics preserves its 23-lecture curriculum and source PDFs', { timeout: 180_000 }, async () => {
+test('Periodontics preserves its 23-lecture curriculum and deployed source files without PDF controls', { timeout: 180_000 }, async () => {
   await withPeriodonticsPage(async page => {
     async function chooseLecture(number) {
+      const directory = page.locator('[data-subject-lecture-directory]');
+      if (await directory.isVisible()) {
+        await directory.locator(`[data-subject-lecture-card][data-lecture-number="${number}"]`).click();
+        return;
+      }
       const drawer = page.locator('[data-pd-drawer]');
       if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
       await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
     }
+    assert.equal(await page.locator('[data-subject-lecture-card]').count(), 23);
+    await page.locator('[data-subject-lecture-card]').nth(1).click();
+    await page.waitForURL(/#lecture-2$/);
     await page.locator('[data-pd-open-drawer]').click();
     assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 23);
     assert.equal(await page.locator('[data-pd-tools-section] .pd-shell-lecture').count(), 11);
@@ -150,14 +156,19 @@ test('Periodontics preserves its 23-lecture curriculum and source PDFs', { timeo
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
       assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
 
-      await verifySourcePdfs(page, 'periodontology-lectures', [lecture.pdf], 'Open source lecture PDF');
+      await verifySourcePdfs(page, 'periodontology-lectures', [lecture.pdf]);
     }
   });
 });
 
-test('Periodontics preserves its interactive lecture sources', { timeout: 180_000 }, async () => {
+test('Periodontics preserves deployed interactive lecture sources without PDF controls', { timeout: 180_000 }, async () => {
   await withPeriodonticsPage(async page => {
     async function chooseLecture(number) {
+      const directory = page.locator('[data-subject-lecture-directory]');
+      if (await directory.isVisible()) {
+        await directory.locator(`[data-subject-lecture-card][data-lecture-number="${number}"]`).click();
+        return;
+      }
       const drawer = page.locator('[data-pd-drawer]');
       if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
       await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
@@ -168,7 +179,7 @@ test('Periodontics preserves its interactive lecture sources', { timeout: 180_00
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
       assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
 
-      await verifySourcePdfs(page, 'periodontics-interactive', lecture.pdfs, 'Open source PDF');
+      await verifySourcePdfs(page, 'periodontics-interactive', lecture.pdfs);
     }
   });
 });

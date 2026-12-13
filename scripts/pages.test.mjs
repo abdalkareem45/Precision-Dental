@@ -98,13 +98,13 @@ test('invalid subject IDs cannot redirect outside the site', () => {
   }
 });
 
-test('production homepage exposes all subject details and friendly routes in HTML', async () => {
+test('production homepage exposes all subject details and direct app routes in HTML', async () => {
   const site = path.join(root, '_site');
   const html = await readFile(path.join(site, 'index.html'), 'utf8');
   assert.match(html, /Explore 202 lectures across 9 subjects/);
   assert.doesNotMatch(html, /\{\{(?:SUBJECT_CARDS|TOTAL_LECTURES|SUBJECT_COUNT)\}\}/);
   for (const item of subjects) {
-    assert.ok(html.includes(`href="./${item.slug}/"`), `${item.name}: missing friendly route`);
+    assert.ok(html.includes(`href="./${item.directory}/index.html"`), `${item.name}: homepage should open its lecture directory`);
     assert.ok(html.includes(escapeHtml(item.name)), `${item.name}: missing static name`);
     assert.ok(html.includes(item.description), `${item.name}: missing static description`);
   }

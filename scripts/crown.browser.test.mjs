@@ -42,10 +42,10 @@ test('Crown overview and virtual lectures use the high-contrast dark theme respo
   assert.equal(await cards.count(), 12);
   const cardStyles = await cards.evaluateAll(elements => elements.map(card => {
     const style = getComputedStyle(card);
-    const eyebrow = card.querySelector('span.text-xs');
-    const title = card.querySelector('h2');
-    const summary = card.querySelector('p');
-    const action = card.querySelector('span.mt-5');
+    const eyebrow = card.querySelector('[data-lecture-badge]');
+    const title = card.querySelector('[data-lecture-title]');
+    const summary = card.querySelector('[data-lecture-summary]');
+    const action = card.querySelector('[data-lecture-open]');
     return {
       background: style.backgroundImage,
       border: style.borderColor,
@@ -71,7 +71,7 @@ test('Crown overview and virtual lectures use the high-contrast dark theme respo
   await page.locator('.crown-virtual-lab').waitFor();
   assert.equal(await page.getByText(/^Objective [123] ·/).count(), 0);
   assert.equal(await page.getByRole('button', { name: 'View learning activity', exact: true }).count(), 1);
-  assert.equal(await page.locator('.crown-virtual-lab [href*=".pdf"]').count(), 1, 'source material stays available in the footer');
+  assert.equal(await page.locator('.crown-virtual-lab [href*=".pdf"]:visible').count(), 0, 'source PDF controls are hidden');
   const labBackground = await page.locator('.crown-virtual-lab').evaluate(element => getComputedStyle(element).backgroundColor);
   assert.notEqual(labBackground, 'rgb(250, 248, 243)', 'dark-default lab does not retain the ivory page background');
 
@@ -293,13 +293,15 @@ async function dashboard(page, progress) {
   await dialog.waitFor();
   if (progress) {
     const metrics = [
-      ['3D Sandboxes', `${Object.keys(progress.completed3D).length}/9`],
-      ['Step-by-Step Clinical Procedures', `${Object.keys(progress.completedSandboxes).length}/36`],
-      ['Visual Libraries', `${Object.keys(progress.visitedVisuals).length}/9`],
-      ['Quizzes Recorded', `${Object.keys(progress.quizScores).length}/9`],
+      ['3d', '3D Clinical Models', `${Object.keys(progress.completed3D).length}/9`],
+      ['procedures', 'Step-by-Step Clinical Procedures', `${Object.keys(progress.completedSandboxes).length}/36`],
+      ['visuals', 'Visual Libraries', `${Object.keys(progress.visitedVisuals).length}/9`],
+      ['quizzes', 'Quizzes Recorded', `${Object.keys(progress.quizScores).length}/9`],
     ];
-    for (const [name, value] of metrics) {
-      await dialog.getByText(name, { exact: true }).locator('..').getByText(value, { exact: true }).waitFor();
+    for (const [key, name, value] of metrics) {
+      const metric = dialog.locator(`[data-progress-metric="${key}"]`);
+      await metric.getByText(name, { exact: true }).waitFor();
+      await metric.locator('[data-progress-value]').getByText(value, { exact: true }).waitFor();
     }
   }
   const close = dialog.getByRole('button', { name: 'Close progress overview', exact: true });
@@ -368,6 +370,11 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
         }
       });
       async function choose(lecture) {
+        const directory = page.locator('[data-subject-lecture-directory]');
+        if (await directory.isVisible()) {
+          await directory.locator(`[data-subject-lecture-card][data-lecture-number="${CROWN_LECTURES.findIndex(item => item.id === lecture.id) + 1}"]`).click();
+          return;
+        }
         const drawer = page.locator('[data-pd-drawer]');
         if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
         const index = CROWN_LECTURES.findIndex(item => item.id === lecture.id);
@@ -382,15 +389,18 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       }
       await page.goto(subjectUrl, { waitUntil: 'domcontentloaded' });
       await page.getByRole('heading', { level: 1, name: 'Crown & Bridge', exact: true }).waitFor();
-      await page.locator('[data-pd-open-drawer]').click();
-      assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), expectedIds.length);
-      await page.locator('[data-pd-close-drawer]').click();
+      assert.equal(await page.locator('[data-subject-lecture-card]').count(), expectedIds.length);
       assert.equal(await page.locator('main a').count(), 12);
       for (const lecture of CROWN_LECTURES) assert.equal(await page.locator(`main a[href="${lectureHash(lecture.id)}"]`).count(), 1);
       for (const lecture of CROWN_LECTURES.slice(0, 3)) {
         await page.getByRole('heading', { level: 2, name: lecture.title, exact: true }).waitFor();
       }
       await noOverflow(page, 'Overview');
+      await choose(CROWN_LECTURES[0]);
+      await page.getByRole('heading', { level: 1, name: CROWN_LECTURES[0].title, exact: true }).waitFor();
+      await page.locator('[data-pd-open-drawer]').click();
+      assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), expectedIds.length);
+      await page.locator('[data-pd-close-drawer]').click();
 
       const foundations = [
         { number: 1, title: 'Foundations of Fixed Prosthodontics & Tooth Loss Sequelae' },
@@ -412,13 +422,11 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
         await choose(lecture);
         await ready(lecture);
         assert.equal(await page.getByRole('tablist', { name: 'Lecture learning modules', exact: true }).getByRole('tab').count(), 4);
-        const pdf = page.getByRole('link', { name: 'Open source lecture PDF (new tab)', exact: true });
-        const url = new URL(await pdf.getAttribute('href'), page.url());
+        assert.equal(await page.locator('.crown-virtual-lab a[href*=".pdf"]:visible').count(), 0, `${lecture.id}: source PDF actions are hidden`);
+        const url = new URL(lecture.sourcePdf, subjectUrl);
         assert.equal(url.origin, server.origin);
-        assert.equal(url.href, new URL(lecture.sourcePdf, subjectUrl).href, `${lecture.id}: correct source PDF`);
         assert.ok(url.pathname.startsWith(`${previewPrefix}${subjectDirectory}/assets/crown-virtual-lab/`), `Subject-prefixed PDF: ${url}`);
         assert.match(url.pathname, /\.pdf$/i);
-        assert.equal(await pdf.getAttribute('target'), '_blank');
         if (!checkedPdfs.has(url.href)) {
           const response = await context.request.get(url.href, { timeout: 10_000 });
           assert.equal(response.status(), 200);
@@ -494,7 +502,7 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       // lecture again. It must never restore another lecture's exploration.
       assert.ok(Object.keys(reset.completed3D).every(id => id === LECTURES.at(-1).id));
 
-      await page.locator('.pd-shell-brand').click();
+      await page.locator('[data-pd-all-lectures]').click();
       await page.getByRole('heading', { level: 1, name: 'Crown & Bridge', exact: true }).waitFor();
       assert.ok(['', '#'].includes(new URL(page.url()).hash));
       const allSubjects = page.locator('.pd-shell-home');

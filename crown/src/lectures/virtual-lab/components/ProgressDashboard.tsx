@@ -107,35 +107,35 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
 
         {/* Summary Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-6 py-4 bg-white border-b border-marble">
-          <div className="p-3 rounded-xl border border-marble bg-ivory/60">
+          <div className="p-3 rounded-xl border border-marble bg-ivory/60" data-progress-metric="3d">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
-              3D Sandboxes
+              3D Clinical Models
             </div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal">
+            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal" data-progress-value>
               {total3D}/{totalLectures}
             </div>
           </div>
-          <div className="p-3 rounded-xl border border-marble bg-ivory/60">
+          <div className="p-3 rounded-xl border border-marble bg-ivory/60" data-progress-metric="procedures">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
               Step-by-Step Clinical Procedures
             </div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal">
+            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal" data-progress-value>
               {totalSandboxesDone}/{totalSandboxesPossible}
             </div>
           </div>
-          <div className="p-3 rounded-xl border border-marble bg-ivory/60">
+          <div className="p-3 rounded-xl border border-marble bg-ivory/60" data-progress-metric="visuals">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
               Visual Libraries
             </div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal">
+            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal" data-progress-value>
               {LECTURES.filter((l) => visitedVisuals[l.id]).length}/{totalLectures}
             </div>
           </div>
-          <div className="p-3 rounded-xl border border-marble bg-ivory/60">
+          <div className="p-3 rounded-xl border border-marble bg-ivory/60" data-progress-metric="quizzes">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
               Quizzes Recorded
             </div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal">
+            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal" data-progress-value>
               {totalQuizzesTaken}/{totalLectures}
             </div>
           </div>

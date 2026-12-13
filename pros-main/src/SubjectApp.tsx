@@ -1,9 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { createElement, lazy, Suspense, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { LECTURES as STUDIO_LECTURES } from './lectures/simulation-studio/data/lectures';
 import { LECTURES_CATALOG } from './data/lecturesCatalog';
 import type { LectureId as AtlasLectureId, LectureModuleProps } from './types/lecture';
 import { mountLectureShell, updateLectureShell } from '../../scripts/precision-lecture-shell.js';
+import { createLectureDirectory } from '../../scripts/lecture-directory.js';
 
 const SimulationStudio = lazy(() => import('./lectures/simulation-studio/App'));
 const ProvidedLecture1 = lazy(() => import('./provided-lectures/lectures/lecture1/Lecture1View').then(module => ({ default: module.Lecture1View })));
@@ -68,6 +69,7 @@ const shellLectures = Array.from({ length: 23 }, (_, index) => {
   return {
     id: `slot-${number}`,
     target: number === 14 ? 'lecture-14' : lecture?.id ?? `lecture-${number}`,
+    href: `#lecture-${number}`,
     number,
     title: lecture?.title ?? `Lecture ${number}`,
   };
@@ -222,21 +224,19 @@ export default function SubjectApp() {
             <AtlasComponent key={atlasLecture.id} isDark={isDark} onCompleteQuiz={handleCompleteQuiz} />
           </main>
         ) : (
-          <main className="mx-auto max-w-6xl px-5 py-12 sm:py-20">
-            <div className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-maxblue"><BookOpen size={18} aria-hidden="true" /> Precision Dental · 23 Lecture Curriculum</div>
-            <h1 className="text-3xl font-extrabold sm:text-5xl">Prosthodontics</h1>
-            <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">Choose a lecture to explore clinical assessment, anatomical landmarks, occlusion and jaw relations, implant protocols, and board exam checks.</p>
-            <div className="mt-10 grid gap-5 md:grid-cols-2">
-              {lectures.map(item => (
-                <a key={item.id} href={`#${item.id}`} className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-prostgold focus-visible:outline-2 focus-visible:outline-maxblue">
-                  <span className="text-xs font-bold uppercase tracking-widest text-maxblue">{item.tabLabel ?? `Lecture ${item.number}`}</span>
-                  <h2 className="mt-2 text-xl font-bold">{item.title}</h2>
-                  <p className="mb-6 mt-3 flex-1 text-sm leading-relaxed text-slate-600">{item.summary}</p>
-                  <span className="inline-flex items-center gap-2 text-sm font-bold text-maxblue">Open lecture <ArrowRight size={16} aria-hidden="true" /></span>
-                </a>
-              ))}
-            </div>
-            <p className="mt-8 text-xs leading-relaxed text-slate-500">Educational simulations only. Clinical decisions require professional assessment and current clinical guidance.</p>
+          <main>
+            {createLectureDirectory(
+              { createElement },
+              'Prosthodontics',
+              shellLectures.map(item => ({
+                ...item,
+                href: item.href,
+                summary: lectures.find(lectureItem => lectureItem.number === item.number)?.summary,
+              })),
+              lecture => window.dispatchEvent(new CustomEvent('precision-dental:shell-navigate', {
+                detail: { id: String(lecture.id ?? ''), number: lecture.number, type: 'lecture' },
+              })),
+            )}
           </main>
         )}
       </Suspense>

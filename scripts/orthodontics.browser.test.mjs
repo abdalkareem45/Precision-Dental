@@ -186,8 +186,12 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
           }
           assert.equal(await article.locator(`#lec${lecture.number}-3d canvas`).count(), 1, '3D canvas mounts');
 
-          const pdf = article.getByRole('link', { name: `Lecture ${lecture.number} source notes (PDF, opens in a new tab)`, exact: true });
-          const pdfUrl = new URL(await pdf.getAttribute('href'), page.url());
+          assert.equal(await article.locator('a[href*=".pdf"]:visible').count(), 0, `Lecture ${lecture.number}: source PDF actions are hidden`);
+          const pdfFile = lecture.number === 4 ? 'Ortho.4._new_b8f99839.pdf'
+            : lecture.number === 5 ? 'Ortho.5._neew_d0193574.pdf'
+              : lecture.number === 6 ? 'Ortho.6._new_c554aea8.pdf'
+                : 'Ortho.7._new_c29a5c2c.pdf';
+          const pdfUrl = new URL(`${previewPrefix}${subjectDirectory}/assets/orthodontics-04-07/${pdfFile}`, server.origin);
           assert.equal(pdfUrl.origin, server.origin);
           assert.ok(pdfUrl.pathname.startsWith(`${previewPrefix}${subjectDirectory}/`), `PDF stays under subject prefix: ${pdfUrl}`);
           assert.match(pdfUrl.pathname, /\.pdf$/i);
@@ -222,9 +226,9 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
           assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${number} of 30`));
           await frames(page);
         }
-        await page.locator('.pd-shell-brand').click();
-        await page.getByRole('heading', { level: 1, name: /Precision Orthodontics.*Clinical & Biomechanical Orthodontics/ }).waitFor();
-        assert.ok(['', '#'].includes(new URL(page.url()).hash));
+        await page.locator('[data-pd-all-lectures]').click();
+        await page.getByRole('heading', { level: 1, name: 'Orthodontics', exact: true }).waitFor();
+        assert.equal(new URL(page.url()).hash, '');
         const allSubjects = page.locator('.pd-shell-home');
         assert.equal(await allSubjects.getAttribute('href'), '../index.html');
         await allSubjects.click();

@@ -52,6 +52,11 @@ test('Oral Surgery Lectures 10–22 remain in the unified curriculum with source
   await page.goto(`${server.origin}${previewPrefix}${subjectDirectory}/index.html`);
   await page.locator('#precision-dental-lecture-shell').waitFor();
   async function chooseLecture(number) {
+    const directory = page.locator('[data-subject-lecture-directory]');
+    if (await directory.isVisible()) {
+      await directory.locator(`[data-subject-lecture-card][data-lecture-number="${number}"]`).click();
+      return;
+    }
     const drawer = page.locator('[data-pd-drawer]');
     if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
     await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();

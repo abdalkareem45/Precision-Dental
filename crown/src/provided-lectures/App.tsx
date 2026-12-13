@@ -54,11 +54,8 @@ function getInitialTheme(): ThemeMode {
     } catch {
       // ignore storage access issues
     }
-    if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
   }
-  return 'light';
+  return 'dark';
 }
 
 export default function App() {
