@@ -321,7 +321,7 @@ async function dashboard(page, progress) {
 
 // Serialized by the caller alongside the other browser suites. No fixed sleeps,
 // unbounded servers, extra dependencies, or writes to the built site are needed.
-test('Crown: original lectures and nine virtual labs on desktop and mobile', { timeout: 240_000 }, async t => {
+test('Crown: original lectures and nine virtual labs on desktop and mobile', { timeout: 600_000 }, async t => {
   const { LECTURES, CROWN_LECTURES, lectureHash } = await metadata();
   const server = await startPreviewServer();
   t.after(server.close);

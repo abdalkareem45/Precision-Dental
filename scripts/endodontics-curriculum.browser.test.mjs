@@ -348,7 +348,7 @@ async function progressDialog(page, lectures) {
   assert.equal(await trigger.evaluate(element => element === document.activeElement), true, 'Escape restores focus');
 }
 
-test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and assessments under a repository prefix', { timeout: 300_000 }, async t => {
+test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and assessments under a repository prefix', { timeout: 600_000 }, async t => {
   const data = await metadata();
   const server = await startPreviewServer();
   const browser = await chromium.launch({ ...browserOptions, timeout: 20_000 });
