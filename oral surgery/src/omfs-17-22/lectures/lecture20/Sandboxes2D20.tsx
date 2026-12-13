@@ -20,7 +20,7 @@ export const Sandbox2D20Sialolithiasis: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 20.1"
+      indexLabel="Module 20.1"
       title="Sialolithiasis Ductal Obstruction & Mealtime Pressure Simulator"
       subtitle="Place a salivary calculus (growth rate ~1 mm/year, up to 2 cm+) and trigger psychic/mealtime salivation to inspect pressure spikes and treatment selection."
     >
@@ -169,7 +169,7 @@ export const Sandbox2D20TumorsAndSialadenitis: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 20.2"
+      indexLabel="Module 20.2"
       title="Salivary Gland Pathology & Sialography Pattern Explorer"
       subtitle="Compare viral/bacterial sialadenitis, Sjögren syndrome ('cherry blossom' sialogram), and benign vs malignant salivary tumors."
     >
@@ -268,7 +268,7 @@ export const Sandbox2D20FreyAndComplications: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 20.3"
+      indexLabel="Module 20.3"
       title="Frey's Syndrome Autonomic Reinnervation & Post-Surgical Complications"
       subtitle="Toggle mastication/salivary stimulus to trace aberrant otic-to-sweat-gland signaling alongside facial paresis, sialoceles, and xerostomia."
     >

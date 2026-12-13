@@ -147,10 +147,10 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
-    renderer.domElement.setAttribute('aria-label', `${title} interactive 3D viewport`);
+    renderer.domElement.setAttribute('aria-label', `${title} interactive viewport`);
 
     const scene = new THREE.Scene();
-    const bgHex = isDark ? 0x07122c : 0xf1f4fa;
+    const bgHex = 0x0b1120;
     scene.background = new THREE.Color(bgHex);
     scene.fog = new THREE.FogExp2(bgHex, 0.022);
     sceneBgRef.current = scene;
@@ -374,7 +374,7 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
     // Context loss safety
     const onContextLost = (e: Event) => {
       e.preventDefault();
-      setWebglError('WebGL context lost. Switch tabs or reload to restore 3D view.');
+      setWebglError('WebGL context lost. Switch tabs or reload to restore the interactive view.');
     };
     const onContextRestored = () => {
       setWebglError(null);
@@ -456,7 +456,7 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
   useEffect(() => {
     const scene = sceneBgRef.current;
     if (!scene) return;
-    const bgHex = isDark ? 0x07122c : 0xf1f4fa;
+    const bgHex = 0x0b1120;
     scene.background = new THREE.Color(bgHex);
     scene.fog = new THREE.FogExp2(bgHex, 0.022);
     themeCallbackRef.current?.(isDark);
@@ -474,18 +474,18 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
   };
 
   return (
-    <section className="relative overflow-hidden rounded-xl border border-[#E6E8EC] bg-white shadow-sm dark:border-[#1E356D] dark:bg-[#0B1F4D]">
+    <section className="relative overflow-hidden rounded-xl border border-[#1E293B] bg-[#0B1120] text-white shadow-sm">
       {/* Viewport Canvas Wrapper */}
-      <div className={`relative w-full ${heightClass} bg-[#F1F4FA] dark:bg-[#07122C]`}>
+      <div className={`relative w-full ${heightClass} bg-[#0B1120]`}>
         {/* Isolated empty mount container for WebGL */}
         <div ref={canvasMountRef} className="h-full w-full" />
 
         {webglError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#F1F4FA] p-6 text-center dark:bg-[#07122C]">
-            <p className="text-sm font-semibold text-[#0B1F4D] dark:text-[#FAF8F3]">
-              3D WebGL Viewport Unavailable
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0B1120] p-6 text-center">
+            <p className="text-sm font-semibold text-white">
+              Interactive View Unavailable
             </p>
-            <p className="max-w-md text-xs text-[#475569] dark:text-[#CBD5E1]">{webglError}</p>
+            <p className="max-w-md text-xs text-slate-200">{webglError}</p>
           </div>
         )}
 
@@ -493,7 +493,7 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
         <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[78%] sm:max-w-md">
           <div className="pointer-events-auto inline-flex flex-col gap-0.5 rounded-lg border border-[#E6E8EC] bg-white/95 px-3.5 py-2 shadow-sm dark:border-[#1E356D] dark:bg-[#0B1F4D]/95">
             <div className="flex items-center gap-2 text-[11px] font-medium text-[#1B3A8C] dark:text-[#C9A24B]">
-              <span>Interactive 3D Sandbox</span>
+              <span>Interactive Simulation</span>
               <span aria-hidden="true">·</span>
               <span>Drag to Orbit / Scroll to Zoom</span>
             </div>
@@ -511,10 +511,11 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
               key={p.id}
               type="button"
               onClick={() => handlePreset(p)}
+              aria-pressed={activePresetId === p.id}
               className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] ${
                 activePresetId === p.id
-                  ? 'border-[#C9A24B] bg-[#0B1F4D] text-[#FAF8F3] dark:bg-[#C9A24B] dark:text-[#0B1F4D]'
-                  : 'border-[#E6E8EC] bg-white/95 text-[#0B1F4D] hover:border-[#C9A24B] dark:border-[#1E356D] dark:bg-[#0B1F4D]/95 dark:text-[#FAF8F3]'
+                  ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white hover:bg-[#1E40AF]'
+                  : 'border-[#334155] bg-[#1E293B] text-[#F8FAFC] hover:border-[#1E40AF]'
               }`}
             >
               {p.label}

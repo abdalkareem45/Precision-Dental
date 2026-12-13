@@ -52,7 +52,7 @@ export const Sandbox2D19FlapDesigner: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 19.1"
+      indexLabel="Module 19.1"
       title="Cleft Lip & Palate Surgical Flap Geometry Simulator"
       subtitle="Compare cleft lip (Millard, Tennison-Randall, Rose-Thompson) and cleft palate (von Langenbeck, V-Y Pushback, Two-Flap, Furlow Z-plasty) flap mechanics."
     >
@@ -314,7 +314,7 @@ export const Sandbox2D19TimingAndGrafts: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 19.2"
+      indexLabel="Module 19.2"
       title="Rule of 10's Surgical Readiness, Care Timeline & Bone Graft Donor Matrix"
       subtitle="Verify infant anesthesia clearance for primary lip repair, trace lifelong surgical milestones, and weigh autologous donor sites."
     >
@@ -430,7 +430,7 @@ export const Sandbox2D19GeneticsAndFeeding: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 19.3"
+      indexLabel="Module 19.3"
       title="Genetic Counseling Recurrence, Epidemiology & Infant Feeding Seal Lab"
       subtitle="Explore empirical CLP recurrence risk scenarios and visualize why cleft palate disrupts negative-pressure bottle feeding."
     >

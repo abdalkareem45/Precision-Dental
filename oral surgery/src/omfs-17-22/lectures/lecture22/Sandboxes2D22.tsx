@@ -72,7 +72,7 @@ export const Sandbox2D22GiantCellDilemma: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 22.1"
+      indexLabel="Module 22.1"
       title="Giant Cell Diagnostic Dilemma: Serum Chemistry & Genetics Resolver"
       subtitle="Multinucleated giant cells look identical under the microscope. Select each entity to compare PTH, Calcium, Phosphate, Alkaline Phosphatase, and genetic markers."
     >
@@ -149,7 +149,7 @@ export const Sandbox2D22HistologyAndCafeAuLait: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 22.2"
+      indexLabel="Module 22.2"
       title="Microscopic Patterns (Desmoplastic Fibroma vs Fibrosarcoma) & Café-au-Lait Borders"
       subtitle="Contrast single-cell collagenous Desmoplastic Fibroma against herring-bone Low-Grade Fibrosarcoma, and Coast of Maine vs Coast of California macules."
     >
@@ -292,7 +292,7 @@ export const Sandbox2D22RecurrenceAndTherapy: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 22.3"
+      indexLabel="Module 22.3"
       title="Surgical Recurrence Rates, Skeletal Maturity Regrowth & Therapy Contraindications"
       subtitle="Compare quantitative outcomes across Desmoplastic Fibroma (70% vs 20%), Fibrous Dysplasia (25–50% early regrowth & radiation sarcoma risk), and CGCG adjuncts."
     >

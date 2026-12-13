@@ -42,7 +42,7 @@ export const Sandbox2D21RadiographicDiff: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 21.1"
+      indexLabel="Module 21.1"
       title="Radiographic Differential & Odontoma 3-Stage Maturation Comparator"
       subtitle="Inspect panoramic/periapical lucency vs mineralization signatures differentiating Ameloblastoma, OKC, Dentigerous Cyst, Odontoma (Stages 1–3), AFO, and Osteoma."
     >
@@ -221,7 +221,7 @@ export const Sandbox2D21BrafAndBiopsy: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 21.2"
+      indexLabel="Module 21.2"
       title="BRAF p.V600E Signaling Cascade & Surgical Biopsy Selector"
       subtitle="Toggle targeted BRAF inhibition (>60% of mandibular ameloblastomas carry BRAF-V600E) and verify biopsy & curettage recurrence rules."
     >
@@ -343,7 +343,7 @@ export const Sandbox2D21WhoAndMalignant: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 21.3"
+      indexLabel="Module 21.3"
       title="WHO 5th Edition (2022) Taxonomy & Malignant Ameloblastoma Comparison"
       subtitle="Navigate WHO 2022 odontogenic tumor lineages and distinguish Metastasizing Ameloblastoma from Ameloblastic Carcinoma."
     >

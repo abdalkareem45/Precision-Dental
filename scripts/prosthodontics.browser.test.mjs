@@ -528,3 +528,22 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   assert.equal(await page.evaluate(key => localStorage.getItem(key), data.THEME_STORAGE_KEY), 'light', 'Reset preserves studio theme');
   assert.deepEqual(await page.evaluate(keys => Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])), Object.keys(unrelated)), unrelated, 'Studio progress/theme/reset leave unrelated storage untouched');
 });
+
+test('Prosthodontics student view hides internal storyboard documentation', { timeout: 90_000 }, async t => {
+  await access(new URL('../_site/pros-main/index.html', import.meta.url)).catch(error => {
+    throw new Error('Run the full Pages build first: _site/pros-main/index.html is required', { cause: error });
+  });
+  const server = await startPreviewServer();
+  let browser;
+  t.after(async () => {
+    try { await browser?.close(); } finally { await server.close(); }
+  });
+  browser = await chromium.launch({ ...browserOptions, timeout: 20_000 });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+  const lecture = (await metadata()).LECTURES[0];
+  await page.goto(`${server.origin}${previewPrefix}pros-main/index.html#${lecture.id}`, { waitUntil: 'domcontentloaded' });
+  await ready(page, lecture);
+  assert.equal(await root(page).getByText(/Complete Pedagogical Storyboard|Section-by-Section Storyboard|UI Screen Map & Technical Specification/).count(), 0);
+  assert.equal(await scene(page, 6).getByText('Lecture Review', { exact: true }).count(), 1);
+  assert.equal(await scene(page, 6).getByText(/Scene 06|Technical Stack|Visual Asset Plan/).count(), 0);
+});

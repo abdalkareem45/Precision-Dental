@@ -112,12 +112,19 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
     border: getComputedStyle(element).borderTopColor,
     shadow: getComputedStyle(element).boxShadow,
   }));
-  assert.match(hoverStyle.border, /rgba?\(201, 162, 75(?:, [01](?:\.\d+)?)?\)/);
+  assert.match(hoverStyle.border, /rgba?\(30, 64, 175(?:, [01](?:\.\d+)?)?\)/);
   assert.match(hoverStyle.shadow, /0\.22\)/, JSON.stringify(hoverStyle));
   await firstAnswer.click();
   assert.equal(await firstAnswer.getAttribute('aria-pressed'), 'true');
   await page.waitForFunction(element => getComputedStyle(element).boxShadow.includes('0.28'), await firstAnswer.elementHandle());
-  assert.match(await firstAnswer.evaluate(element => getComputedStyle(element).boxShadow), /0\.28\)/);
+  const selectedStyle = await firstAnswer.evaluate(element => ({
+    background: getComputedStyle(element).backgroundColor,
+    color: getComputedStyle(element).color,
+    shadow: getComputedStyle(element).boxShadow,
+  }));
+  assert.equal(selectedStyle.background, 'rgb(29, 78, 216)');
+  assert.equal(selectedStyle.color, 'rgb(255, 255, 255)');
+  assert.match(selectedStyle.shadow, /0\.28\)/);
   for (const answer of answers.slice(1)) await page.getByRole('button').filter({ hasText: answer }).click();
   await exam.click();
   await page.getByText('5 / 5', { exact: true }).waitFor();

@@ -37,7 +37,7 @@ export const Sandbox2D17NaturalHistory: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 17.1"
+      indexLabel="Module 17.1"
       title="Hemangioma Natural History Timeline & Phase-Matched Therapy"
       subtitle="Scrub patient age from birth to 12 years to track endothelial proliferation, 5-year (50%) and 9-year (90%) involution milestones, and drug/laser indications."
     >
@@ -232,7 +232,7 @@ export const Sandbox2D17LaserAndSclero: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 17.2"
+      indexLabel="Module 17.2"
       title="Selective Photothermolysis & Sclerotherapy Mechanics Lab"
       subtitle="Adjust vessel ectasia grade (I–IV) and laser chromophore penetration vs sclerosing agent classes."
     >
@@ -400,7 +400,7 @@ export const Sandbox2D17ImagingTriage: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 17.3"
+      indexLabel="Module 17.3"
       title="Diagnostic Imaging Modality Explorer & ISSVA Differential Board"
       subtitle="Select an imaging modality to verify its indication and compare Hemangioma vs Vascular Malformation clinical behavior."
     >

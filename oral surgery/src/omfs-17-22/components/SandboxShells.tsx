@@ -21,7 +21,7 @@ export const Sandbox2DCard: React.FC<Sandbox2DCardProps> = ({
         <div className="flex items-center gap-2 text-xs font-medium text-[#1B3A8C] dark:text-[#C9A24B]">
           <span>{indexLabel}</span>
           <span aria-hidden="true">·</span>
-          <span>2D Interactive Simulation</span>
+          <span>Interactive Module</span>
         </div>
         <h3 className="text-lg font-bold text-[#0B1F4D] dark:text-[#FAF8F3]" style={{ textWrap: 'balance' }}>
           {title}

@@ -39,7 +39,7 @@ const TMJ_NOTES: Record<TmjCondition, { tag: string; title: string; detail: stri
 
 const PRESETS: CameraPreset[] = [
   { id: 'sagittal', label: 'Sagittal Joint', position: [0.3, 0.9, 6.2], target: [0.1, 0.2, 0] },
-  { id: 'oblique', label: '3D Oblique', position: [4.6, 2.4, 5.2], target: [0, 0.2, 0] },
+  { id: 'oblique', label: 'Oblique View', position: [4.6, 2.4, 5.2], target: [0, 0.2, 0] },
   { id: 'medial', label: 'Medial View', position: [-3.8, 1.8, -5.0], target: [0, 0.2, 0] },
 ];
 

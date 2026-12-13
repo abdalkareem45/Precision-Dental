@@ -5,7 +5,6 @@ import { ConceptSection } from './components/ConceptSection';
 import { HeroScene } from './components/HeroScene';
 import { PrecisionLogo } from './components/PrecisionLogo';
 import { ProgressModal } from './components/ProgressModal';
-import { StoryboardBlueprintSection } from './components/StoryboardBlueprintSection';
 import { ThreeDProsthoSandbox } from './components/ThreeDProsthoSandbox';
 import { TopNav } from './components/TopNav';
 import { TwoDSandboxes } from './components/TwoDSandboxes';
@@ -86,7 +85,7 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
           <ConceptSection lecture={lecture} onSelectScene={handleSelectScene} />
         </div>
 
-        {/* Scene 3: Lecture 3D & 2D Interactive Visuals */}
+        {/* Scene 3: Lecture Interactive Visuals */}
         <div id="prostho-studio-scene-3" className="space-y-8">
           <div>
             <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
@@ -128,9 +127,23 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
           />
         </div>
 
-        {/* Scene 6: Mastery Review & Complete Storyboard Blueprint */}
+        {/* Scene 6: Student Review & References */}
         <div id="prostho-studio-scene-6">
-          <StoryboardBlueprintSection lecture={lecture} />
+          <section className="space-y-5 rounded-xl border border-[#E6E8EC] bg-white p-6 in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/50 in-[.prostho-studio[data-theme=dark]]:bg-[#0B1F4D]">
+            <div>
+              <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">Lecture Review</div>
+              <h2 className="mt-1 text-xl font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3]">Key Learning Outcomes</h2>
+            </div>
+            <ul className="space-y-2 text-sm leading-relaxed text-[#334155] in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]">
+              {lecture.journeyMap.expectedOutcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
+            </ul>
+            <div className="border-t border-[#E6E8EC] pt-4 in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/45">
+              <h3 className="mb-2 text-sm font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3]">References & Clinical Limitations</h3>
+              <ul className="space-y-1 text-xs leading-relaxed text-[#475569] in-[.prostho-studio[data-theme=dark]]:text-[#CBD5E1]">
+                {lecture.referencesAndLimitations.map((reference) => <li key={reference}>• {reference}</li>)}
+              </ul>
+            </div>
+          </section>
         </div>
       </div>
 

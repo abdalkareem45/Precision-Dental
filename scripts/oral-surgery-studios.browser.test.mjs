@@ -70,6 +70,27 @@ test('Oral Surgery Lectures 10–22 remain in the unified curriculum with source
   for (const lecture of omfsLectures) {
     await chooseLecture(lecture.number);
     await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
+    assert.equal(await page.getByText('Precision Dental Palette', { exact: true }).count(), 0, 'developer palette is hidden from student lectures');
+    await page.getByRole('region', { name: 'Interactive Modules' }).waitFor();
+    if (lecture.number === 17) {
+      await page.locator('#root canvas').first().waitFor({ state: 'visible' });
+      const obliquePreset = page.getByRole('button', { name: 'Oblique View', exact: true }).first();
+      await obliquePreset.click();
+      assert.equal(await obliquePreset.getAttribute('aria-pressed'), 'true');
+      const viewportBackground = await page.locator('#root canvas').first().evaluate(canvas => {
+        let current = canvas.parentElement;
+        while (current) {
+          const background = getComputedStyle(current).backgroundColor;
+          if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') return background;
+          current = current.parentElement;
+        }
+        return null;
+      });
+      assert.equal(viewportBackground, 'rgb(11, 17, 32)', '3D viewport wrapper stays deep obsidian');
+    }
+    const lectureText = await page.locator('#root').innerText();
+    assert.doesNotMatch(lectureText, /\bSandbox\s+(?:17|18|19|20|21|22)\.\d+/i, `Lecture ${lecture.number} has no developer sandbox index labels`);
+    assert.doesNotMatch(lectureText, /Interactive\s+[23]D\s*&/i, `Lecture ${lecture.number} has no technical simulator banner`);
     await assertPdf(page, `${server.origin}${previewPrefix}${subjectDirectory}/assets/omfs-17-22/${lecture.pdf}`, lecture.pdf);
   }
   assert.deepEqual(errors, [], 'Added studios load without browser or asset errors');

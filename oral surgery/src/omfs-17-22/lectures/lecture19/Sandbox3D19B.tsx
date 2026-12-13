@@ -38,7 +38,7 @@ const STEP_DETAILS = [
 const PRESETS: CameraPreset[] = [
   { id: 'labial', label: 'Labial Alveolus', position: [0.4, 1.5, 5.8], target: [0, 0.2, 0] },
   { id: 'occlusal', label: 'Palatal Pocket', position: [0.2, 5.4, 2.2], target: [0, 0.2, 0] },
-  { id: 'oblique', label: '3D Oblique', position: [4.2, 2.8, 4.6], target: [0, 0.2, 0] },
+  { id: 'oblique', label: 'Oblique View', position: [4.2, 2.8, 4.6], target: [0, 0.2, 0] },
 ];
 
 export const Sandbox3D19B: React.FC<Props> = ({ isDark }) => {

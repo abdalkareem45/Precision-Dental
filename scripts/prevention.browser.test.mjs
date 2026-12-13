@@ -5,7 +5,7 @@ import { browserOptions, previewPrefix, startPreviewServer } from './preview-ser
 
 const moduleDirectory = 'prevention-main';
 
-test('Preventive Dentistry redesign navigates all 25 lectures and preserves theme preference', { timeout: 60_000 }, async t => {
+test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark theme', { timeout: 60_000 }, async t => {
   const server = await startPreviewServer();
   t.after(server.close);
   const browser = await chromium.launch(browserOptions);
@@ -18,6 +18,7 @@ test('Preventive Dentistry redesign navigates all 25 lectures and preserves them
   await page.getByRole('heading', { level: 1, name: /Introduction to Preventive Dentistry/ }).waitFor();
   assert.equal(await page.locator('main h1').count(), 1);
   assert.equal(await page.locator('.pd-app').getAttribute('data-theme'), 'dark');
+  assert.equal(await page.getByRole('button', { name: /Switch to (light|dark) mode/ }).count(), 0, 'the permanent dark theme has no toggle');
   assert.equal(await page.locator('main p[lang="ar"]').first().isVisible(), true);
   assert.equal(await page.getByRole('navigation', { name: 'Lecture progress roadmap' }).getByRole('button').count(), 5);
 
@@ -70,10 +71,8 @@ test('Preventive Dentistry redesign navigates all 25 lectures and preserves them
   assert.equal(await pearls.locator('section').count(), 25);
   await pearls.getByRole('button', { name: 'Close', exact: true }).click();
 
-  await page.getByRole('button', { name: 'Switch to light mode' }).click();
-  assert.equal(await page.locator('.pd-app').getAttribute('data-theme'), 'light');
   await page.reload();
-  assert.equal(await page.locator('.pd-app').getAttribute('data-theme'), 'light');
+  assert.equal(await page.locator('.pd-app').getAttribute('data-theme'), 'dark');
 
   await page.getByRole('button', { name: 'Previous Lecture' }).click();
   await page.waitForURL(/#lecture-24$/);

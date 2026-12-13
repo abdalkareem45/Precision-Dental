@@ -49,22 +49,13 @@ function lectureFromHash(): number {
   return id >= 1 && id <= 25 ? id : 1;
 }
 
-function readInitialTheme(): boolean {
-  try {
-    const saved = window.localStorage.getItem('precision-dental-prevention-theme');
-    return saved ? saved === 'dark' : true;
-  } catch {
-    return true;
-  }
-}
-
 export default function App() {
   const [activeLectureId, setActiveLectureId] = useState<number>(lectureFromHash);
   const [directoryOpen, setDirectoryOpen] = useState(() => !window.location.hash);
   const [workspaceFilter, setWorkspaceFilter] = useState<ViewFilter>('all');
   const [activeRoadmapStep, setActiveRoadmapStep] = useState<RoadmapStep>('concepts');
   const [syllabusExpanded, setSyllabusExpanded] = useState<boolean>(false);
-  const [isDark, setIsDark] = useState(readInitialTheme);
+  const isDark = true;
   const [lectureDrawerOpen, setLectureDrawerOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState<boolean>(false);
   const [pearlsModalOpen, setPearlsModalOpen] = useState(false);
@@ -93,11 +84,6 @@ export default function App() {
     document.title = directoryOpen
       ? 'Preventive Dentistry Lectures | Precision Dental'
       : `Lecture ${activeLectureId}: ${currentCurriculumLecture.title} | Preventive Dentistry`;
-    try {
-      window.localStorage.setItem('precision-dental-prevention-theme', isDark ? 'dark' : 'light');
-    } catch {
-      // Theme selection remains available when storage is disabled.
-    }
   }, [activeLectureId, currentCurriculumLecture.title, isDark, directoryOpen]);
 
   useEffect(() => {
@@ -206,7 +192,6 @@ export default function App() {
         onSelectStep={selectRoadmapStep}
         onOpenSearch={() => setSearchModalOpen(true)}
         onOpenClinicalPearls={() => setPearlsModalOpen(true)}
-        onToggleTheme={() => setIsDark((dark) => !dark)}
         onShowDirectory={() => {
           setDirectoryOpen(true);
           window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);

@@ -1,4 +1,4 @@
-import { ArrowLeft, Moon, Search, Sparkles, Sun } from 'lucide-react';
+import { Search, Sparkles } from 'lucide-react';
 
 export type RoadmapStep = 'concepts' | 'case' | 'procedure' | 'pearls' | 'quiz';
 
@@ -14,12 +14,10 @@ interface PlatformHeaderProps {
   lectureNumber: number;
   lectureTitle: string;
   isDirectory: boolean;
-  isDark: boolean;
   activeStep: RoadmapStep;
   onSelectStep: (step: RoadmapStep) => void;
   onOpenSearch: () => void;
   onOpenClinicalPearls: () => void;
-  onToggleTheme: () => void;
   onShowDirectory: () => void;
 }
 
@@ -27,12 +25,10 @@ export function PlatformHeader({
   lectureNumber,
   lectureTitle,
   isDirectory,
-  isDark,
   activeStep,
   onSelectStep,
   onOpenSearch,
   onOpenClinicalPearls,
-  onToggleTheme,
   onShowDirectory,
 }: PlatformHeaderProps) {
   return (
@@ -98,17 +94,6 @@ export function PlatformHeader({
           >
             <Sparkles className="h-4 w-4 text-[#DFBE72]" aria-hidden="true" />
             <span className="hidden md:inline">Pearls</span>
-          </button>
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 px-2.5 text-xs font-semibold text-white hover:border-[#C9A24B] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#C9A24B] sm:px-3"
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDark
-              ? <Sun className="h-4 w-4 text-[#DFBE72]" aria-hidden="true" />
-              : <Moon className="h-4 w-4 text-[#DFBE72]" aria-hidden="true" />}
-            <span className="hidden md:inline">{isDark ? 'Light mode' : 'Dark mode'}</span>
           </button>
         </div>
       </div>

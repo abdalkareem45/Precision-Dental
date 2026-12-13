@@ -43,7 +43,7 @@ const ANOMALY_INFO: Record<AnomalyMode, { title: string; detail: string; tag: st
 };
 
 const PRESETS: CameraPreset[] = [
-  { id: 'iso', label: '3D Oblique', position: [5.4, 3.6, 5.8], target: [0, 0.2, 0] },
+  { id: 'iso', label: 'Oblique View', position: [5.4, 3.6, 5.8], target: [0, 0.2, 0] },
   { id: 'cross', label: 'Tissue Depth', position: [0.2, 1.4, 7.2], target: [0, 0.2, 0] },
   { id: 'top', label: 'Surface View', position: [0, 7.2, 0.8], target: [0, 0.3, 0] },
 ];

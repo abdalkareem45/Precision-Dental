@@ -66,7 +66,7 @@ export const Sandbox2D18RomEvaluator: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 18.1"
+      indexLabel="Module 18.1"
       title="Mandibular Range-of-Motion & Gentle Digital Pressure Differential Lab"
       subtitle="Apply the gentle digital pressure test across TMD diagnoses to separate muscular guarding (MPD) from intracapsular and extracapsular mechanical blocks."
     >
@@ -190,7 +190,7 @@ export const Sandbox2D18DjdTriad: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 18.2"
+      indexLabel="Module 18.2"
       title="TMJ Degenerative Injury Mechanisms & Pseudodisk Adaptation"
       subtitle="Explore the three mechanisms of DJD (mechanical trauma, hypoxia-reperfusion, neurogenic inflammation), RA bilateral pannus, and natural pseudodisk healing."
     >
@@ -324,7 +324,7 @@ export const Sandbox2D18TherapyPlanner: React.FC = () => {
 
   return (
     <Sandbox2DCard
-      indexLabel="Sandbox 18.3"
+      indexLabel="Module 18.3"
       title="Reversible Splint Mechanics & Pharmacotherapy Regimen Planner"
       subtitle="Compare occlusal splint designs and evidence-based dosing schedules for nonsurgical TMD care before considering invasive escalation."
     >

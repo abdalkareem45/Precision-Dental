@@ -35,7 +35,7 @@ const VEAU_NOTES: Record<VeauGroup, { tag: string; title: string; detail: string
 const PRESETS: CameraPreset[] = [
   { id: 'palatal', label: 'Palatal Occlusal', position: [0.2, 6.2, 2.8], target: [0, 0, 0] },
   { id: 'anterior', label: 'Premaxilla / Alveolus', position: [0, 2.2, 6.2], target: [0, 0, 0] },
-  { id: 'oblique', label: '3D Oblique', position: [4.6, 4.2, 4.8], target: [0, 0, 0] },
+  { id: 'oblique', label: 'Oblique View', position: [4.6, 4.2, 4.8], target: [0, 0, 0] },
 ];
 
 export const Sandbox3D19A: React.FC<Props> = ({ isDark }) => {

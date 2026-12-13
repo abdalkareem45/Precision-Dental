@@ -137,9 +137,9 @@ export default function App() {
           {/* Zone 2: Section Jump Links (Desktop) */}
           <nav aria-label="Section shortcuts" className="hidden items-center gap-1 md:flex">
             {[
-              { id: 'sec-sandboxes', label: '3D & 2D Sandboxes' },
+              { id: 'sec-sandboxes', label: 'Interactive Modules' },
               { id: 'sec-quiz', label: 'Knowledge Check' },
-              { id: 'sec-refs', label: 'References & Palette' },
+              { id: 'sec-refs', label: 'References' },
             ].map((item) => (
               <button
                 key={item.id}
@@ -228,7 +228,7 @@ export default function App() {
                 <span>{activeLecture.lecturer}</span>
                 <span aria-hidden="true">·</span>
                 <span>
-                  {activeLecture.sandbox3DCount} Interactive 3D &amp; {activeLecture.sandbox2DCount} Interactive 2D Sandboxes
+                  {activeLecture.sandbox3DCount + activeLecture.sandbox2DCount} Interactive Modules
                 </span>
               </div>
               <h1
@@ -275,12 +275,12 @@ export default function App() {
           )}
         </section>
 
-        {/* Active Lecture Interactive 3D + 2D Sandboxes */}
-        <section id="sec-sandboxes" aria-label="Interactive 3D and 2D Sandboxes">
+        {/* Active Lecture Interactive Modules */}
+        <section id="sec-sandboxes" aria-label="Interactive Modules">
           <Suspense
             fallback={
-              <div className="flex h-64 items-center justify-center rounded-xl border border-[#E6E8EC] bg-white text-xs font-semibold text-[#475569] dark:border-[#1E356D] dark:bg-[#0B1F4D] dark:text-[#CBD5E1]">
-                Loading interactive 3D &amp; 2D laboratory...
+              <div role="status" aria-live="polite" className="flex h-64 items-center justify-center rounded-xl border border-[#1E293B] bg-[#0B1120] text-xs font-semibold text-[#F8FAFC]">
+                Loading interactive modules…
               </div>
             }
           >
@@ -302,13 +302,13 @@ export default function App() {
           />
         </section>
 
-        {/* References, Brand Identity Swatches & Educational Disclaimer */}
+        {/* References & Educational Disclaimer */}
         <footer
           id="sec-refs"
           className="rounded-xl border border-[#E6E8EC] bg-white p-5 text-xs shadow-sm dark:border-[#1E356D] dark:bg-[#0B1F4D] sm:p-6"
         >
           <div className="grid gap-6 md:grid-cols-12">
-            <div className="space-y-2 md:col-span-7">
+            <div className="space-y-2 md:col-span-12">
               <div className="font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
                 Source References &amp; Educational Use Notice
               </div>
@@ -322,32 +322,6 @@ export default function App() {
               </p>
             </div>
 
-            <div className="space-y-2 border-t border-[#E6E8EC] pt-4 dark:border-[#1E356D] md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-6">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">Precision Dental Palette</span>
-                <span className="font-arabic font-bold text-[#C9A24B]">دقة الأسنان</span>
-              </div>
-              <div className="grid grid-cols-5 gap-2 pt-1">
-                {[
-                  { name: 'Royal Blue', hex: '#1B3A8C' },
-                  { name: 'Deep Navy', hex: '#0B1F4D' },
-                  { name: 'Gold', hex: '#C9A24B' },
-                  { name: 'Ivory', hex: '#FAF8F3' },
-                  { name: 'Marble', hex: '#E6E8EC' },
-                ].map((swatch) => (
-                  <div key={swatch.hex} className="space-y-1 text-center">
-                    <div
-                      className="h-7 w-full rounded-md border border-[#CBD5E1] dark:border-[#1E356D]"
-                      style={{ backgroundColor: swatch.hex }}
-                      title={`${swatch.name} (${swatch.hex})`}
-                    />
-                    <div className="font-mono-tabular text-[10px] text-[#475569] dark:text-[#CBD5E1]">
-                      {swatch.hex}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </footer>
       </main>

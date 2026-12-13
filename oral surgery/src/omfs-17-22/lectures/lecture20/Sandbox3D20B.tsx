@@ -33,7 +33,7 @@ const RANULA_NOTES: Record<RanulaState, { tag: string; title: string; detail: st
 
 const PRESETS: CameraPreset[] = [
   { id: 'coronal', label: 'Coronal Floor Cutaway', position: [0.2, 1.4, 6.2], target: [0, 0, 0] },
-  { id: 'oblique', label: '3D Oblique', position: [4.6, 2.8, 4.8], target: [0, 0, 0] },
+  { id: 'oblique', label: 'Oblique View', position: [4.6, 2.8, 4.8], target: [0, 0, 0] },
   { id: 'submand', label: 'Submandibular Neck', position: [2.2, -2.0, 5.2], target: [0, -0.4, 0] },
 ];
 
