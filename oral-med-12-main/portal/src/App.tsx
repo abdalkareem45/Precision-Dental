@@ -18,11 +18,10 @@ type LectureTab = {
   source: LectureSource | null;
 };
 
-const middleLectureSources: Record<number, string | null> = {
+const middleLectureSources: Record<number, string> = {
   11: 'lec-11-12',
   12: 'lec-12',
   13: 'lec-13',
-  14: null,
   15: 'lec-15',
   16: 'lec-16-17',
   17: 'lec-16-17',
@@ -35,7 +34,6 @@ const MIDDLE_TITLES: Record<number, { shortTitle: string; title: string }> = {
   11: { shortTitle: 'Ulcerative lesions', title: 'Ulcerative, Vesicular & Bullous Lesions' },
   12: { shortTitle: 'TMJ disorders', title: 'Temporomandibular Joint Disorders' },
   13: { shortTitle: 'Lab tests', title: 'Laboratory Tests: Endocrine, Hepatic & Renal' },
-  14: { shortTitle: 'Source unavailable', title: 'Lecture 14 content is not included in the supplied archives.' },
   15: { shortTitle: 'Hematology', title: 'Hematological Exam & Diagnostic Biopsy' },
   16: { shortTitle: 'Orofacial pain I', title: 'Orofacial Pain (combined source module for Lectures 16–17)' },
   17: { shortTitle: 'Orofacial pain II', title: 'Orofacial Pain (combined source module for Lectures 16–17)' },
@@ -51,9 +49,8 @@ const LECTURE_TABS: LectureTab[] = [
     title: lecture.title,
     source: { directory: 'lecture-1-10', hash: `lecture-${lecture.id}` },
   })),
-  ...Array.from({ length: 10 }, (_, index) => {
-    const number = index + 11;
-    const sourceHash = middleLectureSources[number];
+  ...Object.entries(middleLectureSources).map(([numberText, sourceHash]) => {
+    const number = Number(numberText);
     const metadata = sourceHash
       ? MIDDLE_LECTURES.find((lecture) => lecture.id === sourceHash)
       : undefined;
@@ -82,12 +79,12 @@ const shellLectures = LECTURE_TABS.map(lecture => ({
 
 function getLectureFromHash() {
   const number = Number(window.location.hash.match(/^#lecture-(\d+)$/i)?.[1]);
-  return LECTURE_TABS.some((lecture) => lecture.number === number) ? number : 1;
+  return LECTURE_TABS.some((lecture) => lecture.number === number) ? number : null;
 }
 
 export default function App() {
-  const [activeNumber, setActiveNumber] = useState(getLectureFromHash);
-  const [directoryOpen, setDirectoryOpen] = useState(() => !window.location.hash);
+  const [activeNumber, setActiveNumber] = useState<number | null>(getLectureFromHash);
+  const [directoryOpen, setDirectoryOpen] = useState(() => getLectureFromHash() === null);
   const activeLecture = useMemo(
     () => LECTURE_TABS.find((lecture) => lecture.number === activeNumber) ?? LECTURE_TABS[0],
     [activeNumber],
@@ -95,8 +92,9 @@ export default function App() {
 
   useEffect(() => {
     const syncFromHash = () => {
-      setActiveNumber(getLectureFromHash());
-      setDirectoryOpen(!window.location.hash);
+      const number = getLectureFromHash();
+      setActiveNumber(number);
+      setDirectoryOpen(number === null);
     };
     window.addEventListener('hashchange', syncFromHash);
     window.addEventListener('popstate', syncFromHash);
@@ -128,7 +126,7 @@ export default function App() {
     const dispose = mountLectureShell({
       subject: 'Oral Medicine',
       subjectKey: 'oral-medicine',
-      count: 29,
+      count: 28,
       lectures: shellLectures,
       hideSelectors: ['.portal-header', '.lecture-rail'],
     });

@@ -22,7 +22,7 @@ export default function AdditionalOrthodonticsLecture({
     <LectureView
       key={lecture.id}
       lecture={lecture}
-      isDark={false}
+      isDark={true}
       prevLecture={ALL_LECTURES[index - 1]}
       nextLecture={ALL_LECTURES[index + 1]}
       onNavigate={onNavigate}

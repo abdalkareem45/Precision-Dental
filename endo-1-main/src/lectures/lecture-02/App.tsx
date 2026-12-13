@@ -534,6 +534,8 @@ export default function App() {
                         return (
                           <button
                             key={oIndex}
+                            data-quiz-option
+                            aria-pressed={isChosen}
                             onClick={() => handleQuizAnswer(q.id, oIndex)}
                             disabled={quizSubmitted}
                             className={`w-full text-left p-3.5 rounded-xl text-sm transition-all border flex items-center space-x-3 ${btnStyle}`}

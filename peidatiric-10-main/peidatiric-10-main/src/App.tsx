@@ -109,17 +109,11 @@ export default function App() {
     ...ADDITIONAL_PEDIATRIC_TABS,
   ], []);
 
-  const shellLectures = useMemo(() => Array.from({ length: 25 }, (_, index) => {
-    const number = index + 1;
-    const tab = tabs.find(item => Number(item.badge.match(/\d+/)?.[0]) === number);
-    const missingTitles: Record<number, string> = {
-      4: 'Child behavior and non-pharmacologic management',
-      5: 'Crown and root fractures with pediatric pulp therapy',
-      6: 'Luxation, avulsion, and pediatric trauma protocols',
-    };
-    return tab
-      ? { id: tab.id, target: tab.id, number, title: tab.title, summary: tab.summary }
-      : { id: `missing-${number}`, target: `missing-${number}`, number, title: missingTitles[number] ?? `Lecture ${number}`, unavailable: true };
+  const shellLectures = useMemo(() => tabs.flatMap(tab => {
+    const number = Number(tab.badge.match(/\d+/)?.[0]);
+    return Number.isInteger(number)
+      ? [{ id: tab.id, target: tab.id, number, title: tab.title, summary: tab.summary }]
+      : [];
   }), [tabs]);
 
   const shellTools = useMemo(() => [
@@ -133,7 +127,11 @@ export default function App() {
 
   const selectLecture = (number: number) => {
     const selected = shellLectures.find(lecture => lecture.number === number);
-    if (!selected) return;
+    if (!selected) {
+      setDirectoryOpen(true);
+      setUnavailableLecture(null);
+      return;
+    }
     setDirectoryOpen(false);
     if (selected.unavailable) {
       setUnavailableLecture(selected.number);
@@ -154,7 +152,12 @@ export default function App() {
         return;
       }
       const number = Number(window.location.hash.match(/^#lecture-(\d+)$/i)?.[1]);
-      if (Number.isInteger(number)) selectLecture(number);
+      if (Number.isInteger(number)) {
+        selectLecture(number);
+      } else {
+        setDirectoryOpen(true);
+        setUnavailableLecture(null);
+      }
     };
     syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
@@ -177,7 +180,7 @@ export default function App() {
     const dispose = mountLectureShell({
       subject: 'Pediatric Dentistry',
       subjectKey: 'pediatric-dentistry',
-      count: 25,
+      count: 22,
       lectures: shellLectures,
       tools: shellTools,
       hideSelectors: ['#root > div > header'],

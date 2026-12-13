@@ -4,7 +4,7 @@ import test from 'node:test';
 import { chromium } from 'playwright';
 import { previewPrefix, startPreviewServer, browserOptions } from './preview-server.mjs';
 
-test('Oral Medicine exposes its 29-lecture index across all supplied ranges', { timeout: 90_000 }, async t => {
+test('Oral Medicine exposes only the 28 available lectures across all supplied ranges', { timeout: 90_000 }, async t => {
   await access(new URL('../_site/oral-med-12-main/index.html', import.meta.url)).catch(error => {
     throw new Error('Run the full Pages build first: _site/oral-med-12-main/index.html is required', { cause: error });
   });
@@ -23,11 +23,12 @@ test('Oral Medicine exposes its 29-lecture index across all supplied ranges', { 
   async function chooseLecture(number) {
     const drawer = page.locator('[data-pd-drawer]');
     if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
-    await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
+    await page.locator(`[data-pd-lecture-grid] > button[data-pd-lecture-number="${number}"]`).click();
   }
   await page.locator('[data-pd-open-drawer]').click();
-  assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 29);
-  assert.equal(await page.locator('.pd-shell-unavailable').count(), 1);
+  assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 28);
+  assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
+  assert.equal(await page.locator('[data-pd-lecture-grid] > button[data-pd-lecture-number="14"]').count(), 0);
   assert.equal(await page.locator('[data-pd-lecture-grid] > button').first().getAttribute('aria-current'), 'page');
   await page.locator('[data-pd-close-drawer]').click();
   await page.frameLocator('iframe').getByRole('heading', {
@@ -39,9 +40,11 @@ test('Oral Medicine exposes its 29-lecture index across all supplied ranges', { 
     name: 'Ulcerative, Vesicular & Bullous Lesions',
   }).waitFor();
 
-  await chooseLecture(14);
-  await page.getByRole('heading', { name: 'Lecture 14 source unavailable' }).waitFor();
-  assert.equal(await page.locator('iframe').count(), 0);
+  await chooseLecture(13);
+  await page.locator('[data-pd-next]').click();
+  await page.waitForURL(/#lecture-15$/);
+  assert.equal(await page.getByRole('heading', { name: 'Lecture 14 source unavailable' }).count(), 0);
+  assert.equal(await page.locator('iframe').count(), 1);
 
   await chooseLecture(21);
   await page.frameLocator('iframe').getByRole('heading', {
@@ -57,7 +60,11 @@ test('Oral Medicine exposes its 29-lecture index across all supplied ranges', { 
   await page.waitForURL(/#lecture-28$/);
   await chooseLecture(1);
   await page.waitForURL(/#lecture-1$/);
-  await page.waitForFunction(() => document.querySelector('[data-pd-position]')?.textContent.includes('Lecture 1 of 29'));
-  assert.equal(await page.locator('[data-pd-open-drawer]').innerText(), 'Lecture 1 of 29 ▾');
+  await page.waitForFunction(() => document.querySelector('[data-pd-position]')?.textContent.includes('Lecture 1 of 28'));
+  assert.equal(await page.locator('[data-pd-open-drawer]').innerText(), 'Lecture 1 of 28 ▾');
+  await page.goto(`${server.origin}${previewPrefix}oral-med-12-main/index.html#lecture-14`);
+  await page.locator('[data-subject-lecture-directory]').waitFor();
+  assert.equal(await page.locator('[data-subject-lecture-card]').count(), 28);
+  assert.equal(await page.locator('.pd-shell-unavailable').count(), 0, 'Removed Lecture 14 hashes return to the directory');
   assert.deepEqual(errors, [], 'Lecture navigation loads without browser errors');
 });

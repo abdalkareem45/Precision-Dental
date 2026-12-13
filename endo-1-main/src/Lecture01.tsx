@@ -166,7 +166,7 @@ export default function App() {
   const visibleLayersCount = layers.filter((l) => l.visible).length;
 
   return (
-    <div className="flex flex-col h-full min-h-0 w-full overflow-hidden bg-deep-navy text-ivory-white font-sans select-none">
+    <div className="flex min-h-screen w-full flex-col overflow-x-hidden bg-deep-navy text-ivory-white font-sans select-none">
       {/* Top Application Bar with Precision Dental Luxury Theme */}
       <header className="h-16 border-b border-marble-grey/20 bg-deep-navy px-3 sm:px-4 flex items-center justify-between z-20 shrink-0 shadow-xl">
         {/* Official Precision Dental Brand Logo, Slogans & Lecture 1 Badge */}
@@ -332,7 +332,7 @@ export default function App() {
       </header>
 
       {/* Main Studio Viewport */}
-      <div className="flex-1 flex overflow-hidden relative pb-16 md:pb-0">
+      <div className="relative flex min-h-[calc(100vh-4rem)] flex-1 overflow-x-hidden overflow-y-auto pb-16 md:pb-0">
         {activeMainTab === 'symptom_biology' ? (
           <div className="flex-1 h-full w-full overflow-hidden flex flex-col">
             <PainDiagnosisExplorer onSimulateIn3D={handleSimulateIn3D} />
@@ -362,7 +362,7 @@ export default function App() {
           /* ========================================================================= */
           /* 3D BLUEPRINT EXPLORER MODE */
           /* ========================================================================= */
-          <div className="flex-1 flex h-full w-full overflow-hidden relative">
+          <div className="relative flex min-h-[65vh] w-full flex-1 overflow-x-hidden overflow-y-auto">
             {/* Desktop Left Drawer: Layer Controls */}
             <div
               className={`hidden lg:flex transition-all duration-300 relative ${
@@ -403,7 +403,7 @@ export default function App() {
             </div>
 
             {/* Center 3D Three.js Interactive Canvas (Full View on Mobile/Tablet/Desktop) */}
-            <main className="flex-1 h-full w-full relative overflow-hidden">
+            <main className="relative min-h-[65vh] w-full flex-1 overflow-hidden">
               <ThreeCanvas
                 layers={layers}
                 visualTheme={visualTheme}

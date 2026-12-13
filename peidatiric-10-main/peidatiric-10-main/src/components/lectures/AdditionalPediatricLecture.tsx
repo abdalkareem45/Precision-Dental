@@ -36,7 +36,7 @@ export function AdditionalPediatricLecture({ lectureNumber }: AdditionalPediatri
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-wide text-[#1B3A8C]">
-              Lecture {lecture.number} of 25 · {lecture.moduleGroup}
+              Lecture {lecture.number} of 22 · {lecture.moduleGroup}
             </p>
             <h1 className="mt-2 text-xl font-extrabold leading-tight text-[#0B1F4D] sm:text-2xl">
               {lecture.title}
@@ -102,7 +102,7 @@ export function AdditionalPediatricLecture({ lectureNumber }: AdditionalPediatri
             Interactive 3D clinical sandboxes
           </h2>
           {lecture.sandboxes3D.map((sandbox) => (
-            <ThreeStage key={sandbox.id} config={sandbox} isDark={false} />
+            <ThreeStage key={sandbox.id} config={sandbox} isDark={true} />
           ))}
         </section>
       )}

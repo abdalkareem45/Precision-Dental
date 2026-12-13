@@ -54,21 +54,22 @@ test('Orthodontics integrates every studio lecture in the unified curriculum wit
     await page.goto(`${subjectUrl}#lecture-8`, { waitUntil: 'domcontentloaded' });
     await page.locator('#precision-dental-lecture-shell').waitFor();
     await page.locator('[data-pd-open-drawer]').click();
-    assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 30);
-    assert.equal(await page.locator('.pd-shell-unavailable').count(), 1, 'Lecture 22 is marked unavailable');
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 29);
+    assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button[data-pd-lecture-number="22"]').count(), 0);
     await page.locator('[data-pd-close-drawer]').click();
 
     async function chooseLecture(number) {
       const drawer = page.locator('[data-pd-drawer]');
       if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
-      await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
+      await page.locator(`[data-pd-lecture-grid] > button[data-pd-lecture-number="${number}"]`).click();
     }
 
     for (const lecture of lectures) {
       await chooseLecture(lecture.number);
 
       await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
-      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 30`));
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 29`));
       assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
       assert.equal(await page.title(), `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`);
 
@@ -84,7 +85,11 @@ test('Orthodontics integrates every studio lecture in the unified curriculum wit
 
     await page.goto(`${subjectUrl}#lecture-7`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { level: 2, name: 'Lecture 7: Orthodontic Study Models & Analyses', exact: true }).waitFor();
-    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), /Lecture 7 of 30/);
+    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), /Lecture 7 of 29/);
+
+    await page.goto(`${subjectUrl}#lecture-22`, { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-subject-lecture-directory]').waitFor();
+    assert.equal(await page.locator('.pd-shell-unavailable').count(), 0, 'Removed lecture hashes return to the directory');
   } finally {
     await context.close();
     await browser.close();

@@ -7,9 +7,9 @@ const specialties = [
   { directory: 'f367df11cf62a3147e0a171e3f35c4a0333a68f9', name: 'Crown & Bridge', lectures: 12, unavailable: 0 },
   { directory: 'endo-1-main', name: 'Endodontics', lectures: 13, unavailable: 0 },
   { directory: 'fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160', name: 'Oral Surgery', label: 'Oral & Maxillofacial Surgery', lectures: 22, unavailable: 0 },
-  { directory: 'oral-med-12-main', name: 'Oral Medicine', lectures: 29, unavailable: 1 },
-  { directory: '8666a648e8a3f5a983a00b19e5cc39db2ef0d29c', name: 'Orthodontics', lectures: 30, unavailable: 1, tools: 6 },
-  { directory: '40b5e7081aa8886e9b639e3dff92927c51b00497', name: 'Pediatric Dentistry', lectures: 25, unavailable: 3, tools: 4 },
+  { directory: 'oral-med-12-main', name: 'Oral Medicine', lectures: 28, unavailable: 0 },
+  { directory: '8666a648e8a3f5a983a00b19e5cc39db2ef0d29c', name: 'Orthodontics', lectures: 29, unavailable: 0, tools: 6 },
+  { directory: '40b5e7081aa8886e9b639e3dff92927c51b00497', name: 'Pediatric Dentistry', lectures: 22, unavailable: 0, tools: 4 },
   { directory: 'perio-1-2-3-4-5-6-7-8--main', name: 'Periodontics', lectures: 23, unavailable: 0, tools: 11 },
   { directory: 'pros-main', name: 'Prosthodontics', lectures: 23, unavailable: 0 },
 ];
@@ -82,18 +82,23 @@ test('specialty lecture shells render complete navigation and preserve key route
       }
 
       if (specialty.name === 'Oral Medicine') {
-        await page.locator('[data-pd-lecture-grid] > button').nth(13).click();
-        await page.locator('[data-pd-title]').getByText(/Lecture 14/).waitFor();
+        await page.goto(`${server.origin}${previewPrefix}${specialty.directory}/index.html#lecture-14`);
+        await page.locator('[data-subject-lecture-directory]').waitFor();
+        assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
       }
 
       if (specialty.name === 'Orthodontics') {
-        await page.locator('[data-pd-lecture-grid] > button').nth(21).click();
-        await page.getByRole('heading', { name: 'Lecture 22 source unavailable' }).waitFor();
+        await page.goto(`${server.origin}${previewPrefix}${specialty.directory}/index.html#lecture-22`);
+        await page.locator('[data-subject-lecture-directory]').waitFor();
+        assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
       }
 
       if (specialty.name === 'Pediatric Dentistry') {
-        await page.locator('[data-pd-lecture-grid] > button').nth(3).click();
-        await page.getByRole('heading', { name: 'Lecture 4 source unavailable' }).waitFor();
+        for (const number of [4, 5, 6]) {
+          await page.goto(`${server.origin}${previewPrefix}${specialty.directory}/index.html#lecture-${number}`);
+          await page.locator('[data-subject-lecture-directory]').waitFor();
+          assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
+        }
       }
 
       if (specialty.name === 'Prosthodontics') {

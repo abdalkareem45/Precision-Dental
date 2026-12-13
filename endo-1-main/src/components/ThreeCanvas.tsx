@@ -202,6 +202,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
 
     // BUILD PROCEDURAL ANATOMICAL TOOTH MODEL
     buildToothModel(toothRootGroup, clipPlaneRef.current);
+    renderer.domElement.dataset.endoModelReady = String(toothRootGroup.children.length > 0);
 
     // Raycaster for hotspot inspection
     const raycaster = new THREE.Raycaster();
@@ -1299,9 +1300,9 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
   }, [activeTest, testExecuting]);
 
   return (
-    <div className="relative w-full h-full select-none overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+    <div className="relative h-full min-h-[65vh] w-full select-none overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
       {/* 3D WebGL Canvas Container */}
-      <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+      <div ref={mountRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
 
       {/* Blueprint HUD Overlay Top-Left */}
       <div className="absolute top-4 left-4 z-10 pointer-events-none flex flex-col gap-1.5">

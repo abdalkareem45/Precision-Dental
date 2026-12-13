@@ -154,7 +154,7 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
         await page.getByRole('heading', { level: 2, name: heading, exact: true }).waitFor();
         await page.locator(`#lec${lecture.number}-quiz`).waitFor();
         assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
-        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 30`));
+        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 29`));
         assert.equal(await page.title(), `${heading} | Precision Dental`);
         await frames(page);
       }
@@ -223,9 +223,13 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
           const name = number === 3 ? 'Occlusion & Malocclusion Concepts' : 'Orthodontic History & Clinical Examination in 3D';
           await page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
           assert.equal(new URL(page.url()).hash, `#lecture-${number}`, 'Legacy deep link is preserved');
-          assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${number} of 30`));
+          assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${number} of 29`));
           await frames(page);
         }
+        await page.goto(`${subjectUrl}#lecture-22`, { waitUntil: 'domcontentloaded' });
+        await page.getByRole('heading', { level: 1, name: 'Orthodontics', exact: true }).waitFor();
+        assert.equal(await page.locator('.pd-shell-unavailable').count(), 0, 'Removed Lecture 22 hashes return to the directory');
+        assert.equal(await page.locator('[data-subject-lecture-card]').count(), 29);
         await page.locator('[data-pd-all-lectures]').click();
         await page.getByRole('heading', { level: 1, name: 'Orthodontics', exact: true }).waitFor();
         assert.equal(new URL(page.url()).hash, '');

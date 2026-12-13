@@ -30,7 +30,6 @@ const shellLectures = [
   { id: 'lecture-2', target: 'lecture1_2', number: 2, title: 'Extraoral and Intraoral Examination' },
   { id: 'lecture-3', target: 'lecture3', number: 3, title: 'Occlusion & Malocclusion Concepts' },
   ...allAdditionalLectures.map(lecture => ({ id: `lecture-${lecture.number}`, target: lecture.id, number: lecture.number, title: lecture.title })),
-  { id: 'lecture-22', target: 'missing-22', number: 22, title: 'Cleft Lip & Palate Management', unavailable: true },
 ].sort((a, b) => a.number - b.number);
 
 const shellTools = [
@@ -50,18 +49,12 @@ function courseNumberFromHash(hash: string) {
 export default function App() {
   const [activeTab, setActiveTab] = useState<LectureTab>(() => tabFromHash(window.location.hash));
   const [selectedCourseNumber, setSelectedCourseNumber] = useState<number | null>(() => courseNumberFromHash(window.location.hash));
-  const [unavailableLecture, setUnavailableLecture] = useState<number | null>(() => {
-    const number = courseNumberFromHash(window.location.hash);
-    return shellLectures.find(lecture => lecture.number === number)?.unavailable ? number : null;
-  });
 
   useEffect(() => {
     const syncTab = () => {
       const number = courseNumberFromHash(window.location.hash);
-      const lecture = shellLectures.find(item => item.number === number);
       setActiveTab(tabFromHash(window.location.hash));
       setSelectedCourseNumber(number);
-      setUnavailableLecture(lecture?.unavailable ? number : null);
     };
     window.addEventListener('hashchange', syncTab);
     return () => window.removeEventListener('hashchange', syncTab);
@@ -76,7 +69,6 @@ export default function App() {
 
   const selectTab = useCallback((tab: LectureTab) => {
     setActiveTab(tab);
-    setUnavailableLecture(null);
     setSelectedCourseNumber(shellLectures.find(lecture => lecture.target === tab)?.number ?? null);
     if (window.location.hash !== tabHashes[tab]) window.location.hash = tabHashes[tab];
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -92,13 +84,6 @@ export default function App() {
       const lecture = shellLectures.find(item => item.number === number);
       if (!lecture) return;
       setSelectedCourseNumber(lecture.number);
-      if (lecture.unavailable) {
-        setUnavailableLecture(lecture.number);
-        setActiveTab('overview');
-        if (window.location.hash !== `#lecture-${lecture.number}`) window.location.hash = `#lecture-${lecture.number}`;
-        return;
-      }
-      setUnavailableLecture(null);
       setActiveTab(lecture.target as LectureTab);
       if (window.location.hash !== `#lecture-${lecture.number}`) window.location.hash = `#lecture-${lecture.number}`;
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -106,7 +91,7 @@ export default function App() {
     const dispose = mountLectureShell({
       subject: 'Orthodontics',
       subjectKey: 'orthodontics',
-      count: 30,
+      count: 29,
       lectures: shellLectures,
       tools: shellTools,
       hideSelectors: ['#root > div > header'],
@@ -128,12 +113,6 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#102563] text-slate-100 selection:bg-[#C9A24B]/40 selection:text-white overflow-x-hidden">
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-8">
-        {unavailableLecture ? (
-          <section className="rounded-2xl border border-[#C9A24B]/50 bg-[#162E6E] p-6 text-white" role="status">
-            <h1 className="text-xl font-bold">Lecture {unavailableLecture} source unavailable</h1>
-            <p className="mt-3 text-sm text-slate-200">The supplied project does not contain this lecture module. The curriculum slot is reserved; no lesson content has been invented.</p>
-          </section>
-        ) : <>
         {activeTab === 'overview' && createLectureDirectory(
           { createElement },
           'Orthodontics',
@@ -179,7 +158,6 @@ export default function App() {
         {activeTab === 'quiz' && (
           <ExamQuizModule />
         )}
-        </>}
       </main>
 
       {/* Institutional Brand Footer */}
@@ -194,7 +172,7 @@ export default function App() {
               <span className="font-bold text-white">
                 Department of Orthodontics · Precision Dental Academy
               </span>
-              <span>Unified 30-lecture curriculum</span>
+              <span>Unified 29-lecture curriculum</span>
               <span className="font-arabic text-[#DFC17B] text-sm mt-0.5">
                 دقة الأسنان · تعليم تفاعلي ثلاثي الأبعاد
               </span>

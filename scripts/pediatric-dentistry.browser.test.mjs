@@ -34,7 +34,7 @@ after(async () => {
   await server?.close();
 });
 
-test('Pediatric Dentistry preserves its modules and exposes the 25-lecture curriculum', { timeout: 240_000 }, async () => {
+test('Pediatric Dentistry preserves its modules and exposes the 22 available lectures', { timeout: 240_000 }, async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -51,13 +51,17 @@ test('Pediatric Dentistry preserves its modules and exposes the 25-lecture curri
 
     await page.locator('#precision-dental-lecture-shell').waitFor();
     const directoryCards = page.locator('[data-subject-lecture-card]');
-    assert.equal(await directoryCards.count(), 25, 'The entry directory contains all 25 numbered lectures');
-    assert.equal(await directoryCards.nth(3).getByText('Module In Preparation').count(), 1, 'Lecture 4 is clearly reserved');
+    assert.equal(await directoryCards.count(), 22, 'The entry directory contains only lectures with source modules');
+    assert.deepEqual(await directoryCards.evaluateAll(cards => cards.map(card => Number(card.getAttribute('data-lecture-number')))), [1, 2, 3, ...Array.from({ length: 19 }, (_, index) => index + 7)]);
+    assert.equal(await page.locator('[data-subject-lecture-card] [data-lecture-open]').filter({ hasText: 'Module In Preparation' }).count(), 0);
     await directoryCards.first().click();
     await page.waitForURL(/#lecture-1$/);
     await page.locator('[data-pd-open-drawer]').click();
-    assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 25);
-    assert.equal(await page.locator('.pd-shell-unavailable').count(), 3, 'Lectures 4–6 remain visibly unavailable');
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 22);
+    assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
+    for (const number of [4, 5, 6]) {
+      assert.equal(await page.locator(`[data-pd-lecture-grid] > button[data-pd-lecture-number="${number}"]`).count(), 0);
+    }
     assert.equal(await page.locator('[data-pd-tools-section] .pd-shell-lecture').count(), 4);
     assert.equal(await page.locator('[data-pd-lecture-grid] > button').first().getAttribute('aria-current'), 'page');
     await page.locator('[data-pd-close-drawer]').click();
@@ -66,15 +70,23 @@ test('Pediatric Dentistry preserves its modules and exposes the 25-lecture curri
     for (const lecture of lectures) {
       const drawer = page.locator('[data-pd-drawer]');
       if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
-      await page.locator('[data-pd-lecture-grid] > button').nth(lecture.number - 1).click();
+      await page.locator(`[data-pd-lecture-grid] > button[data-pd-lecture-number="${lecture.number}"]`).click();
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
-      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 25`));
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 22`));
 
       assert.equal(await page.locator('#root a[href*=".pdf"]:visible').count(), 0, 'Source PDF actions are hidden from lecture views');
       const sourceUrl = new URL(`./assets/pediatric-lectures/lecture-${lecture.number}-source.pdf`, page.url());
       const response = await page.request.get(sourceUrl.href);
       assert.equal(response.status(), 200);
       assert.equal((await response.body()).subarray(0, 4).toString(), '%PDF');
+    }
+
+    for (const number of [4, 5, 6]) {
+      await page.goto(`${server.origin}${previewPrefix}${publicDirectory}/index.html#lecture-${number}`, {
+        waitUntil: 'domcontentloaded',
+      });
+      await page.locator('[data-subject-lecture-directory]').waitFor();
+      assert.equal(await page.locator('.pd-shell-unavailable').count(), 0, `Removed Lecture ${number} hashes return to the directory`);
     }
 
     assert.deepEqual(errors, [], 'all lecture panels and local assets load without browser errors');

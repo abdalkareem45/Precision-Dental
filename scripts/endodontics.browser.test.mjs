@@ -105,7 +105,20 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
     'Intraosseous (Stabident IO) anesthesia',
     'Electric pulp testing (EPT) or cold testing showing a negative response',
   ];
-  for (const answer of answers) await page.getByRole('button').filter({ hasText: answer }).click();
+  const firstAnswer = page.getByRole('button').filter({ hasText: answers[0] }).first();
+  await firstAnswer.hover();
+  await page.waitForFunction(element => getComputedStyle(element).boxShadow.includes('0.22'), await firstAnswer.elementHandle());
+  const hoverStyle = await firstAnswer.evaluate(element => ({
+    border: getComputedStyle(element).borderTopColor,
+    shadow: getComputedStyle(element).boxShadow,
+  }));
+  assert.match(hoverStyle.border, /rgba?\(201, 162, 75(?:, [01](?:\.\d+)?)?\)/);
+  assert.match(hoverStyle.shadow, /0\.22\)/, JSON.stringify(hoverStyle));
+  await firstAnswer.click();
+  assert.equal(await firstAnswer.getAttribute('aria-pressed'), 'true');
+  await page.waitForFunction(element => getComputedStyle(element).boxShadow.includes('0.28'), await firstAnswer.elementHandle());
+  assert.match(await firstAnswer.evaluate(element => getComputedStyle(element).boxShadow), /0\.28\)/);
+  for (const answer of answers.slice(1)) await page.getByRole('button').filter({ hasText: answer }).click();
   await exam.click();
   await page.getByText('5 / 5', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Retake Knowledge Check' }).click();
@@ -124,6 +137,14 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
 
   await chooseLecture(1);
   await page.getByRole('button', { name: '3D Blueprint', exact: true }).waitFor();
+  const toothCanvas = page.locator('#root canvas').first();
+  await toothCanvas.waitFor();
+  assert.equal(await toothCanvas.getAttribute('data-endo-model-ready'), 'true', 'Lecture 1 builds the procedural tooth model');
+  const toothCanvasBounds = await toothCanvas.boundingBox();
+  assert.ok(toothCanvasBounds && toothCanvasBounds.width > 0 && toothCanvasBounds.height > 0, 'Lecture 1 canvas has a visible render area');
+  await page.getByRole('button', { name: 'Reset Orbit View', exact: true }).click();
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  assert.ok(await page.evaluate(() => window.scrollY > 0), 'Lecture 1 remains vertically scrollable');
   await page.getByRole('button', { name: 'Lecture Notes', exact: true }).click();
   assert.ok((await page.locator('body').innerText()).includes('Lecture 1'));
   await openOverview();

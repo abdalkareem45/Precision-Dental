@@ -17,7 +17,7 @@
     "name": "Oral Medicine",
     "directory": "oral-med-12-main",
     "slug": "oral-medicine",
-    "lectures": 29,
+    "lectures": 28,
     "description": "Oral lesions, ulcers, TMJ disorders, orofacial pain, salivary disease, oral cancer, and autoimmune conditions."
   },
   {
@@ -31,14 +31,14 @@
     "name": "Orthodontics",
     "directory": "8666a648e8a3f5a983a00b19e5cc39db2ef0d29c",
     "slug": "orthodontics",
-    "lectures": 30,
+    "lectures": 29,
     "description": "Clinical examination, imaging, treatment planning, malocclusion, space management, and surgical orthodontics."
   },
   {
     "name": "Pediatric Dentistry",
     "directory": "40b5e7081aa8886e9b639e3dff92927c51b00497",
     "slug": "pediatric-dentistry",
-    "lectures": 25,
+    "lectures": 22,
     "description": "Examination, behavior, trauma (luxation and avulsion), pharmacology, pediatric periodontal care, and special health care needs."
   },
   {
