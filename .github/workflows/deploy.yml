@@ -84,6 +84,8 @@ jobs:
           if [ "$test_status" -ne 0 ]; then
             echo '### Endodontics curriculum browser test failure' >> "$GITHUB_STEP_SUMMARY"
             tail -n 120 "$RUNNER_TEMP/endo-curriculum-test.log" >> "$GITHUB_STEP_SUMMARY"
+            diagnostic=$(tail -n 120 "$RUNNER_TEMP/endo-curriculum-test.log" | tr '\r\n' '  ' | sed 's/%/%25/g; s/::/%3A%3A/g')
+            echo "::error file=scripts/endodontics-curriculum.browser.test.mjs,line=1,title=Curriculum test failure::$diagnostic"
           fi
           exit "$test_status"
       - name: Test homepage and subject entries
