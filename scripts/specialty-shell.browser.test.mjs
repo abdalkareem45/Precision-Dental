@@ -29,6 +29,42 @@ async function visibleGridColumns(page) {
   });
 }
 
+async function sharedUiColors(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector('#root');
+    const active = document.createElement('button');
+    const inactive = document.createElement('button');
+    const viewport = document.createElement('div');
+    active.setAttribute('aria-pressed', 'true');
+    inactive.setAttribute('aria-pressed', 'false');
+    viewport.className = 'standards-viewport';
+    root.append(active, inactive, viewport);
+    const colors = {
+      activeBackground: getComputedStyle(active).backgroundColor,
+      activeText: getComputedStyle(active).color,
+      inactiveBackground: getComputedStyle(inactive).backgroundColor,
+      inactiveText: getComputedStyle(inactive).color,
+      viewport: getComputedStyle(viewport).backgroundColor,
+    };
+    active.remove();
+    inactive.remove();
+    viewport.remove();
+    return colors;
+  });
+}
+
+async function sanitizedStudentTitle(page, value) {
+  return page.evaluate(async title => {
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    document.querySelector('#root').append(heading);
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const result = heading.textContent;
+    heading.remove();
+    return result;
+  }, value);
+}
+
 test('specialty lecture shells render complete navigation and preserve key routes', { timeout: 120_000 }, async t => {
   const server = await startPreviewServer();
   t.after(server.close);
@@ -46,6 +82,16 @@ test('specialty lecture shells render complete navigation and preserve key route
       await page.locator('#precision-dental-lecture-shell').waitFor();
       assert.match(await page.locator('[data-pd-position]').innerText(), new RegExp(`${specialty.label ?? specialty.name}.*(?:${specialty.lectures} lectures|of ${specialty.lectures})`));
       assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'dark');
+      assert.deepEqual(await sharedUiColors(page), {
+        activeBackground: 'rgb(29, 78, 216)',
+        activeText: 'rgb(255, 255, 255)',
+        inactiveBackground: 'rgb(30, 41, 59)',
+        inactiveText: 'rgb(248, 250, 252)',
+        viewport: 'rgb(11, 17, 32)',
+      });
+      assert.equal(await sanitizedStudentTitle(page, '3D Interactive Sandbox 1'), 'Interactive Lab 1');
+      assert.equal(await sanitizedStudentTitle(page, 'Interactive 3D Anatomy & Pathology Sandboxes'), 'Interactive Anatomy & Pathology');
+      assert.equal(await sanitizedStudentTitle(page, 'Sandbox 17.1: Clinical Lab'), 'Clinical Lab');
       const topHeaderPdfLinks = await page.locator('#root header:visible').evaluateAll(headers => headers
         .filter(header => !header.closest('main'))
         .flatMap(header => [...header.querySelectorAll('a,button')])

@@ -121,9 +121,16 @@ async function tab(page, id) {
   return panel;
 }
 
+function studentFacingTitle(title) {
+  return title
+    .replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 async function exercise3D(page, lecture, representative) {
   const panel = await tab(page, 'lab3d');
-  await panel.getByRole('heading', { name: lecture.threeD.title, exact: true }).waitFor();
+  await panel.getByRole('heading', { name: studentFacingTitle(lecture.threeD.title), exact: true }).waitFor();
   const image = panel.getByRole('img', { name: lecture.threeD.accessibleSummary, exact: true });
   const canvas = image.locator('canvas');
   await canvas.waitFor();
@@ -186,7 +193,7 @@ async function sandboxes(page, lecture, representative) {
   const configs = [lecture.procedureFlow, lecture.clinicalCase, lecture.materialComparison, lecture.diagnosticPlanner];
   assert.equal(await panel.locator('section').count(), 4);
   for (const config of configs) {
-    await panel.getByRole('heading', { level: 3, name: config.title, exact: true }).waitFor();
+    await panel.getByRole('heading', { level: 3, name: studentFacingTitle(config.title), exact: true }).waitFor();
   }
   if (!representative) return;
   const flow = panel.locator('section[aria-labelledby="proc-flow-heading"]');
@@ -243,13 +250,13 @@ async function visuals(page, lecture) {
   assert.equal(lecture.visualComponents.length, 10);
   assert.equal(await panel.getByRole('article').count(), 10);
   for (const item of lecture.visualComponents) {
-    const card = panel.getByRole('article').filter({ has: page.getByRole('heading', { level: 3, name: item.title, exact: true }) });
+    const card = panel.getByRole('article').filter({ has: page.getByRole('heading', { level: 3, name: studentFacingTitle(item.title), exact: true }) });
     assert.equal(await card.count(), 1);
     assert.ok((await card.textContent()).length > item.title.length + 40, `${lecture.id}: ${item.title} has content`);
   }
   const item = lecture.visualComponents.find(item => item.kind === 'hotspot-diagram' && item.hotspots?.length > 1);
   if (item) {
-    const card = panel.getByRole('article').filter({ has: page.getByRole('heading', { name: item.title, exact: true }) });
+    const card = panel.getByRole('article').filter({ has: page.getByRole('heading', { name: studentFacingTitle(item.title), exact: true }) });
     const spot = item.hotspots[1];
     await card.getByRole('button', { name: `Inspect ${spot.label}`, exact: true }).click();
     await card.getByText(spot.detail, { exact: true }).waitFor();
@@ -258,7 +265,7 @@ async function visuals(page, lecture) {
 
 async function quiz(page, lecture) {
   const panel = await tab(page, 'assessment');
-  await panel.getByRole('heading', { name: 'Knowledge & 3D Application Check', exact: true }).waitFor();
+  await panel.getByRole('heading', { name: 'Knowledge & Application Check', exact: true }).waitFor();
   const questions = panel.locator('fieldset');
   assert.equal(lecture.quiz.length, 4);
   assert.equal(await questions.count(), 4);

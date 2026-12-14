@@ -16,6 +16,7 @@ const button = (scope, name) => scope.getByRole('button', { name, exact: true })
 const stored = (page, key) => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
 const text = (scope, value) => scope.getByText(value, { exact: true });
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const studentFacingTitle = value => value.replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
 
 async function metadata() {
   const { build } = createRequire(new URL('package.json', source))('esbuild');
@@ -142,7 +143,7 @@ async function renderedCanvas(page, lecture) {
 async function threeD(page, lecture, data) {
   await jump(page, 'Anatomical Landmark & Stress Explorer', 3);
   const canvas = await renderedCanvas(page, lecture);
-  const panel = scene(page, 3).locator(':scope > div').filter({ has: page.getByRole('heading', { name: lecture.sandbox3D.title, exact: true }) });
+  const panel = scene(page, 3).locator(':scope > div').filter({ has: page.getByRole('heading', { name: studentFacingTitle(lecture.sandbox3D.title), exact: true }) });
   const beforeDraws = await canvas.evaluate(element => window.__prosthoDraws.get(element));
   await button(panel, 'Occlusal Top').click();
   const ranges = panel.getByRole('slider');

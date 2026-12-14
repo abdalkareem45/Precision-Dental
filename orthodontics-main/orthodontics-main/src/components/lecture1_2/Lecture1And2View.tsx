@@ -26,8 +26,8 @@ import {
   Ruler
 } from 'lucide-react';
 
-export const Lecture1And2View: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<'flowchart' | 'history' | 'extraoral' | 'calipers' | 'smile' | 'intraoral' | 'consent'>('extraoral');
+export const Lecture1And2View: React.FC<{ lectureNumber: 1 | 2 }> = ({ lectureNumber }) => {
+  const [activeSection, setActiveSection] = useState<'flowchart' | 'history' | 'extraoral' | 'calipers' | 'smile' | 'intraoral' | 'consent'>(lectureNumber === 1 ? 'extraoral' : 'intraoral');
   
   // Interactive mini-simulators within Lecture 1 & 2
   const [selectedBodyBuild, setSelectedBodyBuild] = useState<BodyBuild>('mesomorphic');
@@ -46,10 +46,10 @@ export const Lecture1And2View: React.FC = () => {
               <span>·</span>
               <span>5th Year Curriculum</span>
               <span>·</span>
-              <span>Lectures 1 & 2</span>
+              <span>Lecture {lectureNumber}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white font-sans">
-              Orthodontic History & Clinical Examination in 3D
+              Lecture {lectureNumber}: {lectureNumber === 1 ? 'Orthodontic History & Clinical Examination' : 'Extraoral and Intraoral Examination'}
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
               Master the comprehensive diagnostic database: from personal case history to 3-dimensional clinical appraisal (anteroposterior, vertical, and transverse) with live cephalometric calipers and smile design tools.
@@ -63,7 +63,7 @@ export const Lecture1And2View: React.FC = () => {
             </div>
             <div className="glass-panel-subtle px-4 py-3 rounded-2xl border border-[#C9A24B]/30 text-center">
               <span className="block text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Anatomical</span>
-              <span className="text-base font-bold text-white">3D & 2D Suite</span>
+              <span className="text-base font-bold text-white">Interactive Clinical Tools</span>
             </div>
           </div>
         </div>
@@ -72,9 +72,9 @@ export const Lecture1And2View: React.FC = () => {
       {/* Sub-Navigation Pill Strip */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-white/10">
         {[
-          { id: 'extraoral', label: '1. 3D Profile Simulator', icon: Compass },
-          { id: 'calipers', label: '2. Cephalometric Calipers (2D)', icon: Ruler },
-          { id: 'smile', label: '3. Smile Aesthetics & Ratio (2D)', icon: Smile },
+          { id: 'extraoral', label: '1. Profile Simulator', icon: Compass },
+          { id: 'calipers', label: '2. Cephalometric Calipers', icon: Ruler },
+          { id: 'smile', label: '3. Smile Aesthetics & Ratio', icon: Smile },
           { id: 'history', label: '4. Patient Case History', icon: User },
           { id: 'flowchart', label: '5. Database Flowchart', icon: Layers },
           { id: 'intraoral', label: '6. Intraoral Examination', icon: CheckCircle2 },

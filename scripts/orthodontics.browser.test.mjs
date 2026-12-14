@@ -176,7 +176,7 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
           assert.equal(meta.sandboxes.filter(item => item.kind === '3D Sandbox').length, 1);
           assert.equal(meta.sandboxes.filter(item => item.kind === '2D Sandbox').length, 4);
           assert.equal(meta.sandboxes.length, 6);
-          const jumps = article.getByRole('navigation', { name: `Lecture ${lecture.number} sandbox jumps`, exact: true });
+          const jumps = article.getByRole('navigation', { name: `Lecture ${lecture.number} module navigation`, exact: true });
           assert.equal(await jumps.getByRole('button').count(), 6);
           for (const sandbox of meta.sandboxes) {
             const section = article.locator(`section[id="${sandbox.id}"]`);
@@ -220,8 +220,14 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
 
         for (const number of [1, 2, 3]) {
           await page.goto(`${subjectUrl}#lecture-${number}`, { waitUntil: 'domcontentloaded' });
-          const name = number === 3 ? 'Occlusion & Malocclusion Concepts' : 'Orthodontic History & Clinical Examination in 3D';
+          const name = number === 1 ? 'Lecture 1: Orthodontic History & Clinical Examination'
+            : number === 2 ? 'Lecture 2: Extraoral and Intraoral Examination'
+              : 'Occlusion & Malocclusion Concepts';
           await page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
+          if (number === 2) {
+            await page.getByRole('heading', { name: 'Intraoral Examination Protocol', exact: true }).waitFor();
+            assert.equal(await page.getByRole('heading', { name: 'Extraoral Craniofacial & Profile Appraisal', exact: true }).count(), 0);
+          }
           assert.equal(new URL(page.url()).hash, `#lecture-${number}`, 'Legacy deep link is preserved');
           assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${number} of 29`));
           await frames(page);

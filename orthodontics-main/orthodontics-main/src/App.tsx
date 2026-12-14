@@ -123,7 +123,7 @@ export default function App() {
         )}
 
         {activeTab === 'lecture1_2' && (
-          <Lecture1And2View />
+          <Lecture1And2View key={selectedCourseNumber} lectureNumber={selectedCourseNumber === 2 ? 2 : 1} />
         )}
 
         {activeTab === 'lecture3' && (

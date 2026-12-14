@@ -28,7 +28,7 @@ export const LECTURES_PART_1: LectureData[] = [
       },
     ],
     threeD: {
-      title: '3D FPD Span Deflection & Biomechanical Stress Sandbox',
+      title: 'FPD Span Deflection & Biomechanical Stress',
       subtitle: 'Law of Beam, Pier Fulcrum & Arch Curvature Force Simulator',
       educationalNote:
         'Educational model illustrating directional beam flexure and connector placement principles; not a validated patient FEA solver.',

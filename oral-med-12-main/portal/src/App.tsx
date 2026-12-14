@@ -85,6 +85,7 @@ function getLectureFromHash() {
 export default function App() {
   const [activeNumber, setActiveNumber] = useState<number | null>(getLectureFromHash);
   const [directoryOpen, setDirectoryOpen] = useState(() => getLectureFromHash() === null);
+  const [loadedLectureNumber, setLoadedLectureNumber] = useState<number | null>(null);
   const activeLecture = useMemo(
     () => LECTURE_TABS.find((lecture) => lecture.number === activeNumber) ?? LECTURE_TABS[0],
     [activeNumber],
@@ -94,6 +95,7 @@ export default function App() {
     const syncFromHash = () => {
       const number = getLectureFromHash();
       setActiveNumber(number);
+      setLoadedLectureNumber(null);
       setDirectoryOpen(number === null);
     };
     window.addEventListener('hashchange', syncFromHash);
@@ -112,6 +114,7 @@ export default function App() {
 
   const selectLecture = useCallback((number: number) => {
     setActiveNumber(number);
+    setLoadedLectureNumber(null);
     setDirectoryOpen(false);
     const hash = `#lecture-${number}`;
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
@@ -168,12 +171,21 @@ export default function App() {
           tabIndex={0}
         >
           {iframeSource ? (
-            <iframe
-              key={activeLecture.number}
-              title={`Lecture ${activeLecture.number}: ${activeLecture.title}`}
-              src={iframeSource}
-              allow="fullscreen"
-            />
+            <div className="lecture-frame">
+              <iframe
+                key={activeLecture.number}
+                title={`Lecture ${activeLecture.number}: ${activeLecture.title}`}
+                src={iframeSource}
+                allow="fullscreen"
+                onLoad={() => setLoadedLectureNumber(activeLecture.number)}
+              />
+              {loadedLectureNumber !== activeLecture.number && (
+                <div className="lecture-loading" role="status" aria-label="Loading lecture">
+                  <span className="lecture-loading-spinner" aria-hidden="true" />
+                  <span>Loading lecture…</span>
+                </div>
+              )}
+            </div>
           ) : (
             <section className="missing-source" role="status">
               <h2>Lecture 14 source unavailable</h2>

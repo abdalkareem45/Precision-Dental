@@ -68,3 +68,30 @@ test('Oral Medicine exposes only the 28 available lectures across all supplied r
   assert.equal(await page.locator('.pd-shell-unavailable').count(), 0, 'Removed Lecture 14 hashes return to the directory');
   assert.deepEqual(errors, [], 'Lecture navigation loads without browser errors');
 });
+
+test('Oral Medicine shows a dark loading state until a lecture iframe has loaded', { timeout: 60_000 }, async t => {
+  const server = await startPreviewServer();
+  let browser;
+  t.after(async () => {
+    try { await browser?.close(); } finally { await server.close(); }
+  });
+  browser = await chromium.launch({ ...browserOptions, timeout: 20_000 });
+  const page = await browser.newPage();
+  let continueFrameRequest;
+  const frameRequestPaused = new Promise(resolve => { continueFrameRequest = resolve; });
+  await page.route(/\/lecture-1-10\/index\.html\?embedded=1/, async route => {
+    await frameRequestPaused;
+    await route.continue();
+  });
+
+  await page.goto(`${server.origin}${previewPrefix}oral-med-12-main/index.html#lecture-1`, { waitUntil: 'domcontentloaded' });
+  const loading = page.getByRole('status', { name: 'Loading lecture' });
+  await loading.waitFor({ state: 'visible', timeout: 5_000 });
+  assert.equal(await loading.evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(10, 25, 47)');
+
+  continueFrameRequest();
+  await page.frameLocator('iframe').getByRole('heading', {
+    name: 'Introduction to Oral Medicine & Clinical History Taking',
+  }).waitFor();
+  await loading.waitFor({ state: 'hidden' });
+});

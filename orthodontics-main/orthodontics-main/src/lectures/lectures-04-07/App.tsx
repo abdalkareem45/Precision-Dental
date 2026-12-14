@@ -86,8 +86,8 @@ function LectureContent({ lectureId }: OrthodonticsLectureContentProps) {
             </ul>
           </div>
         </div>
-        <nav aria-label={`Lecture ${activeLecture.number} sandbox jumps`} className="mt-6 pt-4 border-t border-[#E6E8EC] flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-[#64748B] mr-1">Jump to sandbox:</span>
+        <nav aria-label={`Lecture ${activeLecture.number} module navigation`} className="mt-6 pt-4 border-t border-[#E6E8EC] flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-[#64748B] mr-1">Jump to module:</span>
           {activeLecture.sandboxes.map((sandbox) => (
             <button
               key={sandbox.id}

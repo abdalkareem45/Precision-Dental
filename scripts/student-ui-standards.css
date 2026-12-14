@@ -1,0 +1,126 @@
+:root {
+  --brand-royal-blue: #1d4ed8;
+  --brand-royal-blue-hover: #1e40af;
+  --student-viewport-background: #0b1120;
+  --student-loading-background: #0a192f;
+}
+
+html,
+body {
+  min-height: 100%;
+  height: auto;
+  overflow-y: auto !important;
+}
+
+body {
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+  height: auto;
+  overflow: visible !important;
+}
+
+#root > .h-screen {
+  min-height: 100vh;
+  height: auto !important;
+}
+
+#root > .overflow-hidden {
+  overflow-y: visible !important;
+}
+
+#root:empty {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background: var(--student-loading-background);
+}
+
+#root:empty::before {
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border: 3px solid rgb(248 250 252 / 30%);
+  border-top-color: var(--brand-royal-blue);
+  border-radius: 50%;
+  content: "";
+  animation: student-ui-spinner 0.8s linear infinite;
+}
+
+@keyframes student-ui-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#root canvas,
+#root :is(
+  [data-pd-viewport],
+  [data-viewport],
+  [data-canvas-viewport],
+  [class*="viewport"],
+  [class*="Viewport"]
+) {
+  background-color: var(--student-viewport-background) !important;
+}
+
+#root :is(
+  [data-callout],
+  [data-summary],
+  [role="note"],
+  [class*="callout"],
+  [class*="Callout"],
+  [class*="summary-card"],
+  [class*="SummaryCard"],
+  [class*="badge"],
+  [class*="Badge"]
+) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: auto !important;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  white-space: normal !important;
+}
+
+#root :is(button, [role="button"], [role="tab"], [role="option"])[aria-pressed="false"],
+#root :is(button, [role="button"], [role="tab"], [role="option"])[aria-selected="false"] {
+  border-color: #334155 !important;
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+#root :is(button, [role="button"], [role="tab"], [role="option"])[aria-pressed="true"],
+#root :is(button, [role="button"], [role="tab"], [role="option"])[aria-selected="true"],
+#root :is(button, [role="button"])[aria-current="page"],
+#root :is(button, [role="button"], [role="tab"], [role="option"])[data-selected="true"],
+#root :is(button, [role="button"], [role="tab"], [role="option"])[data-state="active"],
+#root :is(button, [role="button"], [role="tab"], [role="option"]).is-active,
+#root :is(button, [role="button"], [role="tab"], [role="option"]).active {
+  border-color: var(--brand-royal-blue) !important;
+  background-color: var(--brand-royal-blue) !important;
+  color: #fff !important;
+}
+
+#root :is(button, [role="button"], [role="tab"], [role="option"])[aria-pressed="true"]:hover:not(:disabled),
+#root :is(button, [role="button"], [role="tab"], [role="option"])[aria-selected="true"]:hover:not(:disabled),
+#root :is(button, [role="button"], [role="tab"], [role="option"])[data-selected="true"]:hover:not(:disabled),
+#root :is(button, [role="button"], [role="tab"], [role="option"])[data-state="active"]:hover:not(:disabled),
+#root :is(button, [role="button"], [role="tab"], [role="option"]).is-active:hover:not(:disabled),
+#root :is(button, [role="button"], [role="tab"], [role="option"]).active:hover:not(:disabled) {
+  border-color: var(--brand-royal-blue-hover) !important;
+  background-color: var(--brand-royal-blue-hover) !important;
+}
+
+#root :is(button, [role="button"], [role="tab"], [role="option"]):focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root:empty::before {
+    animation: none;
+  }
+}
