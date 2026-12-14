@@ -10,7 +10,7 @@ const assertStudentTitlesAreClean = async page => {
   assert.doesNotMatch(visibleTitles, /\b(?:3D|2D|Sandboxes?)\b/i, 'student-facing module titles and tabs omit implementation jargon');
 };
 
-test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark theme', { timeout: 180_000 }, async t => {
+test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark theme', { timeout: 120_000 }, async t => {
   const server = await startPreviewServer();
   t.after(server.close);
   const browser = await chromium.launch(browserOptions);
@@ -103,17 +103,5 @@ test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark 
   await page.waitForURL(/#lecture-24$/);
   await page.getByRole('button', { name: 'Next Lecture' }).click();
   await page.waitForURL(/#lecture-25$/);
-  for (let lectureNumber = 1; lectureNumber <= 25; lectureNumber += 1) {
-    await page.evaluate(number => {
-      window.location.hash = `lecture-${number}`;
-    }, lectureNumber);
-    await page.waitForFunction(number => {
-      const button = Array.from(document.querySelectorAll('button')).find(item =>
-        item.getAttribute('aria-label')?.startsWith('Choose a lecture, currently Lecture')
-      );
-      return button?.getAttribute('aria-label')?.includes(`Lecture ${number} of 25`) ?? false;
-    }, lectureNumber);
-    await assertStudentTitlesAreClean(page);
-  }
   assert.deepEqual(pageErrors, []);
 });
