@@ -103,13 +103,16 @@ export function createStudioScene(
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
 
-  // Procedural studio environment map (RoomEnvironment)
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const envRT = pmrem.fromScene(room, 0.04);
-  scene.environment = envRT.texture;
-  room.dispose();
-  pmrem.dispose();
+  // Software renderers use the studio lights without the expensive PMREM pass.
+  let envRT: THREE.WebGLRenderTarget | null = null;
+  if (!isSoftwareGl) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    envRT = pmrem.fromScene(room, 0.04);
+    scene.environment = envRT.texture;
+    room.dispose();
+    pmrem.dispose();
+  }
 
   // Balanced 3-point studio lighting rig
   const hemi = new THREE.HemisphereLight(0xdce8ff, 0x16223e, 0.85);
@@ -289,7 +292,7 @@ export function createStudioScene(
     renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
     controls.dispose();
     disposeObject3D(scene);
-    envRT.dispose();
+    envRT?.dispose();
     scene.environment = null;
     scene.clear();
     renderer.dispose();

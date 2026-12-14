@@ -133,7 +133,7 @@ async function waitForActivity(page, key, lectureId, field, id) {
 }
 
 async function changeRange(slider) {
-  await slider.scrollIntoViewIfNeeded();
+  await slider.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const before = await slider.inputValue();
   const destination = before === await slider.getAttribute('max') ? 'Home' : 'End';
   await slider.press(destination);
@@ -143,7 +143,11 @@ async function changeRange(slider) {
 async function renderedCanvas(page, label) {
   const canvas = section(page, 'lab-3d').locator('.endo-curriculum-viewport canvas');
   await canvas.waitFor();
-  await canvas.scrollIntoViewIfNeeded();
+  await canvas.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  assert.ok(await canvas.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    return bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.top < innerHeight;
+  }), `${label}: canvas has a visible render area`);
   // Count only draws to the default framebuffer, not offscreen environment-map setup.
   // No pixel readback, screenshots, animation sleeps, or software-GPU frame loops.
   await page.waitForFunction(() => {
@@ -224,7 +228,7 @@ async function studios(page, lecture, key) {
   assert.equal(await cards.count(), lecture.sandboxes2d.length, `${lecture.id}: both studios render`);
   for (let index = 0; index < lecture.sandboxes2d.length; index++) {
     const card = cards.nth(index);
-    await card.scrollIntoViewIfNeeded();
+    await card.evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
     assert.ok((await card.getByRole('heading', { level: 4 }).innerText()).length > 0);
     assert.ok((await card.innerText()).length > 100, `${lecture.id}: studio ${index + 1} has content`);
     if (lecture.id === 'lecture-3' && index === 1) {
@@ -438,8 +442,8 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
     assert.equal(await page.locator(`main a[href="#${id}"]`).count(), 1, `Overview links to ${id}`);
   }
   await noOverflow(page, 'Desktop overview');
-  await page.locator('[data-subject-lecture-card]').first().click();
-  await page.waitForURL(/#lecture-1$/);
+  await page.locator('[data-subject-lecture-card]').nth(1).click();
+  await page.waitForURL(/#lecture-2$/);
   await page.locator('[data-pd-open-drawer]').click();
   assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 13, 'Shared drawer includes all 13 numbered lectures');
   await page.locator('[data-pd-close-drawer]').click();
