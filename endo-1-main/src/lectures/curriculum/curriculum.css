@@ -4,30 +4,32 @@
   --pd-gold: #c9a24b;
   --pd-ivory: #faf8f3;
   --pd-marble: #e6e8ec;
-  --pd-bg: var(--pd-ivory);
-  --pd-surface: #fff;
-  --pd-surface-inset: var(--pd-ivory);
-  --pd-text: var(--pd-navy);
-  --pd-text-muted: rgb(11 31 77 / 72%);
-  --pd-accent: var(--pd-royal);
-  --pd-border: var(--pd-marble);
-  color-scheme: light;
+  --pd-bg: var(--pd-navy);
+  --pd-surface: var(--pd-navy);
+  --pd-surface-inset: #071433;
+  --pd-text: var(--pd-ivory);
+  --pd-text-muted: var(--pd-marble);
+  --pd-accent: var(--pd-gold);
+  --pd-border: rgb(230 232 236 / 16%);
+  color-scheme: dark;
   background: var(--pd-bg);
   color: var(--pd-text);
   font-family: 'Montserrat', system-ui, sans-serif;
   min-width: 0;
+  max-width: 1200px;
+  margin-inline: auto;
   width: 100%;
   overflow-wrap: anywhere;
 }
 
 .endo-curriculum[data-endo-theme='dark'] {
-  --pd-bg: #071536;
+  --pd-bg: #0b1f4d;
   --pd-surface: var(--pd-navy);
-  --pd-surface-inset: #08183d;
+  --pd-surface-inset: #071433;
   --pd-text: var(--pd-ivory);
-  --pd-text-muted: rgb(230 232 236 / 80%);
+  --pd-text-muted: var(--pd-marble);
   --pd-accent: var(--pd-gold);
-  --pd-border: rgb(201 162 75 / 28%);
+  --pd-border: rgb(230 232 236 / 16%);
   color-scheme: dark;
 }
 
@@ -40,15 +42,23 @@
 .endo-curriculum :is(button, a, input):focus-visible { outline: 2px solid var(--pd-gold); outline-offset: 3px; }
 .endo-curriculum button:not(:disabled) { cursor: pointer; }
 .endo-curriculum [data-curriculum-section] { scroll-margin-top: 1rem; }
-.endo-curriculum .endo-curriculum-workspace { max-width: 1440px; margin-inline: auto; padding: 1rem; }
+.endo-curriculum .endo-curriculum-workspace { width: 100%; max-width: 1200px; margin-inline: auto; padding: 1rem; }
 .endo-curriculum .endo-curriculum-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--pd-border); background: var(--pd-surface); }
 .endo-curriculum .endo-curriculum-toolbar :is(nav, div) { display: flex; flex-wrap: wrap; gap: .5rem; }
 .endo-curriculum .endo-curriculum-toolbar button { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--pd-border); border-radius: .5rem; padding: .5rem .75rem; font-size: .75rem; font-weight: 600; background: var(--pd-surface-inset); color: var(--pd-text); }
 .endo-curriculum .endo-curriculum-toolbar button:hover { border-color: var(--pd-gold); }
-.endo-curriculum .endo-curriculum-lab-overlay { position: absolute; inset: .75rem .75rem auto; display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .5rem; pointer-events: none; }
+.endo-curriculum .endo-curriculum-lab-stage { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "stage notes" "stage controls"; height: auto; min-height: 380px; background: radial-gradient(circle at 50% 42%, #162f6b 0%, #09183b 72%, #061029 100%); border: 1px solid var(--pd-border); border-radius: 12px; }
+.endo-curriculum .endo-curriculum-viewport { grid-area: stage; position: relative; width: 100%; min-height: 380px; height: 100%; background: transparent; }
+.endo-curriculum .endo-curriculum-lab-overlay { grid-area: notes; position: static; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: .75rem; padding: 1rem; background: #071433; border-left: 1px solid var(--pd-border); pointer-events: auto; }
 .endo-curriculum .endo-curriculum-lab-overlay > div { min-width: 0; max-width: 100%; }
-.endo-curriculum .endo-curriculum-dock { max-height: 56%; }
-.endo-curriculum .endo-curriculum-dock-content { min-height: 0; overflow-y: auto; }
+.endo-curriculum .endo-curriculum-dock { grid-area: controls; position: static; max-height: none; padding: 0 1rem 1rem; background: #071433; }
+.endo-curriculum .endo-curriculum-dock-content { width: 100%; max-width: none; max-height: none; min-height: 0; overflow-y: auto; background: #071433; border: 1px solid var(--pd-border); }
+.endo-curriculum .endo-reference-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.endo-curriculum svg text, .endo-curriculum svg tspan { fill: var(--pd-ivory); font-family: Montserrat, sans-serif; font-size: max(13px, .8125rem); font-weight: 600; }
+.endo-curriculum svg :is(text, tspan)[fill="#C9A24B" i], .endo-curriculum svg :is(text, tspan)[data-tone="measurement"], .endo-curriculum svg :is(text, tspan)[data-tone="angle"] { fill: var(--pd-gold); }
+.endo-curriculum svg :is(line, path, polyline)[stroke="#000" i], .endo-curriculum svg :is(line, path, polyline)[stroke="#000000" i], .endo-curriculum svg :is(line, path, polyline)[stroke="#0B1F4D" i], .endo-curriculum svg :is(line, path, polyline)[stroke="#1E293B" i], .endo-curriculum svg :is(line, path, polyline)[stroke="#334155" i] { stroke: var(--pd-marble); stroke-width: 1.5px; }
+.endo-curriculum :is([class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], [class~="text-xs"]) { font-size: max(13px, .8125rem) !important; line-height: 1.45 !important; }
+.endo-curriculum button { font-size: max(14px, .875rem); line-height: 1.45; }
 .endo-curriculum .endo-curriculum-dialog { width: calc(100% - 2rem); max-height: calc(100dvh - 2rem); }
 .endo-curriculum .endo-curriculum-dialog::backdrop { background: rgb(4 11 30 / 75%); }
 
@@ -61,11 +71,11 @@
   .endo-curriculum .endo-curriculum-workspace :is(.grid, .flex) > * { min-width: 0; }
   .endo-curriculum .endo-curriculum-workspace button { max-width: 100%; white-space: normal; }
   .endo-curriculum .endo-curriculum-workspace .flex:not(.flex-col) { flex-wrap: wrap; }
-  .endo-curriculum .endo-curriculum-lab-overlay { position: static; padding: .75rem; }
-  .endo-curriculum .endo-curriculum-lab-stage { height: auto; display: flex; flex-direction: column; }
-  .endo-curriculum .endo-curriculum-viewport { height: 340px; order: 1; flex: none; }
-  .endo-curriculum .endo-curriculum-dock { position: static; order: 2; max-height: 260px; margin-bottom: .75rem; }
+  .endo-curriculum .endo-curriculum-lab-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(380px, auto) auto; grid-template-areas: "notes" "stage" "controls"; }
+  .endo-curriculum .endo-curriculum-viewport { min-height: 380px; height: 380px; }
+  .endo-curriculum .endo-curriculum-dock { margin-bottom: .75rem; padding: .75rem; }
   .endo-curriculum .endo-curriculum-lab-overlay > div { width: 100%; }
+  .endo-curriculum .endo-reference-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .endo-curriculum *, .endo-curriculum *::before, .endo-curriculum *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

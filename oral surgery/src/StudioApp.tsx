@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  FileText,
   Menu,
   X,
   Box,
@@ -14,7 +13,6 @@ import { LECTURES_META } from './data/lecturesMeta';
 import { LectureId } from './types/lecture';
 import { PrecisionLogo } from './components/PrecisionLogo';
 import { LectureQuiz } from './components/LectureQuiz';
-import { BrandReferenceDrawer } from './components/BrandReferenceDrawer';
 
 // 14 Interactive 3D Sandboxes (2 per lecture)
 import { PainNerve3DSandbox, PainTMJ3DSandbox } from './components/three/sandboxes/PainThreeSandboxes';
@@ -115,7 +113,6 @@ export default function App() {
   );
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [brandDrawerOpen, setBrandDrawerOpen] = useState(false);
 
   useEffect(() => {
     const handleShellThemeChange = (event: Event) => {
@@ -203,9 +200,9 @@ export default function App() {
           >
             {[
               { label: 'Objectives', ref: objectivesRef, Icon: BookOpen },
-              { label: '3D Sandboxes (2)', ref: section3dRef, Icon: Box },
-              { label: '2D Labs (4)', ref: section2dRef, Icon: SlidersHorizontal },
-              { label: 'Clinical Quiz', ref: quizRef, Icon: HelpCircle },
+              { label: 'Clinical Anatomy & Pathology', ref: section3dRef, Icon: Box },
+              { label: 'Clinical Case & Diagnostic Labs', ref: section2dRef, Icon: SlidersHorizontal },
+              { label: 'Self-Assessment', ref: quizRef, Icon: HelpCircle },
             ].map(({ label, ref, Icon }) => (
               <button
                 key={label}
@@ -242,14 +239,6 @@ export default function App() {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => setBrandDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1B3A8C] dark:bg-[#C9A24B] text-white dark:text-[#0B1F4D] text-xs font-semibold hover:bg-[#0B1F4D] dark:hover:bg-[#E0BC68] transition-colors whitespace-nowrap shrink-0"
-            >
-              <FileText className="w-3.5 h-3.5 text-[#C9A24B] dark:text-[#0B1F4D]" />
-              <span>Brand &amp; PDFs</span>
-            </button>
 
             <button
               type="button"
@@ -339,15 +328,6 @@ export default function App() {
                 {activeLecture.summary}
               </p>
             </div>
-            <a
-              href={activeLecture.sourcePdfPath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#D5D9E2] dark:border-[#294485] bg-[#FAF8F3] dark:bg-[#122350] text-xs font-semibold text-[#0B1F4D] dark:text-[#FAF8F3] hover:bg-[#E6E8EC] dark:hover:bg-[#1B3A8C] transition-colors whitespace-nowrap shrink-0"
-            >
-              <FileText className="w-4 h-4 text-[#1B3A8C] dark:text-[#C9A24B]" />
-              <span>Open Source PDF</span>
-            </a>
           </div>
 
           <div className="mt-5 pt-4 border-t border-[#E6E8EC] dark:border-[#1E356B]">
@@ -370,15 +350,15 @@ export default function App() {
           </div>
         </section>
 
-        {/* Section 1: 2 Interactive 3D Sandboxes */}
+        {/* Section 1: Clinical Anatomy & Pathology */}
         <section ref={section3dRef} className="space-y-5 scroll-mt-32">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#C9A24B]">
-                Spatial Anatomical Simulation
+                Clinical Anatomy &amp; Pathology
               </div>
               <h2 className="text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                Interactive 3D Sandboxes
+                Clinical Anatomy &amp; Pathology
               </h2>
             </div>
             <div className="text-xs text-[#475569] dark:text-[#94A3B8]">
@@ -432,19 +412,19 @@ export default function App() {
           </div>
         </section>
 
-        {/* Section 2: 4 Interactive 2D Sandboxes & Visual Labs */}
+        {/* Section 2: Clinical Case & Diagnostic Labs */}
         <section ref={section2dRef} className="space-y-5 scroll-mt-32">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#C9A24B]">
-                Visual Diagnostic &amp; Surgical Workbenches
+                Clinical Case Studies &amp; Diagnostic Workflows
               </div>
               <h2 className="text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                Interactive 2D Sandboxes &amp; Visual Demos
+                Clinical Case &amp; Diagnostic Labs
               </h2>
             </div>
             <div className="text-xs text-[#475569] dark:text-[#94A3B8]">
-              4 hands-on visual modules grounded in Lecture {activeLecture.number}
+              Explore diagnostic pathways, surgical classifications, and interactive clinical scenarios.
             </div>
           </div>
 
@@ -510,23 +490,10 @@ export default function App() {
 
         {/* Section 3: Clinical Knowledge Check */}
         <div ref={quizRef} className="scroll-mt-32">
-          <LectureQuiz lectureTitle={activeLecture.title} questions={activeLecture.quiz} />
+          <LectureQuiz lectureTitle={activeLecture.title} lectureNumber={activeLecture.number} questions={activeLecture.quiz} />
         </div>
       </main>
 
-      {/* Educational Footer & Safeguard Disclaimer */}
-      <footer className="border-t border-[#D5D9E2] dark:border-[#1E356B] bg-[#E6E8EC]/55 dark:bg-[#0B1633] mt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 text-xs text-[#334155] dark:text-[#94A3B8] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <strong className="text-[#0B1F4D] dark:text-[#FAF8F3]">Precision Dental · Oral Surgery</strong> · Precision in Every Smile
-          </div>
-          <div className="max-w-2xl">
-            Educational Use Notice: Simplified anatomical &amp; clinical sandboxes reflect the supplied dental lecture PDFs for undergraduate study only; they are not clinically validated decision tools and require qualified clinical supervision.
-          </div>
-        </div>
-      </footer>
-
-      <BrandReferenceDrawer open={brandDrawerOpen} onClose={() => setBrandDrawerOpen(false)} />
     </div>
   );
 }

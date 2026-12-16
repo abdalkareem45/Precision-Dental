@@ -51,8 +51,8 @@ export function ProgressOverviewModal({ isOpen, onClose, progress, onResetAll }:
       </div>
       <div className="p-4 space-y-4">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono-tabular" aria-label="Curriculum totals">
-          <div>3D Labs: <strong>{total3d}/21</strong></div>
-          <div>2D Studios: <strong>{total2d}/14</strong></div>
+          <div>Clinical topics &amp; cases: <strong>{total3d}/21</strong></div>
+          <div>Clinical case labs: <strong>{total2d}/14</strong></div>
           <div>Cases: <strong>{totalCases}/{LECTURES.reduce((n, l) => n + LECTURE_CASES[l.id].length, 0)}</strong></div>
           <div>Quiz Points: <strong>{totalScore}/{totalQuestions}</strong></div>
         </div>
@@ -63,16 +63,16 @@ export function ProgressOverviewModal({ isOpen, onClose, progress, onResetAll }:
             return <li key={lecture.id} className="rounded-xl border border-[var(--pd-border)] bg-[var(--pd-surface-inset)] p-3">
               <div className="flex items-center gap-2 text-sm font-bold">
                 {lecture.lectureNumberLabel}: {lecture.title}
-                {complete && <CheckCircle2 size={16} className="shrink-0 text-emerald-500" aria-label="All activities complete with a full quiz score" />}
+                {complete && <CheckCircle2 size={16} className="shrink-0 text-[#C9A24B]" aria-label="All activities complete with a full quiz score" />}
               </div>
               <div className="text-xs font-mono-tabular text-[var(--pd-text-muted)] mt-1">
-                3D {p.explored3dIds.length}/3 · 2D {p.completed2dIds.length}/{lecture.sandboxes2d.length} · Cases {p.completedCaseIds.length}/{LECTURE_CASES[lecture.id].length} · Quiz {p.quizBestScore === null ? 'Not attempted' : `${p.quizBestScore}/${p.quizTotalQuestions}`}
+                Clinical topics &amp; cases {p.explored3dIds.length}/3 · Clinical case labs {p.completed2dIds.length}/{lecture.sandboxes2d.length} · Cases {p.completedCaseIds.length}/{LECTURE_CASES[lecture.id].length} · Quiz {p.quizBestScore === null ? 'Not attempted' : `${p.quizBestScore}/${p.quizTotalQuestions}`}
               </div>
             </li>;
           })}
         </ul>
-        <p className="text-xs text-[var(--pd-text-muted)]">Use the app’s lecture navigation to change lectures. Labs and studios count only after interaction; cases require the optimal decision. A completion check requires all activities and a full quiz score.</p>
-        <button type="button" onClick={onResetAll} className="inline-flex items-center gap-2 rounded-lg border border-rose-400 p-2 text-xs font-semibold text-[var(--pd-text)]"><RotateCcw size={16} /> Reset Curriculum Progress</button>
+        <p className="text-sm text-[var(--pd-text-muted)]">Use the app’s lecture navigation to change lectures. Clinical case labs count only after interaction; cases require the optimal decision. A completion check requires all activities and a full quiz score.</p>
+        <button type="button" onClick={onResetAll} className="inline-flex items-center gap-2 rounded-lg border border-[#D97757] bg-[#2B171B] p-2 text-sm font-semibold text-[#F2B69F]"><RotateCcw size={16} /> Reset Curriculum Progress</button>
       </div>
     </dialog>
   );

@@ -17,6 +17,8 @@ export function LectureScaffold({
 }: LectureScaffoldProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [objectivesOpen, setObjectivesOpen] = useState(false);
+  const lectureLabel = String(meta.lectureNumber).replace(/^Lecture\s*/i, '').replace(/^([1-9])/, '0$1').toUpperCase();
 
   const answeredCount = Object.keys(answers).length;
   const totalQuestions = meta.quiz.length;
@@ -52,21 +54,13 @@ export function LectureScaffold({
       id={`panel-${meta.id}`}
       role="tabpanel"
       aria-labelledby={`tab-${meta.id}`}
-      className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8"
+      className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8"
     >
       {/* Hero Banner */}
       <header className="rounded-2xl border border-[#E6E8EC] dark:border-[#1E3A7A] bg-white dark:bg-[#0B1F4D] p-5 sm:p-7 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
           <div className="space-y-2.5 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#1B3A8C] dark:text-[#DFB85E]">
-              <span className="font-mono-tabular uppercase tracking-wider">{meta.lectureNumber}</span>
-              <span aria-hidden="true" className="text-[#C9A24B]">·</span>
-              <span>{meta.lecturer}</span>
-              <span aria-hidden="true" className="text-[#C9A24B]">·</span>
-              <span className="text-[#4B5873] dark:text-[#A9B8D8] font-normal">
-                Source: {meta.sourceFile}
-              </span>
-            </div>
+            <p className="m-0 text-xs font-bold tracking-[0.12em] text-[#C9A24B]">5TH-YEAR CURRICULUM • ORAL MEDICINE • LECTURE {lectureLabel}</p>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1F4D] dark:text-[#FAF8F3]">
               {meta.title}
@@ -77,45 +71,34 @@ export function LectureScaffold({
             </p>
           </div>
 
-          {/* Quick Jump Controls */}
-          <div className="flex flex-wrap lg:flex-col gap-2 shrink-0">
+          <div className="flex flex-wrap gap-2 shrink-0">
             <button
               type="button"
               onClick={() => jumpTo(`${meta.id}-3d`)}
-              className="min-h-[44px] px-4 rounded-xl bg-[#1B3A8C] text-[#FAF8F3] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer touch-manipulation hover:opacity-90"
+              className="min-h-[44px] px-4 rounded-xl bg-[#C9A24B] text-[#0B1F4D] text-sm font-bold flex items-center justify-center gap-2 cursor-pointer touch-manipulation hover:bg-[#D9B664]"
             >
-              <Layers className="w-4 h-4 text-[#DFB85E]" />
-              <span>3D Sandboxes (2)</span>
+              <Layers className="w-4 h-4" />
+              <span>Clinical Anatomy &amp; Pathology</span>
             </button>
             <button
               type="button"
               onClick={() => jumpTo(`${meta.id}-2d`)}
-              className="min-h-[44px] px-4 rounded-xl border border-[#C9A24B] bg-[#FAF8F3] dark:bg-[#071330] text-[#0B1F4D] dark:text-[#FAF8F3] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer touch-manipulation hover:bg-[#C9A24B]/15"
+              className="min-h-[44px] px-4 rounded-xl border border-[#C9A24B] bg-[#071433] text-[#FAF8F3] text-sm font-bold flex items-center justify-center gap-2 cursor-pointer touch-manipulation hover:bg-[#1B3A8C]"
             >
               <BookOpen className="w-4 h-4 text-[#C9A24B]" />
-              <span>2D Interactive Labs (4)</span>
+              <span>Clinical Case &amp; Diagnostic Labs</span>
             </button>
-            <button
-              type="button"
-              onClick={() => jumpTo(`${meta.id}-quiz`)}
-              className="min-h-[44px] px-4 rounded-xl border border-[#E6E8EC] dark:border-[#1E3A7A] text-[#0F1B33] dark:text-[#E2E8F0] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer touch-manipulation hover:border-[#C9A24B]"
-            >
-              <HelpCircle className="w-4 h-4 text-[#C9A24B]" />
-              <span>Knowledge Check</span>
-            </button>
+            <button type="button" onClick={() => setObjectivesOpen((open) => !open)} aria-expanded={objectivesOpen} className="min-h-[44px] px-4 rounded-xl border border-[#E6E8EC]/20 bg-[#071433] text-[#FAF8F3] text-sm font-bold flex items-center gap-2 hover:border-[#1B3A8C]">Learning Objectives {objectivesOpen ? '⌃' : '⌄'}</button>
           </div>
         </div>
 
         {/* Learning Objectives Strip */}
-        <div className="mt-5 pt-5 border-t border-[#E6E8EC] dark:border-[#1E3A7A]">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFB85E] mb-3">
-            Learning Objectives
-          </h2>
+        {objectivesOpen && <div className="mt-5 pt-5 border-t border-[#E6E8EC]/20">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {meta.objectives.map((obj, i) => (
               <div
                 key={obj}
-                className="rounded-xl bg-[#FAF8F3] dark:bg-[#071330] border border-[#E6E8EC] dark:border-[#1E3A7A] p-3 text-xs text-[#0F1B33] dark:text-[#E2E8F0] leading-relaxed"
+                className="rounded-xl bg-[#071433] border border-[#E6E8EC]/16 p-3 text-sm text-[#E6E8EC] leading-relaxed"
               >
                 <span className="font-mono-tabular font-bold text-[#C9A24B] mr-1.5">
                   0{i + 1}
@@ -124,30 +107,30 @@ export function LectureScaffold({
               </div>
             ))}
           </div>
-        </div>
+        </div>}
       </header>
 
-      {/* 3D Interactive Sandboxes Section */}
+      {/* Clinical Anatomy & Pathology */}
       <div id={`${meta.id}-3d`} className="space-y-6 scroll-mt-24">
         <div className="flex items-baseline justify-between gap-4 border-b border-[#E6E8EC] dark:border-[#1E3A7A] pb-2">
           <h2 className="text-lg sm:text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-            3D Spatial Sandboxes
+            Clinical Anatomy &amp; Pathology
           </h2>
           <span className="text-xs font-semibold text-[#1B3A8C] dark:text-[#DFB85E]">
-            Interactive WebGL Models · Rotate &amp; Inspect
+            Examine anatomical structures, tissue planes, and pathology models.
           </span>
         </div>
         <div className="space-y-6">{sandboxes3d}</div>
       </div>
 
-      {/* 2D Interactive Sandboxes Section */}
+      {/* Clinical Case & Diagnostic Labs */}
       <div id={`${meta.id}-2d`} className="space-y-6 scroll-mt-24">
         <div className="flex items-baseline justify-between gap-4 border-b border-[#E6E8EC] dark:border-[#1E3A7A] pb-2">
           <h2 className="text-lg sm:text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-            2D Interactive Clinical Labs
+            Clinical Case &amp; Diagnostic Labs
           </h2>
           <span className="text-xs font-semibold text-[#C9A24B]">
-            Visual Explorers · Simulators · Decision Trees
+            Explore diagnostic pathways, clinical tables, and interactive scenarios.
           </span>
         </div>
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">{sandboxes2d}</div>
@@ -156,27 +139,26 @@ export function LectureScaffold({
       {/* Knowledge Check Section */}
       <section
         id={`${meta.id}-quiz`}
-        className="scroll-mt-24 rounded-2xl border border-[#E6E8EC] dark:border-[#1E3A7A] bg-white dark:bg-[#0B1F4D] p-5 sm:p-6 shadow-sm space-y-5"
+        data-lab-card
+        data-quiz-section
+        className="quiz-section mx-auto w-full max-w-[1200px] scroll-mt-24 rounded-2xl border border-[#E6E8EC]/16 bg-[#0B1F4D] p-5 sm:p-6 shadow-sm space-y-5"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E6E8EC] dark:border-[#1E3A7A] pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E6E8EC]/20 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-              Lecture Knowledge Check
-            </h2>
-            <p className="text-xs text-[#4B5873] dark:text-[#CBD5E1] mt-0.5">
-              Self-assessment for concept reinforcement only (does not replace clinical supervision).
-            </p>
+            <p className="m-0 text-xs font-bold tracking-[0.12em] text-[#C9A24B]">SELF-ASSESSMENT • LECTURE {lectureLabel} • {answeredCount}/{totalQuestions} ANSWERED</p>
+            <h2 className="text-lg font-bold text-[#FAF8F3]">Clinical Concept Check</h2>
+            <p className="text-sm text-[#E6E8EC] mt-0.5">{totalQuestions} clinical questions</p>
           </div>
           <div className="flex items-center gap-3">
             {submitted && (
-              <span className="font-mono-tabular text-sm font-bold text-[#1B3A8C] dark:text-[#DFB85E]">
+              <span className="font-mono-tabular text-sm font-bold text-[#C9A24B]">
                 Score: {score}/{totalQuestions} ({pct}%)
               </span>
             )}
             <button
               type="button"
               onClick={handleResetQuiz}
-              className="min-h-[40px] px-3 rounded-xl border border-[#E6E8EC] dark:border-[#1E3A7A] text-xs font-semibold text-[#0F1B33] dark:text-[#FAF8F3] flex items-center gap-1.5 cursor-pointer touch-manipulation hover:border-[#C9A24B]"
+              className="min-h-[44px] px-3 rounded-xl border border-[#C9A24B] bg-[#071433] text-sm font-bold text-[#C9A24B] flex items-center gap-1.5 cursor-pointer touch-manipulation hover:bg-[#1B3A8C]"
             >
               <RotateCcw className="w-3.5 h-3.5 text-[#C9A24B]" />
               <span>Reset Quiz</span>
@@ -191,9 +173,9 @@ export function LectureScaffold({
             return (
               <div
                 key={q.id}
-                className="rounded-xl border border-[#E6E8EC] dark:border-[#1E3A7A] bg-[#FAF8F3] dark:bg-[#071330] p-4 space-y-3"
+                className="rounded-xl border border-[rgba(230,232,236,0.16)] bg-[#071433] p-4 space-y-3"
               >
-                <p className="text-sm font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
+                <p className="text-sm font-bold text-[#FAF8F3]">
                   <span className="font-mono-tabular text-[#C9A24B] mr-1.5">Q{qIdx + 1}.</span>
                   {q.prompt}
                 </p>
@@ -203,34 +185,35 @@ export function LectureScaffold({
                     const selected = picked === opt.id;
                     const optCorrect = opt.id === q.correctOptionId;
                     let cls =
-                      'border-[#E6E8EC] dark:border-[#1E3A7A] bg-white dark:bg-[#0B1F4D] text-[#0F1B33] dark:text-[#E2E8F0]';
+                      'border-[rgba(230,232,236,0.22)] bg-[#071433] text-[#FAF8F3] hover:border-[#1B3A8C] hover:bg-[#1B3A8C]';
                     if (submitted) {
                       if (optCorrect) {
                         cls =
-                          'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200';
+                          'border-[#C9A24B] bg-[#071433] text-[#FAF8F3]';
                       } else if (selected && !optCorrect) {
                         cls =
-                          'border-rose-600 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200';
+                          'border-[#D97757] bg-[#2B171B] text-[#F2B69F]';
                       }
                     } else if (selected) {
                       cls =
-                        'border-[#1B3A8C] dark:border-[#C9A24B] bg-[#1B3A8C]/10 dark:bg-[#C9A24B]/20 text-[#0B1F4D] dark:text-[#FAF8F3]';
+                        'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D] font-bold';
                     }
 
                     return (
                       <button
                         key={opt.id}
                         type="button"
+                        aria-pressed={selected}
                         disabled={submitted}
                         onClick={() => handleSelectOption(q.id, opt.id)}
-                        className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-[13px] font-medium transition-colors flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default touch-manipulation ${cls}`}
+                        className={`w-full min-w-0 min-h-[44px] px-3.5 py-2.5 rounded-xl border text-left text-sm font-medium transition-colors flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default touch-manipulation ${cls}`}
                       >
                         <span>{opt.text}</span>
                         {submitted && optCorrect && (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[#C9A24B] shrink-0" />
                         )}
                         {submitted && selected && !optCorrect && (
-                          <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                          <XCircle className="w-4 h-4 text-[#D97757] shrink-0" />
                         )}
                       </button>
                     );
@@ -238,12 +221,12 @@ export function LectureScaffold({
                 </div>
 
                 {submitted && (
-                  <p className="text-xs leading-relaxed pt-1 text-[#4B5873] dark:text-[#CBD5E1]">
+                  <p className="text-sm leading-relaxed pt-1 text-[#E6E8EC]">
                     <span
                       className={`font-bold mr-1 ${
                         isCorrect
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-rose-700 dark:text-rose-400'
+                          ? 'text-[#C9A24B]'
+                          : 'text-[#D97757]'
                       }`}
                     >
                       {isCorrect ? 'Correct:' : 'Review:'}
@@ -258,14 +241,14 @@ export function LectureScaffold({
 
         {!submitted && (
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <span className="text-xs text-[#4B5873] dark:text-[#CBD5E1]">
+            <span className="text-sm text-[#E6E8EC]">
               Answered {answeredCount} of {totalQuestions} questions
             </span>
             <button
               type="button"
               disabled={answeredCount < totalQuestions}
               onClick={handleSubmitQuiz}
-              className="min-h-[44px] px-5 rounded-xl bg-[#1B3A8C] text-[#FAF8F3] text-xs font-bold disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed touch-manipulation"
+              className="min-h-[44px] px-5 rounded-xl bg-[#C9A24B] text-[#0B1F4D] text-sm font-bold disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed touch-manipulation"
             >
               Check Answers
             </button>
@@ -273,26 +256,6 @@ export function LectureScaffold({
         )}
       </section>
 
-      {/* References & Clinical Limitations Footer */}
-      <footer className="rounded-2xl border border-[#E6E8EC] dark:border-[#1E3A7A] bg-white dark:bg-[#0B1F4D] p-5 text-xs text-[#4B5873] dark:text-[#CBD5E1] space-y-2">
-        <div className="font-bold text-[#0B1F4D] dark:text-[#FAF8F3] uppercase tracking-wider">
-          References &amp; Educational Limitations
-        </div>
-        <ul className="list-disc pl-5 space-y-1">
-          {meta.references.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-        {meta.limitationsNote && (
-          <p className="pt-1 text-[#1B3A8C] dark:text-[#DFB85E] font-medium">
-            Source Note: {meta.limitationsNote}
-          </p>
-        )}
-        <p className="pt-1">
-          Educational models simplify anatomical geometry and disease timelines for learning. Verify
-          clinical diagnosis, laboratory cutoffs, and prescriptions with qualified faculty.
-        </p>
-      </footer>
     </article>
   );
 }

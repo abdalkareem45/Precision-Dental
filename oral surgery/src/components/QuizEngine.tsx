@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, SectionTitle } from './UI';
+import { Card } from './UI';
 
 const QUIZ = [
   { q:'Which is the most common site of mandibular fracture?', options:['Angle','Condyle','Body','Symphysis / Parasymphysis'], answer:1,
@@ -14,7 +14,7 @@ const QUIZ = [
     explain:'The condyle is the most common paediatric mandibular fracture site (40–70%) and is a primary growth centre.' },
 ];
 
-export const QuizEngine: React.FC<{ onFinish?: (score: number) => void }> = ({ onFinish }) => {
+export const QuizEngine: React.FC<{ lectureNumber: number; onFinish?: (score: number) => void }> = ({ lectureNumber, onFinish }) => {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [locked, setLocked] = useState(false);
@@ -23,6 +23,7 @@ export const QuizEngine: React.FC<{ onFinish?: (score: number) => void }> = ({ o
 
   const q = QUIZ[idx];
   const score = answers.filter((a) => a.correct).length;
+  const answeredCount = Math.min(QUIZ.length, idx + (picked === null ? 0 : 1));
   const choose = (i: number) => { if (!locked) setPicked(i); };
   const lock = () => {
     if (picked === null || locked) return;
@@ -43,17 +44,20 @@ export const QuizEngine: React.FC<{ onFinish?: (score: number) => void }> = ({ o
     const pct = Math.round((score / QUIZ.length) * 100);
     const perfect = score === QUIZ.length;
     return (
-      <div className="anim-in space-y-6">
-        <SectionTitle eyebrow="Interactive" title="Quiz Complete" />
+      <div className="quiz-section mx-auto w-full max-w-[1200px] anim-in space-y-6">
+        <div className="text-center">
+          <p className="m-0 text-xs font-bold tracking-[0.12em] text-[#C9A24B]">SELF-ASSESSMENT • LECTURE {String(lectureNumber).padStart(2, '0')} • {QUIZ.length}/{QUIZ.length} ANSWERED</p>
+          <h2 className="mt-2 text-2xl font-extrabold text-[#FAF8F3]">Clinical Concept Check</h2>
+        </div>
         <Card className="p-8 md:p-12 text-center">
           <div className={`mx-auto w-28 h-28 rounded-full flex items-center justify-center text-4xl font-extrabold ${
-            perfect ? 'bg-[#C9A24B] text-white pulse-gold' : 'bg-[#1B3A8C] text-white'
+            perfect ? 'bg-[#C9A24B] text-[#0B1F4D] pulse-gold' : 'bg-[#071433] text-[#FAF8F3]'
           }`}>{pct}%</div>
-          <h3 className="mt-6 font-extrabold text-2xl text-[#0B1F4D]">
+          <h3 className="mt-6 font-extrabold text-2xl text-[#FAF8F3]">
             {perfect ? 'Outstanding — flawless.' : pct >= 60 ? 'Solid work.' : 'Keep revising.'}
           </h3>
-          <p className="mt-2 text-slate-500 text-sm">
-            You answered <strong className="text-[#0B1F4D]">{score}</strong> of <strong className="text-[#0B1F4D]">{QUIZ.length}</strong> questions correctly.
+          <p className="mt-2 text-[#E6E8EC] text-sm">
+            You answered <strong className="text-[#C9A24B]">{score}</strong> of <strong className="text-[#FAF8F3]">{QUIZ.length}</strong> questions correctly.
           </p>
           <div className="mt-8 grid sm:grid-cols-5 gap-2 max-w-lg mx-auto">
             {QUIZ.map((_, i) => {
@@ -61,15 +65,15 @@ export const QuizEngine: React.FC<{ onFinish?: (score: number) => void }> = ({ o
               const ok = a && a.correct;
               return (
                 <div key={i} className={`rounded-xl py-3 text-xs font-extrabold border ${
-                  ok ? 'bg-[#C9A24B]/15 border-[#C9A24B] text-[#8a6c25]' : 'bg-rose-50 border-rose-200 text-rose-600'
+                  ok ? 'bg-[#071433] border-[#C9A24B] text-[#FAF8F3]' : 'bg-[#2B171B] border-[#D97757] text-[#F2B69F]'
                 }`}>
                   Q{i + 1}<div className="text-[10px] mt-0.5">{ok ? '✓' : '✕'}</div>
                 </div>
               );
             })}
           </div>
-          <button onClick={restart} className="mt-8 px-7 py-3.5 rounded-xl bg-[#1B3A8C] text-white font-bold text-sm hover:bg-[#0B1F4D] transition-colors shadow-[0_6px_24px_-8px_rgba(11,31,77,0.18)]">
-            Retake Quiz
+          <button onClick={restart} className="mt-8 px-7 py-3.5 rounded-xl border border-[#C9A24B] bg-[#071433] text-[#C9A24B] font-bold text-sm hover:bg-[#1B3A8C] transition-colors">
+            Reset Quiz
           </button>
         </Card>
       </div>
@@ -77,68 +81,74 @@ export const QuizEngine: React.FC<{ onFinish?: (score: number) => void }> = ({ o
   }
 
   return (
-    <div className="anim-in space-y-6">
-      <SectionTitle eyebrow="Interactive" title="End-of-Module Quiz"
-        subtitle="Five questions covering the entire lecture. Correct answers are highlighted in Precision Gold." />
-      <Card className="p-6 md:p-8">
+    <div className="quiz-section mx-auto w-full max-w-[1200px] anim-in space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="m-0 text-xs font-bold tracking-[0.12em] text-[#C9A24B]">SELF-ASSESSMENT • LECTURE {String(lectureNumber).padStart(2, '0')} • {answeredCount}/{QUIZ.length} ANSWERED</p>
+          <h2 className="mt-2 text-2xl font-extrabold text-[#FAF8F3]">Clinical Concept Check</h2>
+        </div>
+        <button type="button" onClick={restart} className="rounded-lg border border-[#C9A24B] bg-[#071433] px-4 py-2 text-sm font-bold text-[#C9A24B] hover:bg-[#1B3A8C]">Reset Quiz</button>
+      </div>
+      <Card className="lab-card p-6 md:p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="flex-1 h-2 rounded-full bg-[#E6E8EC] overflow-hidden">
             <div className="h-full bg-[#C9A24B] rounded-full transition-all duration-500"
               style={{ width: `${((idx + (locked ? 1 : 0)) / QUIZ.length) * 100}%` }} />
           </div>
-          <span className="text-[11px] font-bold text-slate-400 whitespace-nowrap">{idx + 1} / {QUIZ.length}</span>
+          <span className="text-sm font-bold text-[#E6E8EC] whitespace-nowrap">{idx + 1} / {QUIZ.length}</span>
         </div>
-        <h3 className="font-extrabold text-lg md:text-xl text-[#0B1F4D] leading-snug">{q.q}</h3>
+        <h3 className="font-extrabold text-lg md:text-xl text-[#FAF8F3] leading-snug">{q.q}</h3>
         <div className="mt-5 space-y-2.5">
           {q.options.map((opt, i) => {
             const isPicked = picked === i;
             const isAnswer = i === q.answer;
-            let cls = 'border-[#E6E8EC] bg-white hover:border-[#1B3A8C] hover:bg-[#1B3A8C]/5';
-            if (!locked && isPicked) cls = 'border-[#1B3A8C] bg-[#1B3A8C]/10 ring-1 ring-[#1B3A8C]/40';
-            if (locked && isAnswer) cls = 'border-[#C9A24B] bg-[#C9A24B]/15 ring-2 ring-[#C9A24B]';
-            if (locked && isPicked && !isAnswer) cls = 'border-rose-300 bg-rose-50 ring-1 ring-rose-200';
+            let cls = 'border-[rgba(230,232,236,0.22)] bg-[#071433] text-[#FAF8F3] hover:border-[#1B3A8C] hover:bg-[#1B3A8C]';
+            if (!locked && isPicked) cls = 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D] font-bold ring-1 ring-[#C9A24B]/40';
+            if (locked && isAnswer) cls = 'border-[#C9A24B] bg-[#071433] text-[#FAF8F3] ring-2 ring-[#C9A24B]';
+            if (locked && isPicked && !isAnswer) cls = 'border-[#D97757] bg-[#2B171B] text-[#F2B69F] ring-1 ring-[#D97757]/40';
             return (
-              <button key={i} onClick={() => choose(i)} disabled={locked}
-                className={`w-full text-left rounded-xl border px-4 py-3.5 flex items-center gap-3 transition-all ${cls} ${locked ? 'cursor-default' : 'cursor-pointer'}`}>
-                <span className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[12px] font-extrabold ${
-                  locked && isAnswer ? 'bg-[#C9A24B] text-white'
-                  : locked && isPicked ? 'bg-rose-500 text-white'
-                  : isPicked ? 'bg-[#1B3A8C] text-white'
-                  : 'bg-[#E6E8EC] text-slate-500'
+              <button key={i} type="button" aria-pressed={isPicked} onClick={() => choose(i)} disabled={locked}
+                className={`w-full min-w-0 text-left rounded-xl border px-4 py-3.5 text-sm flex items-center gap-3 transition-all ${cls} ${locked ? 'cursor-default' : 'cursor-pointer'}`}>
+                <span className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-sm font-extrabold ${
+                  locked && isAnswer ? 'bg-[#C9A24B] text-[#0B1F4D]'
+                  : locked && isPicked ? 'bg-[#D97757] text-[#0B1F4D]'
+                  : isPicked ? 'bg-[#C9A24B] text-[#0B1F4D]'
+                  : 'bg-[#0B1F4D] text-[#E6E8EC]'
                 }`}>{String.fromCharCode(65 + i)}</span>
-                <span className="text-[14px] font-semibold text-[#0B1F4D]">{opt}</span>
-                {locked && isAnswer && <span className="ml-auto text-[11px] font-extrabold text-[#8a6c25]">✓</span>}
-                {locked && isPicked && !isAnswer && <span className="ml-auto text-[11px] font-extrabold text-rose-600">✕</span>}
+                <span className="text-sm font-semibold text-[#FAF8F3]">{opt}</span>
+                {locked && isAnswer && <span className="ml-auto text-sm font-extrabold text-[#C9A24B]">✓</span>}
+                {locked && isPicked && !isAnswer && <span className="ml-auto text-sm font-extrabold text-[#D97757]">✕</span>}
               </button>
             );
           })}
         </div>
         {locked && (
           <div className={`mt-5 rounded-2xl border p-5 anim-in ${
-            picked === q.answer ? 'border-[#C9A24B] bg-[#C9A24B]/10' : 'border-[#1B3A8C]/30 bg-[#1B3A8C]/5'
+            picked === q.answer ? 'border-[#C9A24B] bg-[#071433]' : 'border-[#D97757] bg-[#2B171B]'
           }`}>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-lg">{picked === q.answer ? '🎉' : '📘'}</span>
-              <span className={`font-extrabold text-sm ${picked === q.answer ? 'text-[#8a6c25]' : 'text-[#1B3A8C]'}`}>
+              <span className={`font-extrabold text-sm ${picked === q.answer ? 'text-[#C9A24B]' : 'text-[#D97757]'}`}>
                 {picked === q.answer ? 'Correct' : 'Explanation'}
               </span>
             </div>
-            <p className="text-[13px] text-slate-700 leading-relaxed">{q.explain}</p>
+            <p className="text-sm text-[#E6E8EC] leading-relaxed">{q.explain}</p>
           </div>
         )}
         <div className="mt-6 flex justify-end">
           {!locked ? (
             <button onClick={lock} disabled={picked === null}
               className={`px-6 py-3 rounded-xl font-bold text-sm transition-all shadow-[0_6px_24px_-8px_rgba(11,31,77,0.18)] ${
-                picked !== null ? 'bg-[#1B3A8C] text-white hover:bg-[#0B1F4D]' : 'bg-[#E6E8EC] text-slate-400 cursor-not-allowed shadow-none'
-              }`}>Submit answer</button>
+                picked !== null ? 'bg-[#C9A24B] text-[#0B1F4D] hover:bg-[#D9B664]' : 'bg-[#071433] text-[#E6E8EC]/55 border border-[#E6E8EC]/15 cursor-not-allowed shadow-none'
+              }`}>Check Answer</button>
           ) : (
-            <button onClick={next} className="px-6 py-3 rounded-xl bg-[#C9A24B] text-white font-bold text-sm hover:brightness-95 transition-all shadow-[0_6px_24px_-8px_rgba(11,31,77,0.18)]">
-              {idx < QUIZ.length - 1 ? 'Next question →' : 'See results →'}
+            <button onClick={next} className="px-6 py-3 rounded-xl bg-[#C9A24B] text-[#0B1F4D] font-bold text-sm hover:bg-[#D9B664] transition-all shadow-[0_6px_24px_-8px_rgba(11,31,77,0.18)]">
+              {idx < QUIZ.length - 1 ? 'Next question →' : 'Check Answers'}
             </button>
           )}
         </div>
       </Card>
+      <p className="m-0 text-sm text-[#E6E8EC]">Quiz results support self-study review and do not establish clinical competence.</p>
     </div>
   );
 };

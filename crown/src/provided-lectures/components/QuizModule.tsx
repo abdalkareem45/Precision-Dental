@@ -36,22 +36,16 @@ export const QuizModule: React.FC<QuizModuleProps> = ({
 
   return (
     <section
-      aria-label={`${lectureLabel} Knowledge Check`}
-      className="rounded-xl border border-[#D9DDE4] dark:border-[#1D315C] bg-white dark:bg-[#0D1A38] p-5 sm:p-6"
+      aria-label={`${lectureLabel} Clinical Concept Check`}
+      data-lab-card
+      data-quiz-section
+      className="quiz-section lab-card mx-auto w-full max-w-[1200px] rounded-xl border border-[#D9DDE4] dark:border-[#1D315C] bg-white dark:bg-[#0D1A38] p-5 sm:p-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E6E8EC] dark:border-[#1B2E56]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-[#5A6782] dark:text-[#9CB0D9]">
-            <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#D6B25E]">
-              Self-Assessment
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{lectureLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono-tabular">
-              {answeredCount}/{questions.length} answered
-            </span>
-          </div>
+          <p className="self-assessment-label text-xs font-bold tracking-[0.1em] text-[#C9A24B]">
+            SELF-ASSESSMENT • {lectureLabel.toUpperCase()} • {answeredCount}/{questions.length} ANSWERED
+          </p>
           <h3 className="mt-1 text-lg sm:text-xl font-bold text-[#0B1F4D] dark:text-[#F5F3EE]">
             Clinical Concept Check
           </h3>
@@ -159,10 +153,7 @@ export const QuizModule: React.FC<QuizModuleProps> = ({
                       ? 'Correct — '
                       : 'Review — '}
                   </span>
-                  {q.explanation}{' '}
-                  <span className="font-mono-tabular opacity-80">
-                    ({q.sourcePage})
-                  </span>
+                  {q.explanation}
                 </div>
               )}
             </fieldset>
@@ -172,7 +163,7 @@ export const QuizModule: React.FC<QuizModuleProps> = ({
 
       <div className="mt-5 pt-4 border-t border-[#E6E8EC] dark:border-[#1B2E56] flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-[#5A6782] dark:text-[#9CB0D9]">
-          Quiz results support self-study review and do not establish clinical competence.
+          Quiz results support self-study review. Clinical decisions require professional assessment and current clinical guidance.
         </p>
         <button
           type="button"

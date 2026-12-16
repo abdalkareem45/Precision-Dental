@@ -6,6 +6,7 @@ import { createLectureDirectory } from '../../scripts/lecture-directory.js';
 const shellLectures = CROWN_LECTURES.map((lecture, index) => ({
   id: lecture.id,
   number: index + 1,
+  displayNumber: lecture.numberLabel.replace(/^Lecture\s+/i, '').replace(/^([1-9])(?=\b)/, '0$1'),
   title: lecture.title,
 }));
 
@@ -59,7 +60,7 @@ export default function App() {
   }, [page]);
 
   return (
-    <div className="min-h-screen bg-[#102563] text-white">
+    <div className="min-h-screen bg-[#0B1F4D] text-[#FAF8F3]">
       <main>
         {page === 'overview' ? createLectureDirectory(
         { createElement },

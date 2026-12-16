@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { LectureId, ProcedureFlowConfig, ProcedureStep } from '../../types/lecture';
 import { useLabStore } from '../../store/useLabStore';
+import { clinicalLabEyebrow } from '../clinicalLabEyebrow';
 
 interface ProcedureFlowSandboxProps {
   lectureId: LectureId;
@@ -30,6 +31,7 @@ export const ProcedureFlowSandbox: React.FC<ProcedureFlowSandboxProps> = ({
   config,
 }) => {
   const markSandboxCompleted = useLabStore((s) => s.markSandboxCompleted);
+  const labEyebrow = clinicalLabEyebrow(lectureId, 2, config.title);
 
   const [ordered, setOrdered] = useState<ProcedureStep[]>(() =>
     deterministicScramble(config.steps)
@@ -78,13 +80,12 @@ export const ProcedureFlowSandbox: React.FC<ProcedureFlowSandboxProps> = ({
   return (
     <section
       aria-labelledby="proc-flow-heading"
+      data-lab-card
       className="rounded-2xl border border-marble bg-white p-5 sm:p-6 shadow-sm space-y-4"
     >
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-royal">
-          Step-by-Step Clinical Procedure · Procedure Sequencing
-          </span>
+          <p className="m-0 text-xs font-bold tracking-[0.12em] text-gold">{labEyebrow}</p>
           <h3 id="proc-flow-heading" className="text-lg font-bold text-navy mt-0.5">
             {config.title}
           </h3>
@@ -110,7 +111,8 @@ export const ProcedureFlowSandbox: React.FC<ProcedureFlowSandboxProps> = ({
         </div>
       </div>
 
-      {/* Reorderable Step List */}
+      <div data-lab-card-body className="lab-card-body grid grid-cols-1 items-start">
+      <div data-lab-stage className="min-w-0">
       <ol className="space-y-2.5">
         {ordered.map((step, idx) => {
           const isMatch = checked && step.id === config.steps[idx]?.id;
@@ -152,7 +154,7 @@ export const ProcedureFlowSandbox: React.FC<ProcedureFlowSandboxProps> = ({
                 </div>
                 <p className="text-xs text-navy/75 mt-1 leading-relaxed">{step.detail}</p>
                 {showHints && (
-                  <p className="mt-1.5 text-xs font-medium text-royal">Hint: {step.hint}</p>
+                  <p className="mt-1.5 text-xs font-medium text-royal"><span>Hint:</span>{' '}{step.hint}</p>
                 )}
               </div>
 
@@ -181,6 +183,8 @@ export const ProcedureFlowSandbox: React.FC<ProcedureFlowSandboxProps> = ({
         })}
       </ol>
 
+      </div>
+      <div data-lab-controls className="min-w-0 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-marble/70">
         <div aria-live="polite" className="text-xs font-semibold">
           {checked ? (
@@ -206,6 +210,8 @@ export const ProcedureFlowSandbox: React.FC<ProcedureFlowSandboxProps> = ({
         >
           Check Sequence
         </button>
+      </div>
+      </div>
       </div>
     </section>
   );

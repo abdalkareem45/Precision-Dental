@@ -47,13 +47,13 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
   await page.getByRole('heading', { name: 'Pulpal Neurophysiology & Nociception', exact: true }).waitFor();
 
   async function topic(name) {
-    const toggle = page.getByRole('button', { name: 'Toggle Lecture 2 topics' });
+    const toggle = page.getByRole('button', { name: 'Toggle Lecture 02 topics' });
     if (await toggle.isVisible()) {
       if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
       await page.locator('#lecture-2-mobile-topics').getByRole('button', { name }).click();
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
     } else {
-      await page.getByRole('navigation', { name: 'Lecture 2 topics' }).getByRole('button', { name }).click();
+      await page.getByRole('navigation', { name: 'Lecture 02 topics' }).getByRole('button', { name }).click();
     }
   }
 
@@ -107,24 +107,24 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
   ];
   const firstAnswer = page.getByRole('button').filter({ hasText: answers[0] }).first();
   await firstAnswer.hover();
-  await page.waitForFunction(element => getComputedStyle(element).boxShadow.includes('0.22'), await firstAnswer.elementHandle());
+  await page.waitForFunction(element => getComputedStyle(element).boxShadow.includes('0.28'), await firstAnswer.elementHandle());
   const hoverStyle = await firstAnswer.evaluate(element => ({
     border: getComputedStyle(element).borderTopColor,
     shadow: getComputedStyle(element).boxShadow,
   }));
-  assert.match(hoverStyle.border, /rgba?\(30, 64, 175(?:, [01](?:\.\d+)?)?\)/);
-  assert.match(hoverStyle.shadow, /0\.22\)/, JSON.stringify(hoverStyle));
+  assert.match(hoverStyle.border, /^rgba?\(27, 58, 140(?:, [\d.]+)?\)$/);
+  assert.match(hoverStyle.shadow, /0\.28\)/, JSON.stringify(hoverStyle));
   await firstAnswer.click();
   assert.equal(await firstAnswer.getAttribute('aria-pressed'), 'true');
-  await page.waitForFunction(element => getComputedStyle(element).boxShadow.includes('0.28'), await firstAnswer.elementHandle());
+  await page.waitForFunction(element => getComputedStyle(element).boxShadow.includes('0.3'), await firstAnswer.elementHandle());
   const selectedStyle = await firstAnswer.evaluate(element => ({
     background: getComputedStyle(element).backgroundColor,
     color: getComputedStyle(element).color,
     shadow: getComputedStyle(element).boxShadow,
   }));
-  assert.equal(selectedStyle.background, 'rgb(29, 78, 216)');
-  assert.equal(selectedStyle.color, 'rgb(255, 255, 255)');
-  assert.match(selectedStyle.shadow, /0\.28\)/);
+  assert.equal(selectedStyle.background, 'rgb(201, 162, 75)');
+  assert.equal(selectedStyle.color, 'rgb(11, 31, 77)');
+  assert.match(selectedStyle.shadow, /0\.3\)/);
   for (const answer of answers.slice(1)) await page.getByRole('button').filter({ hasText: answer }).click();
   await exam.click();
   await page.getByText('5 / 5', { exact: true }).waitFor();
@@ -143,7 +143,7 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
   assert.equal(await decision.isDisabled(), true);
 
   await chooseLecture(1);
-  await page.getByRole('button', { name: '3D Blueprint', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Blueprint', exact: true }).waitFor();
   const toothCanvas = page.locator('#root canvas').first();
   await toothCanvas.waitFor();
   assert.equal(await toothCanvas.getAttribute('data-endo-model-ready'), 'true', 'Lecture 1 builds the procedural tooth model');
@@ -153,7 +153,7 @@ test('Endodontics lectures work on desktop and mobile under a repository prefix'
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   assert.ok(await page.evaluate(() => window.scrollY > 0), 'Lecture 1 remains vertically scrollable');
   await page.getByRole('button', { name: 'Lecture Notes', exact: true }).click();
-  assert.ok((await page.locator('body').innerText()).includes('Lecture 1'));
+  assert.ok((await page.locator('body').innerText()).includes('Lecture 01'));
   await openOverview();
   await page.goBack();
   assert.equal(new URL(page.url()).hash, '#lecture-1');

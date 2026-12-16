@@ -14,6 +14,12 @@ const lectures = [
   { number: 7, title: 'Orthodontic Study Models & Analyses' },
 ];
 
+const studentFacingCopy = value => value
+  .replace(/\bLecture\s+([1-9])(?=\b)/gi, 'Lecture 0$1')
+  .replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '')
+  .replace(/\s{2,}/g, ' ')
+  .trim();
+
 async function quizMetadata() {
   // Use the subject's existing TS compiler dependency; scripts needs only Playwright.
   const { transform } = createRequire(new URL('package.json', source))('esbuild');
@@ -102,7 +108,7 @@ async function exerciseQuiz(page, meta) {
   assert.equal(await questions.getByRole('button', { disabled: false }).count(), 0);
   for (const [index, question] of meta.quiz.entries()) {
     const fieldset = questions.nth(index);
-    await fieldset.getByText(question.explanation, { exact: false }).waitFor();
+    await fieldset.getByText(studentFacingCopy(question.explanation), { exact: false }).waitFor();
     await fieldset.getByText(question.options[0].id === question.correctOptionId ? 'Correct:' : 'Review:', { exact: true }).waitFor();
   }
 
@@ -150,12 +156,13 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
       });
 
       async function ready(lecture) {
-        const heading = `Lecture ${lecture.number}: ${lecture.title}`;
+        const heading = `Lecture ${String(lecture.number).padStart(2, '0')}: ${lecture.title}`;
+        const documentTitle = `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`;
         await page.getByRole('heading', { level: 2, name: heading, exact: true }).waitFor();
         await page.locator(`#lec${lecture.number}-quiz`).waitFor();
         assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
-        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 29`));
-        assert.equal(await page.title(), `${heading} | Precision Dental`);
+        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 29`));
+        assert.equal(await page.title(), documentTitle);
         await frames(page);
       }
       async function select(lecture) {
@@ -171,12 +178,12 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
           if (index === 0) await ready(lecture);
           else await select(lecture);
           const meta = metadata.find(item => item.number === lecture.number);
-          const article = page.getByRole('article', { name: `Lecture ${lecture.number}: ${lecture.title}`, exact: true });
+          const article = page.getByRole('article', { name: `Lecture ${String(lecture.number).padStart(2, '0')}: ${lecture.title}`, exact: true });
           assert.equal(await article.count(), 1);
           assert.equal(meta.sandboxes.filter(item => item.kind === '3D Sandbox').length, 1);
           assert.equal(meta.sandboxes.filter(item => item.kind === '2D Sandbox').length, 4);
           assert.equal(meta.sandboxes.length, 6);
-          const jumps = article.getByRole('navigation', { name: `Lecture ${lecture.number} module navigation`, exact: true });
+          const jumps = article.getByRole('navigation', { name: `Lecture ${String(lecture.number).padStart(2, '0')} module navigation`, exact: true });
           assert.equal(await jumps.getByRole('button').count(), 6);
           for (const sandbox of meta.sandboxes) {
             const section = article.locator(`section[id="${sandbox.id}"]`);
@@ -220,8 +227,8 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
 
         for (const number of [1, 2, 3]) {
           await page.goto(`${subjectUrl}#lecture-${number}`, { waitUntil: 'domcontentloaded' });
-          const name = number === 1 ? 'Lecture 1: Orthodontic History & Clinical Examination'
-            : number === 2 ? 'Lecture 2: Extraoral and Intraoral Examination'
+          const name = number === 1 ? 'Lecture 01: Orthodontic History & Clinical Examination'
+            : number === 2 ? 'Lecture 02: Extraoral and Intraoral Examination'
               : 'Occlusion & Malocclusion Concepts';
           await page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
           if (number === 2) {
@@ -229,7 +236,7 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
             assert.equal(await page.getByRole('heading', { name: 'Extraoral Craniofacial & Profile Appraisal', exact: true }).count(), 0);
           }
           assert.equal(new URL(page.url()).hash, `#lecture-${number}`, 'Legacy deep link is preserved');
-          assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${number} of 29`));
+          assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(number).padStart(2, '0')} of 29`));
           await frames(page);
         }
         await page.goto(`${subjectUrl}#lecture-22`, { waitUntil: 'domcontentloaded' });

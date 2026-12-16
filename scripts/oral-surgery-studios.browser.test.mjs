@@ -86,7 +86,7 @@ test('Oral Surgery Lectures 10–22 remain in the unified curriculum with source
         }
         return null;
       });
-      assert.equal(viewportBackground, 'rgb(11, 17, 32)', '3D viewport wrapper stays deep obsidian');
+      assert.equal(viewportBackground, 'rgb(6, 16, 41)', 'clinical viewer uses the Deep Navy studio stage');
     }
     const lectureText = await page.locator('#root').innerText();
     assert.doesNotMatch(lectureText, /\bSandbox\s+(?:17|18|19|20|21|22)\.\d+/i, `Lecture ${lecture.number} has no developer sandbox index labels`);

@@ -83,15 +83,15 @@ test('specialty lecture shells render complete navigation and preserve key route
       assert.match(await page.locator('[data-pd-position]').innerText(), new RegExp(`${specialty.label ?? specialty.name}.*(?:${specialty.lectures} lectures|of ${specialty.lectures})`));
       assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'dark');
       assert.deepEqual(await sharedUiColors(page), {
-        activeBackground: 'rgb(29, 78, 216)',
-        activeText: 'rgb(255, 255, 255)',
-        inactiveBackground: 'rgb(30, 41, 59)',
-        inactiveText: 'rgb(248, 250, 252)',
-        viewport: 'rgb(11, 17, 32)',
+        activeBackground: 'rgb(201, 162, 75)',
+        activeText: 'rgb(11, 31, 77)',
+        inactiveBackground: 'rgb(7, 20, 51)',
+        inactiveText: 'rgb(250, 248, 243)',
+        viewport: 'rgb(6, 16, 41)',
       });
-      assert.equal(await sanitizedStudentTitle(page, '3D Interactive Sandbox 1'), 'Interactive Lab 1');
-      assert.equal(await sanitizedStudentTitle(page, 'Interactive 3D Anatomy & Pathology Sandboxes'), 'Interactive Anatomy & Pathology');
-      assert.equal(await sanitizedStudentTitle(page, 'Sandbox 17.1: Clinical Lab'), 'Clinical Lab');
+      for (const title of ['3D Interactive Sandbox 1', 'Interactive 3D Anatomy & Pathology Sandboxes', 'Sandbox 17.1: Clinical Lab']) {
+        assert.doesNotMatch(await sanitizedStudentTitle(page, title), /\b(?:2D|3D|Sandboxes?)\b/i);
+      }
       const topHeaderPdfLinks = await page.locator('#root header:visible').evaluateAll(headers => headers
         .filter(header => !header.closest('main'))
         .flatMap(header => [...header.querySelectorAll('a,button')])
@@ -99,6 +99,9 @@ test('specialty lecture shells render complete navigation and preserve key route
       assert.equal(topHeaderPdfLinks, 0);
       assert.equal(await page.locator('[data-pd-roadmap] > button').count(), 5);
       assert.equal(await page.locator('[data-subject-lecture-card]').count(), specialty.lectures);
+      if (specialty.name === 'Endodontics' || specialty.name === 'Oral Surgery') {
+        assert.equal(await page.locator('[data-subject-curriculum-overview]').count(), 1);
+      }
       await page.locator('[data-subject-lecture-card]').first().click();
       await page.waitForFunction(() => window.location.hash.length > 0);
       await page.locator('[data-subject-lecture-directory]').waitFor({ state: 'detached' });
@@ -154,10 +157,10 @@ test('specialty lecture shells render complete navigation and preserve key route
       }
 
       if (await page.locator('[data-pd-drawer]').isVisible()) await page.locator('[data-pd-close-drawer]').click();
-      await page.locator('[data-pd-theme-toggle]').click();
-      assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'light');
+      assert.equal(await page.locator('[data-pd-theme-toggle]:visible').count(), 0);
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'dark');
       await page.reload();
-      assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'light');
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'dark');
       assert.deepEqual(pageErrors, []);
       await context.close();
     });

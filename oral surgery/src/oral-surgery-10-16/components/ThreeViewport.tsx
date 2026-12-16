@@ -80,13 +80,14 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
   presets,
   initialPresetId,
   animated = false,
-  heightClass = 'h-[460px] sm:h-[520px]',
+  heightClass = 'min-h-[380px] h-[380px] sm:h-[440px] lg:h-[480px]',
   legendItems,
   onBuildScene,
   renderControls,
   statusReadout,
   fallbackDescription,
 }) => {
+  const clinicalTitle = title.replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [dockExpanded, setDockExpanded] = useState(true);
@@ -114,8 +115,8 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
-    const bgColor = isDark ? 0x071330 : 0xf3f5fa;
-    scene.background = new THREE.Color(bgColor);
+    const bgColor = 0x061029;
+    scene.background = null;
     if (scene.fog instanceof THREE.FogExp2 || scene.fog instanceof THREE.Fog) {
       scene.fog.color.setHex(bgColor);
     }
@@ -137,11 +138,14 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
+        alpha: true,
       });
     } catch {
-      setWebglError('WebGL 3D context could not be initialized in this browser.');
+      setWebglError('This clinical topic preview is unavailable in this browser.');
       return;
     }
+
+    renderer.setClearColor(0x000000, 0);
 
     const width = Math.max(container.clientWidth, 320);
     const height = Math.max(container.clientHeight, 320);
@@ -162,8 +166,8 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    const initialBg = isDark ? 0x071330 : 0xf3f5fa;
-    scene.background = new THREE.Color(initialBg);
+    const initialBg = 0x061029;
+    scene.background = null;
     scene.fog = new THREE.FogExp2(initialBg, 0.018);
 
     // Mandatory studio environment reflections
@@ -443,85 +447,73 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-[#D4D8E2] dark:border-[#1E3368] bg-white dark:bg-[#0B1B42] overflow-hidden shadow-sm">
+    <div data-lab-card className="lab-card model-card mx-auto w-full max-w-[1200px] rounded-xl border border-[#E6E8EC]/20 bg-[#0B1F4D] overflow-hidden shadow-sm">
       {/* Top Viewport Header Bar (above canvas, never occluding center) */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#E6E8EC] dark:border-[#1B3166] bg-[#FAF8F3] dark:bg-[#081536]">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#1B3A8C] dark:text-[#DFB860]">
-            <span>3D Interactive Sandbox</span>
+          <div className="flex items-center gap-2 text-[13px] font-bold tracking-[0.1em] text-[#C9A24B]">
+            <span>CLINICAL TOPIC EXPLORER</span>
             {subtitle && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#475569] dark:text-[#94A3B8] truncate">{subtitle}</span>
+                <span className="text-[#E6E8EC] truncate">{subtitle}</span>
               </>
             )}
           </div>
-          <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-white tracking-tight truncate">
-            {title}
+          <h3 className="font-display text-base sm:text-lg font-bold text-[#FAF8F3] tracking-tight truncate">
+            {clinicalTitle}
           </h3>
         </div>
 
-        {/* Camera Presets */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {presets.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => applyPreset(preset)}
-              className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B] ${
-                activePresetId === preset.id
-                  ? 'bg-[#1B3A8C] text-white dark:bg-[#C9A24B] dark:text-[#061029]'
-                  : 'bg-[#E6E8EC] text-[#0B1F4D] hover:bg-[#D5D9E4] dark:bg-[#14295E] dark:text-[#CBD5E1] dark:hover:bg-[#1D377A]'
-              }`}
-            >
-              {preset.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => applyPreset(presets[0] || { id: 'reset', label: 'Reset', position: [6, 4, 8], target: [0, 0, 0] })}
-            title="Reset camera view"
-            aria-label="Reset camera view"
-            className="p-1.5 rounded-md bg-[#E6E8EC] text-[#0B1F4D] hover:bg-[#D5D9E4] dark:bg-[#14295E] dark:text-[#CBD5E1] dark:hover:bg-[#1D377A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24B]"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-        </div>
       </div>
 
-      {/* Unobstructed 3D Canvas Stage */}
-      <div className={`relative w-full ${heightClass} bg-[#F3F5FA] dark:bg-[#071330]`}>
+      <div data-lab-card-body className="lab-card-body model-card-body grid grid-cols-1 items-stretch">
+      <div data-pd-viewport data-lab-stage className={`sandbox-stage relative w-full min-h-[380px] ${heightClass}`}>
         <div
           ref={mountRef}
           className="w-full h-full cursor-grab active:cursor-grabbing"
-          aria-label={`Interactive 3D scene: ${title}`}
+          aria-label={`Clinical topic model: ${clinicalTitle}`}
         />
 
-        {/* Top-left subtle solid HUD readout (never backdrop-blur over WebGL) */}
-        {statusReadout && (
-          <div className="pointer-events-none absolute top-3 left-3 max-w-[85%] sm:max-w-md rounded-lg border border-[#D4D8E2] dark:border-[#243E7E] bg-white/95 dark:bg-[#09183B]/95 px-3 py-2 text-xs text-[#0B1F4D] dark:text-[#F1F5F9] shadow-sm">
-            {statusReadout}
-          </div>
-        )}
 
         {/* Top-right orbit hint */}
-        <div className="pointer-events-none hidden sm:flex items-center gap-1.5 absolute top-3 right-3 rounded-md border border-[#D4D8E2] dark:border-[#243E7E] bg-white/90 dark:bg-[#09183B]/90 px-2.5 py-1 text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1]">
+        <div className="pointer-events-none hidden sm:flex items-center gap-1.5 absolute top-3 right-3 rounded-md border border-[#E6E8EC]/20 bg-[#071433]/90 px-2.5 py-1 text-[13px] font-medium text-[#FAF8F3]">
           <Eye className="w-3 h-3 text-[#C9A24B]" />
           <span>Drag to orbit · Scroll to zoom</span>
         </div>
 
         {/* Non-WebGL / Context-Lost Fallback */}
         {webglError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#FAF8F3] dark:bg-[#071330]">
-            <p className="font-display text-sm font-bold text-[#0B1F4D] dark:text-white mb-2">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#071433]">
+            <p className="font-display text-sm font-bold text-[#FAF8F3] mb-2">
               {webglError}
             </p>
-            <p className="text-sm text-[#475569] dark:text-[#CBD5E1] max-w-lg">
+            <p className="text-sm text-[#E6E8EC] max-w-lg">
               {fallbackDescription}
             </p>
           </div>
         )}
       </div>
+
+      <aside data-lab-controls className="model-card-controls min-w-0 space-y-4 border-l border-[#E6E8EC]/20 bg-[#071433] p-4">
+        {statusReadout && <div className="rounded-lg border border-[#E6E8EC]/16 bg-[#071433] p-3 text-sm text-[#FAF8F3]">{statusReadout}</div>}
+        <div className="space-y-2">
+          <p className="m-0 text-xs font-bold tracking-[0.1em] text-[#C9A24B]">CLINICAL MODEL GOALS</p>
+          <div className="flex flex-wrap gap-2">
+            {presets.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={activePresetId === preset.id}
+                onClick={() => applyPreset(preset)}
+                className={`min-w-0 max-w-full rounded-lg border px-3 py-2 text-sm font-semibold whitespace-normal transition-colors ${activePresetId === preset.id ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D]' : 'border-[#E6E8EC]/20 bg-[#071433] text-[#FAF8F3] hover:border-[#1B3A8C]'}`}
+              >
+                {preset.label}
+              </button>
+            ))}
+            <button type="button" onClick={() => applyPreset(presets[0] || { id: 'reset', label: 'Reset', position: [6, 4, 8], target: [0, 0, 0] })} className="rounded-lg border border-[#E6E8EC]/20 bg-[#071433] px-3 py-2 text-sm font-semibold text-[#FAF8F3] hover:border-[#C9A24B]" aria-label="Reset camera view">Reset View</button>
+          </div>
+        </div>
 
       {/* Legend Strip */}
       {legendItems && legendItems.length > 0 && (
@@ -544,7 +536,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
         <div className="border-t border-[#E6E8EC] dark:border-[#1B3166] bg-white dark:bg-[#0B1B42]">
           <div className="flex items-center justify-between px-4 py-2 bg-[#F4F6FA] dark:bg-[#0D2150]">
             <span className="text-xs font-semibold text-[#0B1F4D] dark:text-[#E2E8F0]">
-              Interactive Parameters & Surgical Controls
+              CLINICAL MODEL CONTROLS
             </span>
             <button
               type="button"
@@ -567,6 +559,8 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
           {dockExpanded && <div className="p-4">{renderControls()}</div>}
         </div>
       )}
+      </aside>
+      </div>
     </div>
   );
 };

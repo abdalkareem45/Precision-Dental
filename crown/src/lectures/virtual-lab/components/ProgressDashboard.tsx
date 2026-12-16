@@ -88,10 +88,10 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
         <div className="flex items-center justify-between gap-4 px-6 py-4 bg-navy text-ivory border-b border-royal/40">
           <div>
             <h2 id="progress-dashboard-title" className="text-lg font-bold tracking-tight">
-              Precision Dental · Virtual Lab Progress Summary
+              Precision Dental · Clinical Learning Progress
             </h2>
             <p className="text-xs text-ivory/75 mt-0.5">
-              Self-paced browser-persisted tracking across 9 Crown &amp; Bridge modules (does not establish clinical competence)
+              Self-paced local progress across 9 Crown &amp; Bridge lectures. Learning activity does not establish clinical competence.
             </p>
           </div>
           <button
@@ -109,7 +109,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-6 py-4 bg-white border-b border-marble">
           <div className="p-3 rounded-xl border border-marble bg-ivory/60" data-progress-metric="3d">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
-              3D Clinical Models
+              Clinical topics &amp; cases
             </div>
             <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal" data-progress-value>
               {total3D}/{totalLectures}
@@ -117,7 +117,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           </div>
           <div className="p-3 rounded-xl border border-marble bg-ivory/60" data-progress-metric="procedures">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
-              Step-by-Step Clinical Procedures
+              Clinical case labs
             </div>
             <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal" data-progress-value>
               {totalSandboxesDone}/{totalSandboxesPossible}
@@ -125,7 +125,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           </div>
           <div className="p-3 rounded-xl border border-marble bg-ivory/60" data-progress-metric="visuals">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
-              Visual Libraries
+              Clinical references
             </div>
             <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-royal" data-progress-value>
               {LECTURES.filter((l) => visitedVisuals[l.id]).length}/{totalLectures}
@@ -155,12 +155,8 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-marble bg-white"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-xs font-mono font-semibold text-royal">
+                  <div className="text-xs font-mono font-semibold text-gold">
                     <span>{lec.numberLabel}</span>
-                    <span className="text-navy/30">·</span>
-                    <span className="text-navy/70 font-sans font-medium truncate">
-                      {lec.lecturer}
-                    </span>
                   </div>
                   <div className="text-sm font-bold text-navy mt-0.5 truncate">{lec.title}</div>
                 </div>
@@ -172,10 +168,10 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                     ) : (
                       <Circle className="w-3.5 h-3.5 text-navy/30" aria-hidden="true" />
                     )}
-                    3D
+                    Topics &amp; cases
                   </span>
                   <span className="font-mono tabular-nums text-navy/80">
-                    2D: {sbCount}/{SANDBOX_KINDS.length}
+                    Case labs: {sbCount}/{SANDBOX_KINDS.length}
                   </span>
                   <span className="inline-flex items-center gap-1 font-medium text-navy">
                     {vis ? (
@@ -183,7 +179,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                     ) : (
                       <Circle className="w-3.5 h-3.5 text-navy/30" aria-hidden="true" />
                     )}
-                    Visuals
+                    References
                   </span>
                   <span className="inline-flex items-center gap-1 font-mono tabular-nums font-semibold text-royal">
                     <Award className="w-3.5 h-3.5 text-gold" aria-hidden="true" />
@@ -215,7 +211,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             <button
               type="button"
               onClick={resetAllProgress}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D97757] bg-[#2B171B] text-[#F2B69F] hover:bg-[#3A1D20] text-xs font-semibold cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               Reset All Progress

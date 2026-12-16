@@ -72,7 +72,7 @@ test('Pediatric Dentistry preserves its modules and exposes the 22 available lec
       if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
       await page.locator(`[data-pd-lecture-grid] > button[data-pd-lecture-number="${lecture.number}"]`).click();
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
-      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 22`));
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 22`));
 
       assert.equal(await page.locator('#root a[href*=".pdf"]:visible').count(), 0, 'Source PDF actions are hidden from lecture views');
       const sourceUrl = new URL(`./assets/pediatric-lectures/lecture-${lecture.number}-source.pdf`, page.url());

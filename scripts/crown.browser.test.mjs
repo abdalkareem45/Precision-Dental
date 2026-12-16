@@ -47,7 +47,7 @@ test('Crown overview and virtual lectures use the high-contrast dark theme respo
     const summary = card.querySelector('[data-lecture-summary]');
     const action = card.querySelector('[data-lecture-open]');
     return {
-      background: style.backgroundImage,
+      background: style.backgroundColor,
       border: style.borderColor,
       eyebrow: eyebrow && getComputedStyle(eyebrow).color,
       title: title && getComputedStyle(title).color,
@@ -57,13 +57,13 @@ test('Crown overview and virtual lectures use the high-contrast dark theme respo
     };
   }));
   for (const [index, style] of cardStyles.entries()) {
-    assert.match(style.background, /linear-gradient/i, `Lecture card ${index + 1} has a dark gradient`);
-    assert.match(style.border, /201, 162, 75/, `Lecture card ${index + 1} has a gold border`);
+    assert.equal(style.background, 'rgb(11, 31, 77)', `Lecture card ${index + 1} uses Deep Navy`);
+    assert.equal(style.border, 'rgba(230, 232, 236, 0.14)', `Lecture card ${index + 1} has a Marble Grey border`);
     assert.equal(style.eyebrow, 'rgb(201, 162, 75)');
-    assert.equal(style.title, 'rgb(255, 255, 255)');
+    assert.equal(style.title, 'rgb(250, 248, 243)');
     assert.equal(style.titleWeight, '700');
-    assert.equal(style.summary, 'rgb(203, 213, 225)');
-    assert.equal(style.action, 'rgb(229, 193, 108)');
+    assert.equal(style.summary, 'rgb(230, 232, 236)');
+    assert.equal(style.action, 'rgb(201, 162, 75)');
   }
 
   await cards.nth(3).click();
@@ -121,8 +121,11 @@ async function tab(page, id) {
   return panel;
 }
 
-function studentFacingTitle(title) {
+function studentFacingCopy(title) {
   return title
+    .replace(/\b3D\s+Clinical\s+Models\b/gi, 'Clinical topics & cases')
+    .replace(/\b3D\s+models?\b/gi, 'Clinical topics & cases')
+    .replace(/\b(?:2D|3D)\s+(?:Interactive\s+)?(?:Sandboxes?|Labs?|Studios?|Visualizers?|Simulators?)\b/gi, 'Clinical case labs')
     .replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
@@ -130,7 +133,7 @@ function studentFacingTitle(title) {
 
 async function exercise3D(page, lecture, representative) {
   const panel = await tab(page, 'lab3d');
-  await panel.getByRole('heading', { name: studentFacingTitle(lecture.threeD.title), exact: true }).waitFor();
+  await panel.getByRole('heading', { name: studentFacingCopy(lecture.threeD.title), exact: true }).waitFor();
   const image = panel.getByRole('img', { name: lecture.threeD.accessibleSummary, exact: true });
   const canvas = image.locator('canvas');
   await canvas.waitFor();
@@ -153,7 +156,7 @@ async function exercise3D(page, lecture, representative) {
   }
   assert.equal(await panel.getByRole('button', { name: lecture.threeD.toggleLabel, exact: true }).count(), 1);
   if (!representative) return;
-  await panel.getByRole('button', { name: 'Collapse 3D parameters', exact: true }).click();
+  await panel.getByRole('button', { name: 'Collapse explorer controls', exact: true }).click();
   await panel.getByRole('button', { name: 'Next guided tour step', exact: true }).click();
   await panel.getByText(lecture.threeD.guidedTour[0].description, { exact: true }).waitFor();
   await panel.getByRole('button', { name: 'Close', exact: true }).click();
@@ -165,7 +168,7 @@ async function exercise3D(page, lecture, representative) {
   await panel.getByText('Structure Visibility', { exact: true }).waitFor();
   await panel.getByRole('button', { name: lecture.threeD.structureLayers[0].label, exact: true }).click();
   await panel.getByRole('button', { name: 'Structure layers', exact: true }).click();
-  const expand = panel.getByRole('button', { name: 'Expand 3D parameters', exact: true });
+  const expand = panel.getByRole('button', { name: 'Expand explorer controls', exact: true });
   if (await expand.count()) await expand.click();
   const slider = panel.getByRole('slider', { name: new RegExp(lecture.threeD.sliderLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
   await slider.press('End');
@@ -182,7 +185,7 @@ async function exercise3D(page, lecture, representative) {
     assert.equal(await variant.inputValue(), id);
   }
   await panel.getByRole('button', { name: 'Reset camera', exact: true }).click();
-  await panel.getByRole('button', { name: 'Collapse 3D parameters', exact: true }).click();
+  await panel.getByRole('button', { name: 'Collapse explorer controls', exact: true }).click();
   await panel.getByRole('button', { name: 'Pause', exact: true }).click();
   await panel.getByRole('button', { name: 'Play', exact: true }).click();
   await panel.getByRole('button', { name: 'Pause', exact: true }).click();
@@ -193,7 +196,7 @@ async function sandboxes(page, lecture, representative) {
   const configs = [lecture.procedureFlow, lecture.clinicalCase, lecture.materialComparison, lecture.diagnosticPlanner];
   assert.equal(await panel.locator('section').count(), 4);
   for (const config of configs) {
-    await panel.getByRole('heading', { level: 3, name: studentFacingTitle(config.title), exact: true }).waitFor();
+    await panel.getByRole('heading', { level: 3, name: studentFacingCopy(config.title), exact: true }).waitFor();
   }
   if (!representative) return;
   const flow = panel.locator('section[aria-labelledby="proc-flow-heading"]');
@@ -246,63 +249,64 @@ async function sandboxes(page, lecture, representative) {
 
 async function visuals(page, lecture) {
   const panel = await tab(page, 'visuals');
-  await panel.getByRole('heading', { name: 'Visual Learning System', exact: true }).waitFor();
+  await panel.getByRole('heading', { name: 'Clinical Topics & Cases', exact: true }).waitFor();
   assert.equal(lecture.visualComponents.length, 10);
   assert.equal(await panel.getByRole('article').count(), 10);
   for (const item of lecture.visualComponents) {
-    const card = panel.getByRole('article').filter({ has: page.getByRole('heading', { level: 3, name: studentFacingTitle(item.title), exact: true }) });
+    const card = panel.getByRole('article').filter({ has: page.getByRole('heading', { level: 3, name: studentFacingCopy(item.title), exact: true }) });
     assert.equal(await card.count(), 1);
     assert.ok((await card.textContent()).length > item.title.length + 40, `${lecture.id}: ${item.title} has content`);
   }
   const item = lecture.visualComponents.find(item => item.kind === 'hotspot-diagram' && item.hotspots?.length > 1);
   if (item) {
-    const card = panel.getByRole('article').filter({ has: page.getByRole('heading', { name: studentFacingTitle(item.title), exact: true }) });
+    const card = panel.getByRole('article').filter({ has: page.getByRole('heading', { name: studentFacingCopy(item.title), exact: true }) });
     const spot = item.hotspots[1];
     await card.getByRole('button', { name: `Inspect ${spot.label}`, exact: true }).click();
-    await card.getByText(spot.detail, { exact: true }).waitFor();
+    await card.getByText(studentFacingCopy(spot.detail), { exact: true }).waitFor();
   }
 }
 
 async function quiz(page, lecture) {
   const panel = await tab(page, 'assessment');
-  await panel.getByRole('heading', { name: 'Knowledge & Application Check', exact: true }).waitFor();
+  await panel.getByRole('heading', { name: 'Clinical Concept Check', exact: true }).waitFor();
   const questions = panel.locator('fieldset');
-  assert.equal(lecture.quiz.length, 4);
-  assert.equal(await questions.count(), 4);
+  const questionCount = lecture.quiz.length;
+  assert.equal(questionCount, 5);
+  assert.equal(await questions.count(), questionCount);
   await panel.getByRole('button', { name: 'Submit Answers', exact: true }).click();
-  await panel.getByText('Please select an answer for all 4 questions (0/4 answered).', { exact: true }).waitFor();
+  await panel.getByText(`Please select an answer for all ${questionCount} questions (0/${questionCount} answered).`, { exact: true }).waitFor();
   for (const [index, question] of lecture.quiz.entries()) {
     const fieldset = questions.nth(index);
-    await fieldset.getByText(question.prompt, { exact: true }).waitFor();
+    await fieldset.getByText(studentFacingCopy(question.prompt), { exact: true }).waitFor();
     assert.equal(await fieldset.getByRole('button').count(), question.options.length);
-    await fieldset.getByRole('button', { name: question.options[0].text, exact: true }).click();
+    await fieldset.getByRole('button', { name: studentFacingCopy(question.options[0].text), exact: true }).click();
   }
   await panel.getByRole('button', { name: 'Submit Answers', exact: true }).click();
   const score = lecture.quiz.filter(question => question.options[0].id === question.correctOptionId).length;
-  await panel.locator('[aria-live="polite"]').getByText(`Score: ${score}/4 (${Math.round(score / 4 * 100)}%) — Educational self-assessment only; does not establish clinical competence.`, { exact: true }).waitFor();
+  await panel.locator('[aria-live="polite"]').getByText(`Score: ${score}/${questionCount} (${Math.round(score / questionCount * 100)}%) — Educational self-assessment only; does not establish clinical competence.`, { exact: true }).waitFor();
   assert.equal(await questions.getByRole('button', { disabled: false }).count(), 0);
   for (const [index, question] of lecture.quiz.entries()) {
-    await questions.nth(index).getByText(question.options[0].explanation, { exact: true }).waitFor();
+    await questions.nth(index).getByText(studentFacingCopy(question.options[0].explanation), { exact: true }).waitFor();
   }
-  assert.deepEqual((await stored(page)).quizScores[lecture.id], { score, total: 4 });
+  assert.deepEqual((await stored(page)).quizScores[lecture.id], { score, total: questionCount });
   await panel.getByRole('button', { name: 'Reset Quiz', exact: true }).click();
-  await panel.getByText('Answered: 0/4', { exact: true }).waitFor();
+  await panel.getByText(`Answered: 0/${questionCount}`, { exact: true }).waitFor();
   assert.equal(await questions.locator('button[aria-pressed="true"]').count(), 0);
   assert.equal(await questions.getByRole('button', { disabled: true }).count(), 0);
   // Reset clears this attempt, not the explicitly labelled last recorded result.
-  await panel.getByText(`Last Recorded: ${score}/4 (${Math.round(score / 4 * 100)}%)`, { exact: true }).waitFor();
+  await panel.getByText(`Last Recorded: ${score}/${questionCount} (${Math.round(score / questionCount * 100)}%)`, { exact: true }).waitFor();
 }
 
 async function dashboard(page, progress) {
   const trigger = page.getByRole('button', { name: 'View learning activity', exact: true });
   await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Precision Dental · Virtual Lab Progress Summary', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Precision Dental · Clinical Learning Progress', exact: true });
   await dialog.waitFor();
   if (progress) {
     const metrics = [
-      ['3d', '3D Clinical Models', `${Object.keys(progress.completed3D).length}/9`],
-      ['procedures', 'Step-by-Step Clinical Procedures', `${Object.keys(progress.completedSandboxes).length}/36`],
-      ['visuals', 'Visual Libraries', `${Object.keys(progress.visitedVisuals).length}/9`],
+      ['3d', 'Clinical topics & cases', `${Object.keys(progress.completed3D).length}/9`],
+      ['procedures', 'Clinical case labs', `${Object.keys(progress.completedSandboxes).length}/36`],
+      ['visuals', 'Clinical references', `${Object.keys(progress.visitedVisuals).length}/9`],
       ['quizzes', 'Quizzes Recorded', `${Object.keys(progress.quizScores).length}/9`],
     ];
     for (const [key, name, value] of metrics) {
@@ -388,9 +392,9 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
         await page.locator('[data-pd-lecture-grid] > button').nth(index).click();
       }
       async function ready(lecture) {
-        const position = CROWN_LECTURES.findIndex(item => item.id === lecture.id) + 1;
+        const displayNumber = lecture.numberLabel.replace(/^Lecture\s+/i, '');
         await page.getByRole('heading', { level: 2, name: lecture.title, exact: true }).waitFor();
-        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${position} of 12`));
+        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${displayNumber} of 12`));
         assert.equal(new URL(page.url()).hash, lectureHash(lecture.id));
         await page.waitForFunction(title => document.title === title, `${lecture.numberLabel}: ${lecture.title} | Precision Dental`);
       }
@@ -417,7 +421,7 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       for (const item of foundations) {
         await page.goto(`${subjectUrl}#lecture-${item.number}`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('heading', { level: 1, name: item.title, exact: true }).waitFor();
-        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${item.number} of 12`));
+        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(item.number).padStart(2, '0')} of 12`));
         const nextLecture = foundations[item.number % foundations.length];
         await choose(CROWN_LECTURES[nextLecture.number - 1]);
         await page.getByRole('heading', { level: 1, name: nextLecture.title, exact: true }).waitFor();
@@ -501,6 +505,10 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       await dialog.waitFor({ state: 'detached' });
       await page.getByRole('button', { name: 'View learning activity', exact: true }).click();
       await dialog.getByRole('button', { name: 'Reset All Progress', exact: true }).click();
+      await dialog.locator('[data-progress-metric="procedures"] [data-progress-value]').getByText('0/36', { exact: true }).waitFor();
+      await dialog.locator('[data-progress-metric="visuals"] [data-progress-value]').getByText('0/9', { exact: true }).waitFor();
+      await dialog.locator('[data-progress-metric="quizzes"] [data-progress-value]').getByText('0/9', { exact: true }).waitFor();
+      await dialog.getByRole('button', { name: 'Done', exact: true }).click();
       await dialog.waitFor({ state: 'detached' });
       const reset = await stored(page);
       assert.equal(reset.activeSection, 'lab3d');

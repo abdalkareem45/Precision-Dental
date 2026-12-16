@@ -38,6 +38,9 @@ function redirect(id) {
 test('homepage source reserves a static subject-card slot and loads enhancements', async () => {
   const html = await readFile(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /<script src="\.\/lunch\.js"><\/script>\s*<script src="\.\/theme\.js"><\/script>/);
+  assert.match(html, /href="\.\/brand-mark\.svg"/);
+  assert.match(html, /CURRICULUM OVERVIEW/);
+  assert.match(html, /All 197 lectures/);
   assert.equal(html.split('<!-- SUBJECT_CARDS -->').length, 2);
 });
 
@@ -101,7 +104,7 @@ test('invalid subject IDs cannot redirect outside the site', () => {
 test('production homepage exposes all subject details and direct app routes in HTML', async () => {
   const site = path.join(root, '_site');
   const html = await readFile(path.join(site, 'index.html'), 'utf8');
-  assert.match(html, /Explore 197 lectures across 9 subjects/);
+  assert.ok(html.includes('Complete coverage of all 9 subjects and 197 lectures—organized into clear clinical topics, interactive case labs, and focused exam resources.'));
   assert.doesNotMatch(html, /\{\{(?:SUBJECT_CARDS|TOTAL_LECTURES|SUBJECT_COUNT)\}\}/);
   for (const item of subjects) {
     assert.ok(html.includes(`href="./${item.directory}/index.html"`), `${item.name}: homepage should open its lecture directory`);
@@ -118,6 +121,7 @@ test('each subject has a branded landing page linking to its production app', as
     assert.ok(page.includes(`<title>${escapeHtml(item.name)} | Precision Dental</title>`));
     assert.ok(page.includes(item.description));
     assert.ok(page.includes(`../${item.directory}/index.html`));
+    assert.ok(page.includes('../brand-mark.svg'));
     assert.match(page, /aria-label="Breadcrumbs"/);
     assert.match(page, /For educational purposes only/);
     for (const asset of ['../landing.css', '../site.css', '../theme.js']) {
@@ -129,12 +133,15 @@ test('each subject has a branded landing page linking to its production app', as
 test('production artifact contains every module and no source/dependency archives', async () => {
   const site = path.join(root, '_site');
   assert.ok(existsSync(path.join(site, '.nojekyll')), 'Run the complete build first');
-  for (const file of ['index.html', 'subject.html', 'lunch.js', 'landing.css', 'site.css', 'theme.js', 'subjects.json']) {
+  for (const file of ['index.html', 'subject.html', 'lunch.js', 'landing.css', 'site.css', 'theme.js', 'subjects.json', 'brand-mark.svg', 'student-ui-standards.css', 'student-ui-runtime.js']) {
     assert.ok(existsSync(path.join(site, file)), `Missing ${file}`);
   }
   for (const module of modules) {
     const directory = path.join(site, module.directory);
     const html = await readFile(path.join(directory, 'index.html'), 'utf8');
+    const sharedAssetPrefix = `${path.relative(directory, site).split(path.sep).join('/')}/`;
+    assert.ok(html.includes(`href="${sharedAssetPrefix}student-ui-standards.css"`), `${module.name}: missing shared brand styles`);
+    assert.ok(html.includes(`src="${sharedAssetPrefix}student-ui-runtime.js"`), `${module.name}: missing shared clinical copy cleanup`);
     for (const match of html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)=["']([^"']+)["']/g)) {
       const reference = match[1];
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(reference)) continue;

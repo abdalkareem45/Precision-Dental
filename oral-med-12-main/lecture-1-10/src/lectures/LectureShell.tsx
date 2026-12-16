@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box, CheckCircle2, ChevronDown, ChevronUp, Layers, RotateCcw, ShieldAlert } from 'lucide-react';
+import { Box, CheckCircle2, ChevronDown, ChevronUp, Layers, RotateCcw } from 'lucide-react';
 import type { LectureMetadata } from '../types/lecture';
 import { getLecture3DSandboxes } from '../components/three/scenes';
 import { ThreeViewport } from '../components/three/ThreeViewport';
@@ -44,6 +44,7 @@ export function LectureShell({
 
   const sandboxes3D = getLecture3DSandboxes(lecture.id);
   const active3DConfig = sandboxes3D[active3DIdx];
+  const lectureLabel = String(lecture.id).padStart(2, '0');
 
   const render2DSandboxes = () => {
     switch (lecture.id) {
@@ -87,13 +88,13 @@ export function LectureShell({
   };
 
   return (
-    <main className="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-8">
+    <main className="max-w-[1200px] mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-8">
       {/* Compact Lecture Header & Learning Objectives */}
       <section className="rounded-2xl border border-[#E6E8EC] dark:border-[#1B2B4B] bg-white dark:bg-[#0D1B3A] p-4 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 flex-1">
             <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#C9A24B]">
-              {lecture.code} · {lecture.lecturer} · {lecture.sourcePdf}
+              5TH-YEAR CURRICULUM • ORAL MEDICINE • LECTURE {lectureLabel}
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[#0B1F4D] dark:text-[#FAF8F3]">
               {lecture.title}
@@ -138,10 +139,10 @@ export function LectureShell({
             <Box className="w-5 h-5 text-[#1B3A8C] dark:text-[#C9A24B]" />
             <div>
               <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                3D Interactive Anatomy & Pathology Sandboxes
+                Clinical Anatomy &amp; Pathology
               </h2>
               <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]/70">
-                Switch between the 2 interactive 3D simulations below — drag to orbit, pinch/scroll to zoom, tap structures
+                Examine anatomical structures, tissue planes, and pathology models
               </p>
             </div>
           </div>
@@ -154,6 +155,7 @@ export function LectureShell({
                 <button
                   key={sb.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setActive3DIdx(idx as 0 | 1);
                     onInteractSandbox(sb.id);
@@ -164,7 +166,7 @@ export function LectureShell({
                       : 'bg-white dark:bg-[#0D1B3A] text-[#0B1F4D] dark:text-[#E6E8EC] border-[#E6E8EC] dark:border-[#243B6B] hover:border-[#1B3A8C]'
                   }`}
                 >
-                  <span className="font-mono-num">3D #{idx + 1}</span>
+                  <span className="font-mono-num">CLINICAL MODEL {idx + 1} OF {sandboxes3D.length}</span>
                   <span className="truncate max-w-[200px] sm:max-w-xs">{sb.title.replace(/^3D\s+/i, '')}</span>
                   {visited && <CheckCircle2 className="w-3.5 h-3.5 shrink-0 opacity-85" />}
                 </button>
@@ -181,16 +183,16 @@ export function LectureShell({
         />
       </section>
 
-      {/* Section 2: 4 Interactive 2D Visual Sandboxes */}
+  {/* Section 2: Clinical Case & Diagnostic Labs */}
       <section id="labs-2d" className="space-y-4 scroll-mt-24">
         <div className="flex items-center gap-2">
           <Layers className="w-5 h-5 text-[#1B3A8C] dark:text-[#C9A24B]" />
           <div>
             <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1F4D] dark:text-[#FAF8F3]">
-              2D Interactive Clinical Visualizers & Demos
+              Clinical Case & Diagnostic Labs
             </h2>
             <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]/70">
-              4 hands-on diagnostic trees, threshold sliders, pedigrees, and interaction planners
+              Explore diagnostic flowcharts, clinical tables, and interactive scenarios.
             </p>
           </div>
         </div>
@@ -199,12 +201,12 @@ export function LectureShell({
       </section>
 
       {/* Section 3: Grounded Knowledge Check + Clinical Disclaimer */}
-      <section id="quick-check" className="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-24">
-        <div className="lg:col-span-8 rounded-2xl border border-[#E6E8EC] dark:border-[#1B2B4B] bg-white dark:bg-[#0D1B3A] p-4 sm:p-6 shadow-sm space-y-4">
+      <section id="quick-check" className="quiz-section mx-auto w-full max-w-[1200px] scroll-mt-24">
+        <div data-lab-card className="quiz-section lab-card mx-auto w-full rounded-2xl border border-[#E6E8EC]/16 bg-[#0B1F4D] p-4 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#C9A24B]">
-                Self-Assessment · Lecture {lecture.id}
+              <div className="text-xs font-bold uppercase tracking-[0.14em] text-[#C9A24B]">
+                SELF-ASSESSMENT • LECTURE {lectureLabel} • {Object.keys(answers).length}/{lecture.quiz.length} ANSWERED
               </div>
               <h2 className="text-base sm:text-lg font-extrabold text-[#0B1F4D] dark:text-[#FAF8F3]">
                 Clinical Concept Check
@@ -212,7 +214,7 @@ export function LectureShell({
             </div>
 
             {submitted && (
-              <div className="text-xs font-bold font-mono-num text-[#1B3A8C] dark:text-[#C9A24B]">
+              <div className="text-sm font-bold font-mono-num text-[#C9A24B]">
                 Score: {correctCount} / {lecture.quiz.length}
               </div>
             )}
@@ -222,10 +224,10 @@ export function LectureShell({
             {lecture.quiz.map((q, qi) => (
               <div
                 key={q.id}
-                className="rounded-xl bg-[#FAF8F3] dark:bg-[#13254D] p-3.5 border border-[#E6E8EC] dark:border-[#243B6B] space-y-2.5"
+                className="rounded-xl bg-[#071433] p-3.5 border border-[#E6E8EC]/16 space-y-2.5"
               >
-                <div className="text-xs sm:text-sm font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                  <span className="font-mono-num text-[#1B3A8C] dark:text-[#C9A24B] mr-1.5">Q{qi + 1}.</span>
+                <div className="text-sm font-bold text-[#FAF8F3]">
+                  <span className="font-mono-num text-[#C9A24B] mr-1.5">Q{qi + 1}.</span>
                   {q.prompt}
                 </div>
                 <div className="space-y-1.5">
@@ -233,37 +235,38 @@ export function LectureShell({
                     const picked = answers[q.id] === opt.id;
                     const isCorrect = opt.id === q.correctOptionId;
                     let optionStyle =
-                      'border-[#E6E8EC] dark:border-[#243B6B] bg-white dark:bg-[#0D1B3A] text-[#0B1F4D] dark:text-[#E6E8EC]';
+                      'border-[rgba(230,232,236,0.22)] bg-[#071433] text-[#FAF8F3] hover:border-[#1B3A8C] hover:bg-[#1B3A8C]';
                     if (submitted) {
                       if (isCorrect) {
                         optionStyle =
-                          'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-semibold';
+                          'border-[#C9A24B] bg-[#071433] text-[#FAF8F3] font-semibold';
                       } else if (picked && !isCorrect) {
                         optionStyle =
-                          'border-rose-600 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200';
+                          'border-[#D97757] bg-[#2B171B] text-[#F2B69F]';
                       }
                     } else if (picked) {
                       optionStyle =
-                        'border-[#1B3A8C] dark:border-[#C9A24B] bg-[#1B3A8C]/10 dark:bg-[#C9A24B]/15 text-[#0B1F4D] dark:text-[#FAF8F3] font-semibold';
+                        'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D] font-bold';
                     }
 
                     return (
                       <button
                         key={opt.id}
                         type="button"
+                        aria-pressed={picked}
                         disabled={submitted}
                         onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))}
-                        className={`w-full text-left min-h-[40px] px-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer disabled:cursor-default flex items-center justify-between gap-2 ${optionStyle}`}
+                        className={`w-full min-w-0 text-left min-h-[44px] px-3 py-2 rounded-lg border text-sm leading-relaxed transition-colors cursor-pointer disabled:cursor-default flex items-center justify-between gap-2 ${optionStyle}`}
                       >
                         <span>{opt.text}</span>
-                        {submitted && isCorrect && <span className="text-[11px] font-bold shrink-0">Correct</span>}
-                        {submitted && picked && !isCorrect && <span className="text-[11px] font-bold shrink-0">Incorrect</span>}
+                        {submitted && isCorrect && <span className="text-sm font-bold text-[#C9A24B] shrink-0">Correct</span>}
+                        {submitted && picked && !isCorrect && <span className="text-sm font-bold text-[#D97757] shrink-0">Incorrect</span>}
                       </button>
                     );
                   })}
                 </div>
                 {submitted && (
-                  <p className="text-xs text-[#0B1F4D]/85 dark:text-[#E6E8EC]/85 pt-1 border-t border-[#E6E8EC] dark:border-[#243B6B]">
+                  <p className="text-sm text-[#E6E8EC] pt-1 border-t border-[#E6E8EC]/20">
                     {q.explanation}
                   </p>
                 )}
@@ -276,7 +279,7 @@ export function LectureShell({
               <button
                 type="button"
                 onClick={handleSubmitQuiz}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#1B3A8C] dark:bg-[#C9A24B] text-white dark:text-[#0B1F4D] text-xs font-bold cursor-pointer hover:opacity-95"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#C9A24B] text-[#0B1F4D] text-sm font-bold cursor-pointer hover:bg-[#D9B664]"
               >
                 Check Answers
               </button>
@@ -284,28 +287,16 @@ export function LectureShell({
               <button
                 type="button"
                 onClick={handleResetQuiz}
-                className="min-h-[40px] px-4 py-2 rounded-xl border border-[#E6E8EC] dark:border-[#243B6B] text-xs font-bold text-[#0B1F4D] dark:text-[#FAF8F3] inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#C9A24B] bg-[#071433] text-sm font-bold text-[#C9A24B] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Retry Check</span>
+                <span>Reset Quiz</span>
               </button>
             )}
           </div>
+          <p className="m-0 text-sm text-[#E6E8EC]">Quiz results support self-study review and do not establish clinical competence.</p>
         </div>
 
-        {/* Educational Disclaimer Card */}
-        <aside className="lg:col-span-4 rounded-2xl border border-[#E6E8EC] dark:border-[#1B2B4B] bg-[#FAF8F3] dark:bg-[#0D1B3A] p-4 sm:p-6 space-y-3">
-          <div className="flex items-center gap-2 text-[#1B3A8C] dark:text-[#C9A24B]">
-            <ShieldAlert className="w-4 h-4 shrink-0" />
-            <h3 className="text-xs font-extrabold uppercase tracking-wider">Educational Disclaimer & Scope</h3>
-          </div>
-          <p className="text-xs text-[#0B1F4D]/80 dark:text-[#E6E8EC]/80 leading-relaxed">
-            Content in this module is synthesized from <strong>{lecture.sourcePdf}</strong> ({lecture.lecturer}) for undergraduate dental education.
-          </p>
-          <p className="text-xs text-[#0B1F4D]/75 dark:text-[#E6E8EC]/75 leading-relaxed">
-            Interactive 3D anatomical meshes and 2D clinical simulations are simplified educational models—not clinically validated diagnostic devices. Quiz scores confirm concept review only and do not establish clinical competence. Verify drug doses, biopsy timing, and systemic differentials with qualified clinical faculty.
-          </p>
-        </aside>
       </section>
     </main>
   );

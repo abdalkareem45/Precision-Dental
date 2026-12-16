@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 export const Lecture1: React.FC = () => {
   const [subTab, setSubTab] = useState('home');
+  const [objectivesOpen, setObjectivesOpen] = useState(false);
   const [atlsActive, setAtlsActive] = useState(0);
   const [skullRegion, setSkullRegion] = useState<string | null>(null);
   const [showLeFort, setShowLeFort] = useState(true);
@@ -14,6 +15,12 @@ export const Lecture1: React.FC = () => {
   const [examChecks, setExamChecks] = useState<Record<string, boolean>>({});
   const [quizAnswers, setQuizAnswers] = useState<Record<number, { picked: number; correct: boolean }>>({});
   const [quizDone, setQuizDone] = useState(false);
+  const answeredCount = Object.keys(quizAnswers).length;
+
+  const scrollToSubTab = (id: string) => {
+    setSubTab(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   // ATLS Data
   const atlsData = [
@@ -128,17 +135,17 @@ export const Lecture1: React.FC = () => {
         {[
           { id: 'home', label: 'Overview' },
           { id: 'atls', label: 'ATLS Principles' },
-          { id: 'skull', label: '2D Skull Explorer' },
+          { id: 'skull', label: 'Clinical Anatomy & Pathology' },
           { id: 'lefort', label: 'Le Fort Fractures' },
           { id: 'mandible', label: 'Mandible Map' },
           { id: 'populations', label: 'Populations' },
           { id: 'dental', label: 'Dental Injuries' },
           { id: 'exam', label: 'Clinical Exam' },
-          { id: 'quiz', label: 'Knowledge Quiz' },
+          { id: 'quiz', label: 'Clinical Concept Check' },
         ].map((item) => (
           <button
             key={item.id}
-            onClick={() => setSubTab(item.id)}
+            onClick={() => scrollToSubTab(item.id)}
             className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
               subTab === item.id ? 'bg-[#1B3A8C] text-white shadow-md' : 'bg-white text-[#0B1F4D] border border-[#E6E8EC] hover:border-[#C9A24B]'
             }`}
@@ -148,65 +155,23 @@ export const Lecture1: React.FC = () => {
         ))}
       </div>
 
-      {subTab === 'home' && (
-        <div className="anim-in space-y-6">
-          <div className="grid lg:grid-cols-2 gap-8 items-center py-6">
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-md">
-                  <defs>
-                    <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#C9A24B"/><stop offset="100%" stopColor="#E3C77E"/></linearGradient>
-                    <linearGradient id="hg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1B3A8C"/><stop offset="100%" stopColor="#0B1F4D"/></linearGradient>
-                  </defs>
-                  <path d="M50 12 C 30 12 20 28 20 48 C 20 68 26 80 30 90 C 34 100 36 96 38 88 C 40 80 42 72 50 72 C 58 72 60 80 62 88 C 64 96 66 100 70 90 C 74 80 80 68 80 48 C 80 28 70 12 50 12 Z" fill="url(#hg2)"/>
-                  <path d="M50 12 C 30 12 20 28 20 48 C 20 68 26 80 30 90 C 34 100 36 96 38 88 C 40 80 42 72 50 72 C 58 72 60 80 62 88 C 64 96 66 100 70 90 C 74 80 80 68 80 48 C 80 28 70 12 50 12 Z" stroke="url(#hg1)" strokeWidth="3" fill="none"/>
-                </svg>
-                <div>
-                  <h1 className="text-xl font-black text-[#0B1F4D] tracking-wider">PRECISION DENTAL</h1>
-                  <span className="font-ar text-[#C9A24B] font-bold text-lg">دقة الأسنان</span>
-                </div>
-              </div>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-[#0B1F4D] leading-tight mb-4">
-                Preliminary Management of <span className="text-[#C9A24B]">Facial Fractures</span>
-              </h2>
-              <p className="text-slate-600 text-base leading-relaxed mb-6">
-                An interactive journey through ATLS principles, midface & mandible fracture patterns, and systematic evaluation of maxillofacial trauma.
-              </p>
-              <div className="flex gap-3">
-                <button onClick={() => setSubTab('skull')} className="px-6 py-3 rounded-full bg-[#1B3A8C] text-white font-bold text-sm shadow-md hover:bg-[#0B1F4D] transition-colors">
-                  Explore Skull Map →
-                </button>
-                <button onClick={() => setSubTab('atls')} className="px-6 py-3 rounded-full border border-[#1B3A8C] text-[#0B1F4D] font-bold text-sm hover:bg-[#1B3A8C] hover:text-white transition-colors">
-                  Start with ATLS
-                </button>
-              </div>
-            </div>
-            <div className="bg-gradient-to-br from-white to-[#E6E8EC] p-6 rounded-3xl shadow-xl border border-[#C9A24B]/30">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white p-4 rounded-xl border-l-4 border-[#C9A24B] shadow-sm">
-                  <div className="text-2xl font-black text-[#1B3A8C]">500,000</div>
-                  <div className="text-xs text-slate-500 mt-1 font-semibold">Facial fractures present to US ERs per year</div>
-                </div>
-                <div className="bg-white p-4 rounded-xl border-l-4 border-[#C9A24B] shadow-sm">
-                  <div className="text-2xl font-black text-[#1B3A8C]">30%</div>
-                  <div className="text-xs text-slate-500 mt-1 font-semibold">With associated soft tissue trauma</div>
-                </div>
-                <div className="bg-white p-4 rounded-xl border-l-4 border-[#C9A24B] shadow-sm">
-                  <div className="text-2xl font-black text-[#1B3A8C]">9.7%</div>
-                  <div className="text-xs text-slate-500 mt-1 font-semibold">Associated cervical spine injury</div>
-                </div>
-                <div className="bg-white p-4 rounded-xl border-l-4 border-[#C9A24B] shadow-sm">
-                  <div className="text-2xl font-black text-[#1B3A8C]">45.5%</div>
-                  <div className="text-xs text-slate-500 mt-1 font-semibold">Intracranial injuries accompanying fractures</div>
-                </div>
-              </div>
-            </div>
+      <div className="anim-in space-y-6">
+          <div id="home" className="rounded-2xl border border-[#E6E8EC]/20 bg-[#0B1F4D] p-6 sm:p-8">
+            <p className="m-0 text-xs font-bold tracking-[0.12em] text-[#C9A24B]">5TH-YEAR CURRICULUM • ORAL &amp; MAXILLOFACIAL SURGERY • FOUNDATION 01</p>
+            <h2 className="mt-3 text-3xl md:text-4xl font-extrabold text-[#FAF8F3] leading-tight">
+              Preliminary Management of Facial Fractures
+            </h2>
+            <p className="mt-3 max-w-3xl text-sm sm:text-base text-[#E6E8EC] leading-relaxed">
+              Apply a systematic primary survey, identify maxillofacial injury patterns, and plan safe initial management of facial trauma.
+            </p>
+            <button type="button" onClick={() => setObjectivesOpen((open) => !open)} aria-expanded={objectivesOpen} className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[#C9A24B]/50 bg-[#071433] px-4 py-2.5 text-sm font-bold text-[#FAF8F3] hover:border-[#1B3A8C]">
+              Learning Objectives {objectivesOpen ? '⌃' : '⌄'}
+            </button>
+            {objectivesOpen && <ul className="mt-4 grid gap-2 text-sm text-[#E6E8EC] sm:grid-cols-2"><li>Use the ABCDE primary survey for facial trauma.</li><li>Recognize midface and mandibular fracture patterns.</li><li>Assess associated dental and soft-tissue injuries.</li><li>Plan initial stabilization and diagnostic evaluation.</li></ul>}
           </div>
         </div>
-      )}
 
-      {subTab === 'atls' && (
-        <div className="anim-in space-y-6">
+      <div id="atls" className="anim-in space-y-6 scroll-mt-24">
           <div className="text-center max-w-xl mx-auto mb-6">
             <span className="text-xs font-bold tracking-widest text-[#C9A24B] uppercase px-3 py-1 rounded-full border border-[#C9A24B]/40">Primary Survey</span>
             <h2 className="text-2xl md:text-3xl font-extrabold text-[#0B1F4D] mt-2">The <span className="text-[#1B3A8C]">ABCDE</span> Algorithm</h2>
@@ -252,13 +217,10 @@ export const Lecture1: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
-
-      {subTab === 'skull' && (
-        <div className="anim-in space-y-6">
+      <div id="skull" className="anim-in space-y-6 scroll-mt-24">
           <div className="text-center max-w-xl mx-auto mb-6">
             <span className="text-xs font-bold tracking-widest text-[#C9A24B] uppercase px-3 py-1 rounded-full border border-[#C9A24B]/40">Interactive Anatomy</span>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-[#0B1F4D] mt-2">2D <em>Skull Explorer</em></h2>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-[#FAF8F3] mt-2">Clinical Anatomy &amp; Pathology</h2>
             <p className="text-sm text-slate-600 mt-1">Click any facial third to reveal its bony anatomy and clinical significance.</p>
           </div>
 
@@ -349,13 +311,10 @@ export const Lecture1: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
-
-      {subTab === 'lefort' && (
-        <div className="anim-in space-y-6">
+      <div id="lefort" className="anim-in space-y-6 scroll-mt-24">
           <div className="text-center max-w-xl mx-auto mb-6">
             <span className="text-xs font-bold tracking-widest text-[#C9A24B] uppercase px-3 py-1 rounded-full border border-[#C9A24B]/40">Midface Patterns</span>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-[#0B1F4D] mt-2">Le Fort <em>Fractures</em></h2>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-[#FAF8F3] mt-2">Le Fort Fractures</h2>
             <p className="text-sm text-slate-600 mt-1">Select each fracture level to visualize classic midface fracture lines.</p>
           </div>
 
@@ -404,10 +363,7 @@ export const Lecture1: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
-
-      {subTab === 'mandible' && (
-        <div className="anim-in space-y-6">
+      <div id="mandible" className="anim-in space-y-6 scroll-mt-24">
           <div className="text-center max-w-xl mx-auto mb-6">
             <span className="text-xs font-bold tracking-widest text-[#C9A24B] uppercase px-3 py-1 rounded-full border border-[#C9A24B]/40">Lower Third</span>
             <h2 className="text-2xl md:text-3xl font-extrabold text-[#0B1F4D] mt-2">Mandible <em>Fracture Map</em></h2>
@@ -466,10 +422,7 @@ export const Lecture1: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
-
-      {subTab === 'populations' && (
-        <div className="anim-in space-y-6">
+      <div id="populations" className="anim-in space-y-6 scroll-mt-24">
           <div className="text-center max-w-xl mx-auto mb-6">
             <span className="text-xs font-bold tracking-widest text-[#C9A24B] uppercase px-3 py-1 rounded-full border border-[#C9A24B]/40">Demographics</span>
             <h2 className="text-2xl md:text-3xl font-extrabold text-[#0B1F4D] mt-2">Pediatric · Adult · <em>Geriatric</em></h2>
@@ -504,10 +457,7 @@ export const Lecture1: React.FC = () => {
             ))}
           </div>
         </div>
-      )}
-
-      {subTab === 'dental' && (
-        <div className="anim-in space-y-6">
+      <div id="dental" className="anim-in space-y-6 scroll-mt-24">
           <div className="text-center max-w-xl mx-auto mb-6">
             <span className="text-xs font-bold tracking-widest text-[#C9A24B] uppercase px-3 py-1 rounded-full border border-[#C9A24B]/40">Dentoalveolar</span>
             <h2 className="text-2xl md:text-3xl font-extrabold text-[#0B1F4D] mt-2">Traumatic <em>Dental Injuries</em></h2>
@@ -556,10 +506,7 @@ export const Lecture1: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
-
-      {subTab === 'exam' && (
-        <div className="anim-in space-y-6">
+      <div id="exam" className="anim-in space-y-6 scroll-mt-24">
           <div className="text-center max-w-xl mx-auto mb-6">
             <span className="text-xs font-bold tracking-widest text-[#C9A24B] uppercase px-3 py-1 rounded-full border border-[#C9A24B]/40">Secondary Survey</span>
             <h2 className="text-2xl md:text-3xl font-extrabold text-[#0B1F4D] mt-2">Clinical <em>Examination</em></h2>
@@ -592,49 +539,47 @@ export const Lecture1: React.FC = () => {
             ))}
           </div>
         </div>
-      )}
-
-      {subTab === 'quiz' && (
-        <div className="anim-in max-w-2xl mx-auto space-y-6">
+      <div id="quiz" className="quiz-section anim-in mx-auto w-full max-w-[1200px] space-y-6 scroll-mt-24">
           <div className="text-center">
-            <span className="text-xs font-bold tracking-widest text-[#C9A24B] uppercase px-3 py-1 rounded-full border border-[#C9A24B]/40">Test Yourself</span>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-[#0B1F4D] mt-2">Knowledge <em>Check</em></h2>
+            <p className="m-0 text-xs font-bold tracking-[0.12em] text-[#C9A24B]">SELF-ASSESSMENT • LECTURE 01 • {answeredCount}/{quizQuestions.length} ANSWERED</p>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-[#FAF8F3] mt-2">Clinical Concept Check</h2>
           </div>
           {!quizDone ? (
             <div className="space-y-4">
               {quizQuestions.map((q, qi) => (
-                <div key={qi} className="bg-white p-6 rounded-3xl shadow-lg border border-[#E6E8EC]">
+                <div key={qi} className="bg-[#071433] p-6 rounded-2xl border border-[#E6E8EC]/20">
                   <div className="text-[10px] font-bold tracking-widest text-[#C9A24B] uppercase mb-2">Question {qi + 1} of {quizQuestions.length}</div>
-                  <h4 className="font-bold text-sm text-[#0B1F4D] mb-4">{q.q}</h4>
+                  <h4 className="font-bold text-sm text-[#FAF8F3] mb-4">{q.q}</h4>
                   <div className="space-y-2">
                     {q.opts.map((opt, oi) => {
                       const ansObj = quizAnswers[qi];
                       const isPicked = ansObj?.picked === oi;
                       const isCorrectAnswer = oi === q.ans;
-                      let btnCls = 'border-[#E6E8EC] bg-white text-slate-700 hover:border-[#1B3A8C]';
+                      let btnCls = 'border-[#E6E8EC]/20 bg-[#071433] text-[#FAF8F3] hover:border-[#1B3A8C]';
                       if (ansObj) {
-                        if (isCorrectAnswer) btnCls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
-                        else if (isPicked) btnCls = 'border-rose-500 bg-rose-50 text-rose-900 font-bold';
+                        if (isCorrectAnswer) btnCls = 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D] font-bold';
+                        else if (isPicked) btnCls = 'border-[#D97757] bg-[#2B171B] text-[#F2B69F] font-bold';
                       }
                       return (
                         <button
                           key={oi}
+                          aria-pressed={isPicked}
                           onClick={() => {
                             if (!ansObj) {
                               setQuizAnswers({ ...quizAnswers, [qi]: { picked: oi, correct: oi === q.ans } });
                             }
                           }}
-                          className={`w-full text-left px-4 py-3 rounded-xl border text-xs transition-all flex items-center justify-between ${btnCls}`}
+                          className={`w-full min-w-0 text-left px-4 py-3 rounded-xl border text-sm leading-relaxed transition-all flex items-center justify-between ${btnCls}`}
                         >
                           <span>{opt}</span>
-                          {ansObj && isCorrectAnswer && <span className="text-emerald-600 font-bold">✓ Correct</span>}
-                          {ansObj && isPicked && !isCorrectAnswer && <span className="text-rose-600 font-bold">✕ Your choice</span>}
+                          {ansObj && isCorrectAnswer && <span className="text-[#C9A24B] font-bold">✓ Correct</span>}
+                          {ansObj && isPicked && !isCorrectAnswer && <span className="text-[#D97757] font-bold">✕ Your choice</span>}
                         </button>
                       );
                     })}
                   </div>
                   {quizAnswers[qi] && (
-                    <div className="mt-4 p-3 rounded-xl bg-[#FAF8F3] border border-[#E6E8EC] text-xs text-slate-600">
+                    <div className="mt-4 p-3 rounded-xl bg-[#0B1F4D] border border-[#E6E8EC]/20 text-sm text-[#E6E8EC]">
                       <strong>Explanation:</strong> {q.exp}
                     </div>
                   )}
@@ -643,28 +588,27 @@ export const Lecture1: React.FC = () => {
               <div className="text-center pt-4">
                 <button
                   onClick={() => setQuizDone(true)}
-                  className="px-8 py-3 rounded-full bg-[#1B3A8C] text-white font-bold text-sm shadow-md hover:bg-[#0B1F4D] transition-colors"
+                  className="px-8 py-3 rounded-full bg-[#C9A24B] text-[#0B1F4D] font-bold text-sm hover:bg-[#D9B664] transition-colors"
                 >
-                  View Results →
+                  Check Answers
                 </button>
               </div>
             </div>
           ) : (
-            <div className="bg-white p-8 rounded-3xl shadow-xl border border-[#C9A24B]/40 text-center">
-              <div className="text-4xl font-black text-[#1B3A8C] mb-2">
+            <div className="bg-[#071433] p-8 rounded-2xl border border-[#E6E8EC]/20 text-center">
+              <div className="text-4xl font-black text-[#C9A24B] mb-2">
                 {Object.values(quizAnswers).filter((a: any) => a.correct).length} / {quizQuestions.length}
               </div>
               <div className="text-xs font-bold tracking-widest text-[#C9A24B] uppercase mb-6">Final Score</div>
               <button
                 onClick={() => { setQuizAnswers({}); setQuizDone(false); }}
-                className="px-6 py-3 rounded-full bg-[#1B3A8C] text-white font-bold text-xs shadow-md"
+                className="px-6 py-3 rounded-full border border-[#C9A24B] bg-[#071433] text-[#C9A24B] font-bold text-sm"
               >
-                Retake Quiz
+                Reset Quiz
               </button>
             </div>
           )}
         </div>
-      )}
     </div>
   );
 };

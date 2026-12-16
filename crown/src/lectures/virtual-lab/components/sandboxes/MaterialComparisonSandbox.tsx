@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Ban } from 'lucide-react';
 import { LectureId, MaterialComparisonConfig } from '../../types/lecture';
 import { useLabStore } from '../../store/useLabStore';
+import { clinicalLabEyebrow } from '../clinicalLabEyebrow';
 
 interface MaterialComparisonSandboxProps {
   lectureId: LectureId;
@@ -13,6 +14,7 @@ export const MaterialComparisonSandbox: React.FC<MaterialComparisonSandboxProps>
   config,
 }) => {
   const markSandboxCompleted = useLabStore((s) => s.markSandboxCompleted);
+  const labEyebrow = clinicalLabEyebrow(lectureId, 4, config.title);
   const [selectedIds, setSelectedIds] = useState<string[]>(() =>
     config.items.slice(0, 2).map((i) => i.id)
   );
@@ -37,42 +39,19 @@ export const MaterialComparisonSandbox: React.FC<MaterialComparisonSandboxProps>
   return (
     <section
       aria-labelledby="mat-compare-heading"
+      data-lab-card
       className="rounded-2xl border border-marble bg-white p-5 sm:p-6 shadow-sm space-y-4"
     >
       <div>
-        <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-royal">
-          Clinical Comparison &amp; Reference · Comparative Material &amp; Design Matrix
-        </span>
+        <p className="m-0 text-xs font-bold tracking-[0.12em] text-gold">{labEyebrow}</p>
         <h3 id="mat-compare-heading" className="text-lg font-bold text-navy mt-0.5">
           {config.title}
         </h3>
         <p className="text-sm text-navy/75 mt-1">{config.subtitle}</p>
       </div>
 
-      {/* Interactive Toggle Buttons */}
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Select items to compare">
-        {config.items.map((item) => {
-          const active = selectedIds.includes(item.id);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => toggleItem(item.id)}
-              aria-pressed={active}
-              className={`px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
-                active
-                  ? 'border-royal bg-royal text-ivory'
-                  : 'border-marble bg-ivory/70 text-navy hover:border-royal/50'
-              }`}
-            >
-              {item.name}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Comparison Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div data-lab-card-body className="lab-card-body grid grid-cols-1 items-start">
+      <div data-lab-stage className="min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
         {activeItems.map((item) => (
           <article
             key={item.id}
@@ -141,6 +120,27 @@ export const MaterialComparisonSandbox: React.FC<MaterialComparisonSandboxProps>
             </p>
           </article>
         ))}
+      </div>
+      <div data-lab-controls className="min-w-0 flex flex-wrap content-start gap-2" role="group" aria-label="Select items to compare">
+        {config.items.map((item) => {
+          const active = selectedIds.includes(item.id);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => toggleItem(item.id)}
+              aria-pressed={active}
+              className={`px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                active
+                  ? 'border-royal bg-royal text-ivory'
+                  : 'border-marble bg-ivory/70 text-navy hover:border-royal/50'
+              }`}
+            >
+              {item.name}
+            </button>
+          );
+        })}
+      </div>
       </div>
     </section>
   );

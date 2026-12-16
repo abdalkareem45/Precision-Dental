@@ -125,11 +125,13 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
+        alpha: true,
       });
     } catch {
       setWebglError('WebGL rendering is unavailable on this browser context.');
       return;
     }
+    renderer.setClearColor(0x000000, 0);
 
     const width = Math.max(mount.clientWidth, 320);
     const height = Math.max(mount.clientHeight, 320);
@@ -150,8 +152,8 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
     renderer.domElement.setAttribute('aria-label', `${title} interactive viewport`);
 
     const scene = new THREE.Scene();
-    const bgHex = 0x0b1120;
-    scene.background = new THREE.Color(bgHex);
+    const bgHex = 0x061029;
+    scene.background = null;
     scene.fog = new THREE.FogExp2(bgHex, 0.022);
     sceneBgRef.current = scene;
 
@@ -456,8 +458,8 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
   useEffect(() => {
     const scene = sceneBgRef.current;
     if (!scene) return;
-    const bgHex = 0x0b1120;
-    scene.background = new THREE.Color(bgHex);
+    const bgHex = 0x061029;
+    scene.background = null;
     scene.fog = new THREE.FogExp2(bgHex, 0.022);
     themeCallbackRef.current?.(isDark);
     requestRenderRef.current?.();
@@ -473,112 +475,49 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({
     cameraSetterRef.current?.(defaultCamera.position, defaultCamera.target);
   };
 
+  const clinicalTitle = title.replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+
   return (
-    <section className="relative overflow-hidden rounded-xl border border-[#1E293B] bg-[#0B1120] text-white shadow-sm">
-      {/* Viewport Canvas Wrapper */}
-      <div className={`relative w-full ${heightClass} bg-[#0B1120]`}>
-        {/* Isolated empty mount container for WebGL */}
-        <div ref={canvasMountRef} className="h-full w-full" />
-
-        {webglError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0B1120] p-6 text-center">
-            <p className="text-sm font-semibold text-white">
-              Interactive View Unavailable
-            </p>
-            <p className="max-w-md text-xs text-slate-200">{webglError}</p>
-          </div>
-        )}
-
-        {/* Top-Left Minimal Spec Header (No backdrop-blur over WebGL) */}
-        <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[78%] sm:max-w-md">
-          <div className="pointer-events-auto inline-flex flex-col gap-0.5 rounded-lg border border-[#E6E8EC] bg-white/95 px-3.5 py-2 shadow-sm dark:border-[#1E356D] dark:bg-[#0B1F4D]/95">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-[#1B3A8C] dark:text-[#C9A24B]">
-              <span>Interactive Simulation</span>
-              <span aria-hidden="true">·</span>
-              <span>Drag to Orbit / Scroll to Zoom</span>
+    <section data-lab-card className="lab-card mx-auto w-full max-w-[1200px] overflow-hidden rounded-xl border border-[#E6E8EC]/20 bg-[#0B1F4D] text-[#FAF8F3]">
+      <div data-lab-card-body className="lab-card-body model-card-body grid grid-cols-1 items-stretch">
+        <div data-pd-viewport data-lab-stage className={`sandbox-stage relative min-h-[380px] w-full ${heightClass}`}>
+          <div ref={canvasMountRef} className="h-full w-full" />
+          {webglError && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#071433] p-6 text-center">
+              <p className="text-sm font-semibold text-[#FAF8F3]">Clinical topic preview unavailable</p>
+              <p className="max-w-md text-sm text-[#E6E8EC]">{webglError}</p>
             </div>
-            <h3 className="text-sm font-bold text-[#0B1F4D] dark:text-[#FAF8F3] sm:text-base">
-              {title}
-            </h3>
-            <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">{subtitle}</p>
-          </div>
-        </div>
-
-        {/* Top-Right Compact Camera Reset + Presets */}
-        <div className="absolute top-3 right-3 z-10 flex flex-wrap items-center justify-end gap-1.5">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => handlePreset(p)}
-              aria-pressed={activePresetId === p.id}
-              className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] ${
-                activePresetId === p.id
-                  ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white hover:bg-[#1E40AF]'
-                  : 'border-[#334155] bg-[#1E293B] text-[#F8FAFC] hover:border-[#1E40AF]'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={handleResetCamera}
-            aria-label="Reset camera view"
-            title="Reset camera view"
-            className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-md border border-[#E6E8EC] bg-white/95 text-[#0B1F4D] transition-colors hover:border-[#C9A24B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] dark:border-[#1E356D] dark:bg-[#0B1F4D]/95 dark:text-[#FAF8F3]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        {/* Optional Live Clinical Callout (Positioned cleanly at top-left below title, never blocking center) */}
-        {activeAnnotation && (
-          <div className="pointer-events-none absolute bottom-14 left-3 z-10 max-w-xs sm:max-w-sm">
-            <div className="pointer-events-auto rounded-lg border border-[#C9A24B]/60 bg-white/95 px-3 py-2 shadow-sm dark:bg-[#0B1F4D]/95">
-              {activeAnnotation.tag && (
-                <div className="text-[11px] font-semibold text-[#1B3A8C] dark:text-[#C9A24B]">
-                  {activeAnnotation.tag}
-                </div>
-              )}
-              <div className="text-xs font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                {activeAnnotation.title}
-              </div>
-              <div className="mt-0.5 text-[11px] leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
-                {activeAnnotation.detail}
-              </div>
+          )}
+          <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[78%] sm:max-w-md">
+            <div className="pointer-events-auto inline-flex flex-col gap-1 rounded-lg border border-[#C9A24B]/45 bg-[rgba(7,20,51,0.92)] px-3.5 py-2 text-[#FAF8F3]">
+              <p className="m-0 text-[13px] font-semibold tracking-wide text-[#C9A24B]">CLINICAL TOPIC EXPLORER</p>
+              <h3 className="text-base font-bold text-[#FAF8F3]">{clinicalTitle}</h3>
+              <p className="text-sm text-[#E6E8EC]">{subtitle}</p>
             </div>
           </div>
-        )}
-
-        {/* Collapsible Bottom Control Dock Toggle */}
-        <div className="absolute bottom-2 left-1/2 z-20 -translate-x-1/2">
-          <button
-            type="button"
-            onClick={() => setDockOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E8EC] bg-white/95 px-3 py-1 text-xs font-semibold text-[#0B1F4D] shadow-sm transition-colors hover:border-[#C9A24B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] dark:border-[#1E356D] dark:bg-[#0B1F4D]/95 dark:text-[#FAF8F3]"
-          >
-            {dockOpen ? (
-              <>
-                <ChevronDown className="h-3.5 w-3.5 text-[#C9A24B]" />
-                <span className="whitespace-nowrap">Hide Controls</span>
-              </>
-            ) : (
-              <>
-                <ChevronUp className="h-3.5 w-3.5 text-[#C9A24B]" />
-                <span className="whitespace-nowrap">Show Controls</span>
-              </>
-            )}
-          </button>
         </div>
+        <aside data-model-controls className="model-card-controls min-w-0 space-y-4 border-t border-[#E6E8EC]/20 bg-[#071433] p-4 lg:border-l lg:border-t-0">
+          <p className="m-0 text-xs font-bold tracking-[0.1em] text-[#C9A24B]">CLINICAL MODEL GOALS</p>
+          {activeAnnotation && (
+            <div className="clinical-callout-pill space-y-1">
+              {activeAnnotation.tag && <p className="m-0 text-[13px] font-semibold text-[#C9A24B]">{activeAnnotation.tag}</p>}
+              <p className="m-0 text-sm font-bold text-[#FAF8F3]">{activeAnnotation.title}</p>
+              <p className="m-0 text-sm leading-relaxed text-[#E6E8EC]">{activeAnnotation.detail}</p>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {presets.map((preset) => (
+              <button key={preset.id} type="button" aria-pressed={activePresetId === preset.id} onClick={() => handlePreset(preset)} className={`min-h-10 min-w-0 max-w-full rounded-lg border px-3 py-2 text-sm font-semibold whitespace-normal transition-colors ${activePresetId === preset.id ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D] font-bold' : 'border-[#E6E8EC]/20 bg-[#071433] text-[#FAF8F3] hover:border-[#1B3A8C] hover:bg-[#1B3A8C]'}`}>{preset.label}</button>
+            ))}
+            <button type="button" onClick={handleResetCamera} aria-label="Reset camera view" className="min-h-10 rounded-lg border border-[#E6E8EC]/20 bg-[#071433] px-3 py-2 text-sm font-semibold text-[#FAF8F3] hover:border-[#C9A24B]">Reset View</button>
+          </div>
+          <button type="button" onClick={() => setDockOpen((v) => !v)} aria-expanded={dockOpen} className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-[#E6E8EC]/20 bg-[#071433] px-3 py-2 text-sm font-semibold text-[#FAF8F3] hover:border-[#1B3A8C]">
+            {dockOpen ? <ChevronDown className="h-4 w-4 text-[#C9A24B]" /> : <ChevronUp className="h-4 w-4 text-[#C9A24B]" />}
+            <span>{dockOpen ? 'Hide Controls' : 'Show Controls'}</span>
+          </button>
+          {dockOpen && children && <div className="space-y-3 rounded-lg border border-[#E6E8EC]/16 bg-[#071433] p-3">{children}</div>}
+        </aside>
       </div>
-
-      {/* Collapsible Dock Content (Placed cleanly beneath viewport when expanded so center 3D model is never occluded!) */}
-      {dockOpen && children && (
-        <div className="border-t border-[#E6E8EC] bg-[#FAF8F3] px-4 py-3.5 dark:border-[#1E356D] dark:bg-[#081638]">
-          {children}
-        </div>
-      )}
     </section>
   );
 };

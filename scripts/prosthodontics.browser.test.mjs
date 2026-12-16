@@ -16,7 +16,13 @@ const button = (scope, name) => scope.getByRole('button', { name, exact: true })
 const stored = (page, key) => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
 const text = (scope, value) => scope.getByText(value, { exact: true });
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const studentFacingTitle = value => value.replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+const studentFacingTitle = value => value
+  .replace(/\b3D\s+Clinical\s+Models\b/gi, 'Clinical topics & cases')
+  .replace(/\b3D\s+models?\b/gi, 'Clinical topics & cases')
+  .replace(/\b(?:2D|3D)\s+(?:Interactive\s+)?(?:Sandboxes?|Labs?|Studios?|Visualizers?|Simulators?)\b/gi, 'Clinical case labs')
+  .replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '')
+  .replace(/\s{2,}/g, ' ')
+  .trim();
 
 async function metadata() {
   const { build } = createRequire(new URL('package.json', source))('esbuild');
@@ -62,7 +68,7 @@ async function ready(page, lecture) {
   await root(page).waitFor();
   assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, 'Lecture views expose no source PDF actions');
   assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
-  assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
+  assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 23`));
   assert.equal(await root(page).getByRole('heading', { level: 1 }).count(), 0, 'The parent owns the new lecture h1');
 }
 
@@ -169,8 +175,8 @@ async function threeD(page, lecture, data) {
   await activity(page, data, lecture, 'completedSandboxes', 'sandbox-3d');
   await button(panel, 'Hide Controls').click();
   assert.equal(await ranges.count(), 0);
-  await button(panel, 'Show 3D Controls').click();
-  await button(panel, 'Reset 3D view and parameters').click();
+  await button(panel, 'Show explorer controls').click();
+  await button(panel, 'Reset view and parameters').click();
   assert.equal(Number(await ranges.nth(0).inputValue()), lecture.sandbox3D.parameterDefault);
   assert.equal(Number(await ranges.nth(1).inputValue()), 0);
 }
@@ -316,7 +322,7 @@ async function legacy(page, mobile) {
     assert.equal(await root(page).count(), 0);
     await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
     await page.getByRole('heading', { level: 2, name: lecture.section, exact: true }).waitFor();
-    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${number} of 23`));
+    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(number).padStart(2, '0')} of 23`));
     await noOverflow(page, `${mobile ? 'Mobile' : 'Desktop'} replacement lecture ${number}`);
   }
 }
@@ -397,7 +403,7 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
     await selectPosition(page, lecture.number);
     await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
     assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
-    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
+    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 23`));
     assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, `${lecture.id}: source PDF action is hidden`);
     const response = await context.request.get(new URL(lecture.sourcePdfUrl, page.url()).href);
     assert.equal(response.status(), 200, `${lecture.id}: source PDF is deployed`);
@@ -449,8 +455,8 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   const dialog = page.getByRole('dialog', { name: 'Prosthodontics Mastery & Achievement Badges', exact: true });
   await dialog.waitFor();
   for (const lecture of data.LECTURES) {
-    const row = text(dialog, `Lecture ${lecture.number}: ${lecture.shortTitle}`).locator('..').locator('..');
-    assert.ok((await row.innerText()).includes('Sandboxes: 5/5 · Cases: 3/3'));
+    const row = text(dialog, `Lecture ${String(lecture.number).padStart(2, '0')}: ${lecture.shortTitle}`).locator('..').locator('..');
+    assert.ok((await row.innerText()).includes('Clinical case labs: 5/5 · Cases: 3/3'));
     assert.ok((await row.innerText()).includes('100%'));
   }
   for (const badge of data.ACHIEVEMENT_BADGES) await text(dialog, `${badge.title} · Unlocked`).waitFor();
@@ -463,17 +469,14 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
     [document.documentElement, document.body, document.querySelector('.pd-shell-header'), document.querySelector('h1')]
       .map(element => ({ class: element.getAttribute('class'), style: element.getAttribute('style'), theme: element.getAttribute('data-theme'), color: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor, colorScheme: getComputedStyle(element).colorScheme })));
   const outside = await parentAppearance();
-  const background = await root(page).evaluate(element => getComputedStyle(element).backgroundColor);
-  await page.locator('[data-pd-theme-toggle]').click();
-  await page.waitForFunction(() => document.documentElement.dataset.pdTheme === 'light'
-    && document.querySelector('.prostho-studio')?.getAttribute('data-theme') === 'light');
-  // Reduced motion does not necessarily disable CSS color transitions.
-  await page.waitForFunction(before => getComputedStyle(document.querySelector('.prostho-studio')).backgroundColor !== before, background);
-  assert.notDeepEqual(await parentAppearance(), outside, 'The global theme updates the shell and studio together');
-  await page.waitForFunction(key => localStorage.getItem(key) === 'light', data.THEME_STORAGE_KEY);
+  assert.equal(await page.locator('[data-pd-theme-toggle]:visible').count(), 0);
+  await page.waitForFunction(() => document.documentElement.dataset.pdTheme === 'dark'
+    && document.querySelector('.prostho-studio')?.getAttribute('data-theme') === 'dark');
+  assert.deepEqual(await parentAppearance(), outside, 'Legacy theme preferences cannot alter the fixed palette');
+  await page.waitForFunction(key => localStorage.getItem(key) === 'dark', data.THEME_STORAGE_KEY);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await ready(page, first);
-  assert.equal(await root(page).getAttribute('data-theme'), 'light');
+  assert.equal(await root(page).getAttribute('data-theme'), 'dark');
   assert.deepEqual(await stored(page, data.STORAGE_KEY), earned, 'Every lecture persists across reload');
 
   await legacy(page, false);
@@ -500,7 +503,7 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
         await noOverflow(page, `${lecture.id} mobile 2D tab ${index + 1}`);
       }
     }
-    assert.equal(await root(page).getAttribute('data-theme'), 'light');
+    assert.equal(await root(page).getAttribute('data-theme'), 'dark');
   }
   await button(root(page), 'Progress').click();
   await dialog.waitFor();
@@ -517,7 +520,7 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   await page.goBack();
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
   await select(page, first);
-  assert.equal(await root(page).getAttribute('data-theme'), 'light');
+  assert.equal(await root(page).getAttribute('data-theme'), 'dark');
   await button(root(page), 'Progress').click();
   await button(dialog, 'Reset All Progress').click();
   await page.waitForFunction(({ key, initial }) => localStorage.getItem(key) === JSON.stringify(initial),
@@ -526,7 +529,7 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   await page.reload({ waitUntil: 'domcontentloaded' });
   await ready(page, first);
   assert.deepEqual(await stored(page, data.STORAGE_KEY), data.createInitialProgress(), 'Reset persists without awarding passive progress');
-  assert.equal(await page.evaluate(key => localStorage.getItem(key), data.THEME_STORAGE_KEY), 'light', 'Reset preserves studio theme');
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), data.THEME_STORAGE_KEY), 'dark', 'Progress reset preserves the fixed dark brand theme');
   assert.deepEqual(await page.evaluate(keys => Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])), Object.keys(unrelated)), unrelated, 'Studio progress/theme/reset leave unrelated storage untouched');
 });
 

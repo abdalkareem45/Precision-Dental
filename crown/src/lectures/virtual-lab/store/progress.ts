@@ -38,8 +38,11 @@ export function isWorkspaceSection(value: unknown): value is WorkspaceSection {
 }
 
 export function validQuizScore(id: LectureId, score: unknown, total: unknown): boolean {
+  const expectedTotal = quizTotals.get(id);
+  if (expectedTotal === undefined) return false;
+  const isCurrentOrLegacyTotal = total === expectedTotal || total === expectedTotal - 1;
   return typeof score === 'number' && typeof total === 'number' &&
-    Number.isInteger(score) && Number.isInteger(total) && total === quizTotals.get(id) &&
+    Number.isInteger(score) && Number.isInteger(total) && isCurrentOrLegacyTotal &&
     total > 0 && score >= 0 && score <= total;
 }
 

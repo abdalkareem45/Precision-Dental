@@ -54,8 +54,8 @@ export const ACHIEVEMENT_BADGES: AchievementBadge[] = [
   },
   {
     id: 'badge-simulation-explorer',
-    title: '3D Simulation Explorer',
-    criteria: 'Explore the 3D Sandbox across at least 4 PDF lectures (Lectures 4–10).',
+    title: 'Clinical Topic Explorer',
+    criteria: 'Explore clinical topic cases across at least 4 lectures (Lectures 04–10).',
     isUnlocked: (p) =>
       LECTURE_IDS.filter((id) => p[id]?.completedSandboxes.includes('sandbox-3d')).length >= 4,
   },

@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle, RotateCcw, Award, AlertCircle } from 'lucide-rea
 import { LectureId, QuizQuestion } from '../../types/lecture';
 import { useLabStore } from '../../store/useLabStore';
 import { LectureQuizSkeleton } from './LectureQuizSkeleton';
+import { getLectureById } from '../../data/lectures';
 
 interface LectureQuizModuleProps {
   lectureId: LectureId;
@@ -17,6 +18,7 @@ export const LectureQuizModule: React.FC<LectureQuizModuleProps> = ({
   isLoading = false,
 }) => {
   const saved = useLabStore((s) => s.quizScores[lectureId]);
+  const lecture = getLectureById(lectureId);
   const recordQuizScore = useLabStore((s) => s.recordQuizScore);
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -83,7 +85,7 @@ export const LectureQuizModule: React.FC<LectureQuizModuleProps> = ({
   const typeLabel: Record<QuizQuestion['type'], string> = {
     'clinical-mcq': 'Clinical Reasoning',
     'visual-id': 'Visual Identification',
-    'model-3d': '3D Model Question',
+    'model-3d': 'Clinical Model Identification',
     'sequence-check': 'Sequence Verification',
   };
 
@@ -97,15 +99,17 @@ export const LectureQuizModule: React.FC<LectureQuizModuleProps> = ({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.18 }}
       aria-labelledby="quiz-heading"
-      className="rounded-2xl border border-marble bg-white p-5 sm:p-6 shadow-sm space-y-5"
+      data-lab-card
+      data-quiz-section
+      className="quiz-section lab-card mx-auto w-full max-w-[1200px] rounded-2xl border border-marble bg-white p-5 sm:p-6 shadow-sm space-y-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-marble pb-4">
         <div>
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-royal">
-            Interactive Lecture Assessment
-          </span>
+          <p className="self-assessment-label text-xs font-bold tracking-[0.1em] text-gold">
+            SELF-ASSESSMENT • {lecture.numberLabel.toUpperCase()} • {answeredCount}/{questions.length} ANSWERED
+          </p>
           <h2 id="quiz-heading" className="text-xl font-bold text-navy mt-0.5">
-            Knowledge &amp; 3D Application Check
+            Clinical Concept Check
           </h2>
           <p className="text-xs text-navy/70 mt-0.5">
             {questions.length} questions · Answer all items for immediate rationale and score recording
@@ -235,7 +239,7 @@ export const LectureQuizModule: React.FC<LectureQuizModuleProps> = ({
         <button
           type="button"
           onClick={submitted ? handleReset : handleSubmit}
-          className="px-5 py-2.5 rounded-lg bg-royal hover:bg-navy text-ivory text-xs font-semibold transition-colors cursor-pointer shrink-0"
+          className="px-5 py-2.5 rounded-lg bg-[#C9A24B] hover:bg-[#D9B664] text-[#0B1F4D] text-xs font-bold transition-colors cursor-pointer shrink-0"
         >
           {submitted ? 'Retake Quiz' : 'Submit Answers'}
         </button>

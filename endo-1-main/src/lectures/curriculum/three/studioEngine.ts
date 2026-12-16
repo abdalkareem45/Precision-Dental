@@ -65,7 +65,7 @@ export function createStudioScene(
   const height = Math.max(container.clientHeight, 320);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(bgHex);
+  scene.background = null;
   scene.fog = new THREE.FogExp2(bgHex, 0.022);
 
   const camera = new THREE.PerspectiveCamera(
@@ -82,13 +82,14 @@ export function createStudioScene(
     renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
       powerPreference: 'high-performance',
-      alpha: false,
+      alpha: true,
     });
   } catch {
     // Availability probes can succeed even when the browser refuses another context.
     queueMicrotask(() => container.dispatchEvent(new CustomEvent('studio-webgl-lost')));
     return null;
   }
+  renderer.setClearColor?.(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;

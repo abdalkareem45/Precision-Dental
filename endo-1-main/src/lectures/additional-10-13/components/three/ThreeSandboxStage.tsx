@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { LectureNumberContext } from '../../../curriculum/LectureNumberContext';
 import {
   ChevronDown,
   ChevronUp,
@@ -106,9 +107,8 @@ function disposeMaterialTextures(mat: THREE.Material): void {
 export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
   title,
   subtitle,
-  badgeText,
   darkMode,
-  heightClass = 'h-[360px] sm:h-[420px] md:h-[460px] lg:h-[500px]',
+  heightClass = 'min-h-[380px] h-[380px] sm:h-[420px] md:h-[460px] lg:h-[500px]',
   continuous = false,
   cameraPresets = [],
   defaultCameraPosition = [4.2, 2.4, 5.2],
@@ -117,6 +117,8 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
   renderDockControls,
   inspectorCard,
 }) => {
+  const lectureLabel = useContext(LectureNumberContext);
+  const clinicalTitle = title.replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '').replace(/^\s*clinical\s+/i, '').replace(/\s{2,}/g, ' ').trim();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const requestRenderRef = useRef<() => void>(() => {});
   const startTickRef = useRef<() => void>(() => {});
@@ -160,12 +162,15 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
+        alpha: true,
         powerPreference: 'high-performance',
       });
     } catch {
-      setWebglError('WebGL is unavailable in this browser environment.');
+      setWebglError('This clinical topic preview is unavailable in this browser.');
       return;
     }
+
+    renderer.setClearColor(0x000000, 0);
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -186,8 +191,8 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    const bgHex = darkModeRef.current ? 0x071433 : 0xf2ede3;
-    scene.background = new THREE.Color(bgHex);
+    const bgHex = 0x061029;
+    scene.background = null;
     scene.fog = new THREE.FogExp2(bgHex, 0.032);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -450,7 +455,7 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
-      setWebglError('3D graphics context paused. Click Reset to restore.');
+      setWebglError('Clinical topic preview paused. Click Reset to restore.');
     };
     const onContextRestored = () => {
       setWebglError(null);
@@ -514,12 +519,12 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
-    const bgHex = darkMode ? 0x071433 : 0xf2ede3;
-    scene.background = new THREE.Color(bgHex);
+    const bgHex = 0x061029;
+    scene.background = null;
     scene.fog = new THREE.FogExp2(bgHex, 0.032);
     const stage = scene.getObjectByName('__studio_stage') as THREE.Mesh | undefined;
     if (stage && stage.material instanceof THREE.MeshStandardMaterial) {
-      stage.material.color.setHex(darkMode ? 0x0d2152 : 0xe4dfd4);
+      stage.material.color.setHex(0x0b1f4d);
     }
     requestRenderRef.current();
   }, [darkMode]);
@@ -549,25 +554,20 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
 
   return (
     <section
-      className="relative rounded-xl border border-[#D4D7DF] dark:border-[#1E3A7A] bg-[#F2EDE3] dark:bg-[#071433] overflow-hidden shadow-sm"
+      data-lab-card
+      className="endo-curriculum-lab-card endo-additional-stage relative mx-auto w-full max-w-[1200px] rounded-xl border border-[#E6E8EC]/20 bg-[#0B1F4D] overflow-hidden shadow-sm"
       aria-label={title}
     >
       {/* Solid Top Header Band: Title + Camera Presets + Zoom + Specimen Info Toggle */}
-      <div className="border-b border-[#D4D7DF] dark:border-[#1E3A7A] bg-[#FAF8F3] dark:bg-[#0B1F4D] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div className="endo-additional-stage-header border-b border-[#E6E8EC]/20 bg-[#071433] px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
-          <div className="flex items-center gap-2 text-[11px] font-semibold tracking-wide text-[#1B3A8C] dark:text-[#C9A24B]">
-            <span>3D INTERACTIVE SANDBOX</span>
-            {badgeText && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="text-[#475569] dark:text-[#CBD5E1] font-medium">{badgeText}</span>
-              </>
-            )}
-          </div>
-          <h3 className="text-sm sm:text-base font-bold text-[#0B1F4D] dark:text-[#FAF8F3] leading-snug">
-            {title}
+          <p className="m-0 text-[13px] font-bold tracking-[0.12em] text-[#C9A24B]">
+            LAB {lectureLabel}.1 • CLINICAL {clinicalTitle.toUpperCase()} EXPLORER
+          </p>
+          <h3 className="text-base sm:text-lg font-bold text-[#FAF8F3] leading-snug">
+            {clinicalTitle}
           </h3>
-          <p className="text-xs text-[#475569] dark:text-[#CBD5E1] leading-snug">{subtitle}</p>
+          <p className="text-sm text-[#E6E8EC] leading-snug">{subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1 rounded-lg p-1 bg-[#E6E8EC]/80 dark:bg-[#08173A] border border-[#D4D7DF] dark:border-[#1E3A7A] shrink-0 self-start lg:self-center">
@@ -634,7 +634,8 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
       </div>
 
       {/* WebGL Viewport Container */}
-      <div className={`relative w-full ${heightClass}`}>
+      <div data-lab-card-body className="lab-card-body endo-curriculum-lab-stage">
+      <div data-pd-viewport className={`endo-curriculum-viewport relative w-full min-h-[380px] ${heightClass}`}>
         <div
           ref={containerRef}
           className={`w-full h-full overflow-hidden ${
@@ -643,39 +644,33 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
               : 'pointer-events-none touch-pan-y opacity-95'
           }`}
         />
-        {inspectorCard && inspectorOpen && (
-          <div className="hidden sm:block sm:absolute sm:top-3 sm:left-3 z-10 sm:max-w-[280px] pointer-events-auto">
-            {inspectorCard}
-          </div>
-        )}
         {!orbitActive && (
           <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-10 rounded-lg px-3 py-1.5 bg-[#0B1F4D]/90 text-[#FAF8F3] text-xs font-semibold border border-[#C9A24B] whitespace-nowrap">
-            Page Scroll Mode active — tap &ldquo;Unlock 3D Orbit&rdquo; below
+            Page scroll mode active — use the orbit controls below
           </div>
         )}
         {webglError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#FAF8F3] dark:bg-[#0B1F4D]">
-            <p className="text-sm font-semibold text-[#0B1F4D] dark:text-[#FAF8F3] mb-2">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#071433]">
+            <p className="text-sm font-semibold text-[#FAF8F3] mb-2">
               {webglError}
             </p>
-            <p className="text-xs text-[#475569] dark:text-[#CBD5E1] max-w-md">
-              Use the 2D interactive sandboxes below or enable hardware acceleration to inspect the 3D specimen.
+            <p className="text-xs text-[#E6E8EC] max-w-md">
+              Review the clinical case labs below or retry the clinical topic preview.
             </p>
           </div>
         )}
       </div>
 
-      {/* Phone Inspector Card (kept off canvas on <640px so model stays unobstructed) */}
-      {inspectorCard && (
-        <div className="sm:hidden px-3 py-2.5 border-t border-[#E6E8EC] dark:border-[#162D66] bg-[#FAF8F3] dark:bg-[#08173A]">
-          {inspectorCard}
-        </div>
-      )}
+      <aside className="endo-curriculum-lab-overlay min-w-0">
+        <p className="m-0 text-xs font-bold tracking-[0.12em] text-[#C9A24B]">CLINICAL NOTE</p>
+        <p className="m-0 text-sm leading-relaxed text-[#E6E8EC]">{subtitle}</p>
+        {inspectorCard && inspectorOpen && <div>{inspectorCard}</div>}
+      </aside>
 
       {/* Collapsible Bottom Control Dock */}
-      <div className="relative z-20 border-t border-[#D4D7DF] dark:border-[#1E3A7A] bg-[#FAF8F3] dark:bg-[#0B1F4D]">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-[#E6E8EC] dark:border-[#162D66]">
-          <span className="text-[11px] font-semibold tracking-wide text-[#475569] dark:text-[#CBD5E1]">
+      <div data-lab-controls className="endo-curriculum-dock min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-[#E6E8EC]/20">
+          <span className="text-[11px] font-semibold tracking-wide text-[#E6E8EC]">
             Drag / touch to orbit · Pinch / scroll or +/- to zoom · Right-drag / 2-finger to pan
           </span>
           <div className="flex items-center gap-2">
@@ -683,10 +678,10 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
               type="button"
               onClick={() => setOrbitActive((v) => !v)}
               aria-pressed={!orbitActive}
-              title="Switch between 3D camera interaction and unobstructed page scrolling on touch/trackpad"
+              title="Switch between model interaction and unobstructed page scrolling on touch/trackpad"
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 min-h-[34px] cursor-pointer ${
                 orbitActive
-                  ? 'border-[#D4D7DF] dark:border-[#1E3A7A] text-[#0B1F4D] dark:text-[#FAF8F3] hover:bg-[#E6E8EC] dark:hover:bg-[#143072]'
+                  ? 'border-[#E6E8EC]/20 text-[#E6E8EC] hover:bg-[#1B3A8C]'
                   : 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D]'
               }`}
             >
@@ -698,7 +693,7 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
               ) : (
                 <>
                   <Move3d className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Unlock 3D Orbit</span>
+                  <span>Orbit model</span>
                 </>
               )}
             </button>
@@ -706,7 +701,7 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
               type="button"
               onClick={() => setDockOpen((v) => !v)}
               aria-expanded={dockOpen}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-[#1B3A8C] dark:text-[#C9A24B] hover:bg-[#E6E8EC] dark:hover:bg-[#143072] transition-colors whitespace-nowrap shrink-0 min-h-[34px] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-semibold text-[#C9A24B] hover:bg-[#1B3A8C] transition-colors whitespace-nowrap shrink-0 min-h-[34px] cursor-pointer"
             >
               {dockOpen ? (
                 <>
@@ -724,10 +719,11 @@ export const ThreeSandboxStage: React.FC<ThreeSandboxStageProps> = ({
         </div>
 
         {dockOpen && (
-          <div className="p-4">
+          <div className="endo-curriculum-dock-content p-4">
             {renderDockControls(() => requestRenderRef.current())}
           </div>
         )}
+      </div>
       </div>
     </section>
   );

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { ClinicalCaseConfig, LectureId } from '../../types/lecture';
 import { useLabStore } from '../../store/useLabStore';
+import { clinicalLabEyebrow } from '../clinicalLabEyebrow';
 
 interface ClinicalCaseSandboxProps {
   lectureId: LectureId;
@@ -19,6 +20,7 @@ export const ClinicalCaseSandbox: React.FC<ClinicalCaseSandboxProps> = ({
   config,
 }) => {
   const markSandboxCompleted = useLabStore((s) => s.markSandboxCompleted);
+  const labEyebrow = clinicalLabEyebrow(lectureId, 3, config.title);
   const [selections, setSelections] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -58,13 +60,12 @@ export const ClinicalCaseSandbox: React.FC<ClinicalCaseSandboxProps> = ({
   return (
     <section
       aria-labelledby="clinical-case-heading"
+      data-lab-card
       className="rounded-2xl border border-marble bg-white p-5 sm:p-6 shadow-sm space-y-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-royal">
-          Clinical Case & Anatomy Model · Decision Simulator
-          </span>
+          <p className="m-0 text-xs font-bold tracking-[0.12em] text-gold">{labEyebrow}</p>
           <h3 id="clinical-case-heading" className="text-lg font-bold text-navy mt-0.5">
             {config.title}
           </h3>
@@ -79,7 +80,8 @@ export const ClinicalCaseSandbox: React.FC<ClinicalCaseSandboxProps> = ({
         </button>
       </div>
 
-      {/* Patient Intake Grid */}
+      <div data-lab-card-body className="lab-card-body grid grid-cols-1 items-start">
+      <div data-lab-stage className="min-w-0 space-y-4">
       <div className="rounded-xl border border-marble bg-ivory/70 p-4 space-y-3">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-navy">
           <Stethoscope className="w-4 h-4 text-royal" aria-hidden="true" />
@@ -108,8 +110,9 @@ export const ClinicalCaseSandbox: React.FC<ClinicalCaseSandboxProps> = ({
           </div>
         </dl>
       </div>
+      </div>
 
-      {/* Decision Stages */}
+      <div data-lab-controls className="min-w-0 space-y-4">
       <div className="space-y-4">
         {config.stages.map((stage, sIdx) => {
           const pickedId = selections[stage.id];
@@ -175,6 +178,8 @@ export const ClinicalCaseSandbox: React.FC<ClinicalCaseSandboxProps> = ({
       <p className="text-[11px] text-navy/65 border-t border-marble pt-3">
         Educational Simulation Notice: {config.educationalDisclaimer}
       </p>
+      </div>
+      </div>
     </section>
   );
 };

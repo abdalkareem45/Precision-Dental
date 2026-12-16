@@ -72,11 +72,11 @@ test('resources: all seven PDF URLs honor a nested BASE_URL and resolve to PDF f
 test('progress: a fresh curriculum and every server-rendered lecture start at zero', () => {
   const fresh = createInitialProgress();
   for (const lecture of LECTURES) {
-    assert.deepEqual(fresh[lecture.id], { explored3dIds: [], completed2dIds: [], completedCaseIds: [], quizBestScore: null, quizTotalQuestions: 4 });
+    assert.deepEqual(fresh[lecture.id], { explored3dIds: [], completed2dIds: [], completedCaseIds: [], quizBestScore: null, quizTotalQuestions: LECTURE_QUIZZES[lecture.id].length });
     const html = renderToStaticMarkup(<App lectureId={lecture.id} />);
     assert.match(html, /endo-curriculum/);
-    assert.match(html, /3D: 0\/3/);
-    assert.match(html, /2D: 0\/2/);
+    assert.match(html, /Clinical topics: 0\/3/);
+    assert.match(html, /Case labs: 0\/2/);
     assert.doesNotMatch(html, /<h1|href="#|role="tablist"/);
   }
   fresh['lecture-3'].explored3dIds.push('x');
@@ -92,7 +92,7 @@ test('progress: malformed storage shapes, invalid IDs and invalid scores are dis
     explored3dIds: [valid, valid, 'foreign', 2, null, {}], completed2dIds: 'bad', completedCaseIds: [false, 'foreign'], quizBestScore: 4, quizTotalQuestions: 999,
   }});
   assert.deepEqual(normalized['lecture-3'], { ...fresh['lecture-3'], explored3dIds: [valid], quizBestScore: 4 });
-  for (const score of [-1, 5, 0.5, NaN, Infinity, '4']) assert.equal(normalizeProgress({ 'lecture-3': { quizBestScore: score } })['lecture-3'].quizBestScore, null);
+  for (const score of [-1, 6, 0.5, NaN, Infinity, '4']) assert.equal(normalizeProgress({ 'lecture-3': { quizBestScore: score } })['lecture-3'].quizBestScore, null);
   assert.equal(normalizeProgress({ 'lecture-3': { quizBestScore: 0 } })['lecture-3'].quizBestScore, 0);
   assert.deepEqual(loadProgress({ getItem() { throw new Error('denied'); } }), fresh);
   assert.doesNotThrow(() => saveProgress(fresh, { setItem() { throw new Error('quota'); } }));

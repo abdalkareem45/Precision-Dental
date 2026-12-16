@@ -118,7 +118,7 @@ export function ProgressModal({
                 >
                   <div className="flex items-center justify-between text-xs font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3]">
                     <span>
-                      Lecture {lec.number}: {lec.shortTitle}
+                      Lecture {String(lec.number).padStart(2, '0')}: {lec.shortTitle}
                     </span>
                     <span className="font-mono text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B] tabular-nums">
                       {lp?.quizBestScore !== null && lp?.quizBestScore !== undefined
@@ -127,7 +127,7 @@ export function ProgressModal({
                     </span>
                   </div>
                   <div className="text-[11px] text-[#0B1F4D]/70 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/70 mt-1 tabular-nums">
-                    Sandboxes: {lp?.completedSandboxes.length ?? 0}/5 · Cases: {lp?.solvedCases.length ?? 0}/3
+                    Clinical case labs: {lp?.completedSandboxes.length ?? 0}/5 · Cases: {lp?.solvedCases.length ?? 0}/3
                   </div>
                 </div>
               );

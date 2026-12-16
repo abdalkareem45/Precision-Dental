@@ -87,7 +87,7 @@ export const LECTURES_PART_1: LectureData[] = [
         },
       ],
       accessibleSummary:
-        'Interactive 3D fixed partial denture model demonstrating how span length (1, 2, or 3 pontics), occlusogingival connector thickness, pier abutment non-rigid connectors, and anterior arch curvature affect structural deflection and abutment stress.',
+        'Interactive fixed partial denture explorer showing how span length (1, 2, or 3 pontics), occlusogingival connector thickness, pier abutment non-rigid connectors, and anterior arch curvature affect structural deflection and abutment stress.',
     },
     procedureFlow: {
       id: 'lec04-flow',
@@ -516,6 +516,18 @@ export const LECTURES_PART_1: LectureData[] = [
         ],
         correctOptionId: 'b',
       },
+      {
+        id: 'q04-5',
+        type: 'clinical-mcq',
+        prompt: 'Under the Law of Beam, what happens to FPD flexure when the pontic span doubles and all other factors remain constant?',
+        options: [
+          { id: 'a', text: 'It doubles', explanation: 'Span length affects flexure cubically, not linearly.' },
+          { id: 'b', text: 'It increases fourfold', explanation: 'A fourfold increase would correspond to a squared relationship.' },
+          { id: 'c', text: 'It increases eightfold', explanation: 'Correct: doubling the span multiplies flexure by 2³, or eight.' },
+          { id: 'd', text: 'It increases sixteenfold', explanation: 'The cubic relationship gives an eightfold increase for a doubled span.' },
+        ],
+        correctOptionId: 'c',
+      },
     ],
     referencesAndLimitations: {
       sources: [
@@ -616,7 +628,7 @@ export const LECTURES_PART_1: LectureData[] = [
         },
       ],
       accessibleSummary:
-        'Interactive 3D abutment preparation and crown retainer simulator allowing adjustment of convergence taper angle (2 to 24 degrees), finish line profiles (chamfer, heavy chamfer, shoulder, beveled shoulder, knife edge), retainer materials, and cut-section inspection.',
+        'Interactive abutment preparation and crown retainer explorer allowing adjustment of convergence taper angle (2 to 24 degrees), finish line profiles (chamfer, heavy chamfer, shoulder, beveled shoulder, knife edge), retainer materials, and cut-section inspection.',
     },
     procedureFlow: {
       id: 'lec05-flow',
@@ -1050,6 +1062,18 @@ export const LECTURES_PART_1: LectureData[] = [
         ],
         correctOptionId: 'b',
       },
+      {
+        id: 'q05-5',
+        type: 'clinical-mcq',
+        prompt: 'Which auxiliary feature can improve resistance form when axial walls are short?',
+        options: [
+          { id: 'a', text: 'Additional proximal grooves', explanation: 'Correct: auxiliary grooves can improve resistance against dislodging forces when preparation height is limited.' },
+          { id: 'b', text: 'Increasing the convergence angle', explanation: 'Greater taper reduces retention and resistance form.' },
+          { id: 'c', text: 'Removing all axial wall height', explanation: 'Axial wall height contributes to resistance form.' },
+          { id: 'd', text: 'Polishing away every line angle', explanation: 'Rounded transitions do not replace adequate resistance features.' },
+        ],
+        correctOptionId: 'a',
+      },
     ],
     referencesAndLimitations: {
       sources: [
@@ -1150,7 +1174,7 @@ export const LECTURES_PART_1: LectureData[] = [
         },
       ],
       accessibleSummary:
-        'Interactive 3D pontic and residual ridge cross-section simulator comparing Modified Ridge Lap, Ovate, Modified Ovate, Conical, Hygienic/Archway, and contraindicated Saddle designs against normal and Siebert Class I–III ridges.',
+        'Interactive pontic and residual ridge cross-section explorer comparing Modified Ridge Lap, Ovate, Modified Ovate, Conical, Hygienic/Archway, and contraindicated Saddle designs against normal and Siebert Class I–III ridges.',
     },
     procedureFlow: {
       id: 'lec06-flow',
@@ -1558,6 +1582,18 @@ export const LECTURES_PART_1: LectureData[] = [
         ],
         correctOptionId: 'b',
       },
+      {
+        id: 'q06-5',
+        type: 'clinical-mcq',
+        prompt: 'Which pontic design is intended to provide a cleansable space beneath a posterior replacement in a non-esthetic area?',
+        options: [
+          { id: 'a', text: 'Modified ovate pontic', explanation: 'Modified ovate designs maintain a shaped tissue relationship for esthetic emergence.' },
+          { id: 'b', text: 'Saddle pontic', explanation: 'A saddle form contacts the ridge broadly and is difficult to clean.' },
+          { id: 'c', text: 'Hygienic (sanitary) pontic', explanation: 'Correct: a hygienic pontic maintains clearance from the ridge for cleaning where appearance is not the priority.' },
+          { id: 'd', text: 'Ridge-lap pontic', explanation: 'Ridge-lap contact can impede plaque control.' },
+        ],
+        correctOptionId: 'c',
+      },
     ],
     referencesAndLimitations: {
       sources: [
@@ -1654,7 +1690,7 @@ export const LECTURES_PART_1: LectureData[] = [
         },
       ],
       accessibleSummary:
-        '3D periodontal cross-section showing prepared tooth margin, gingival sulcus, junctional epithelium (0.97 mm), connective tissue attachment (1.07 mm), alveolar crest, and dynamic lateral/vertical displacement using single cord, double cord, or cordless expanding paste.',
+        'Clinical periodontal cross-section showing prepared tooth margin, gingival sulcus, junctional epithelium (0.97 mm), connective tissue attachment (1.07 mm), alveolar crest, and dynamic lateral/vertical displacement using single cord, double cord, or cordless expanding paste.',
     },
     procedureFlow: {
       id: 'lec07a-flow',
@@ -2039,6 +2075,18 @@ export const LECTURES_PART_1: LectureData[] = [
           { id: 'b', text: 'Tin-catalyzed polydimethylsiloxane gas release producing 4x volumetric expansion', explanation: 'Correct: reaction between base and catalyst releases gas for a 4x expansion directed apically by a hollow cotton roll.' },
           { id: 'c', text: '15% aluminum chloride precipitation', explanation: '15% AlCl3 is the active ingredient in Expasyl paste.' },
           { id: 'd', text: 'Thermal expansion at body temperature', explanation: 'Expansion is driven by polymerization gas release.' },
+        ],
+        correctOptionId: 'b',
+      },
+      {
+        id: 'q07a-5',
+        type: 'clinical-mcq',
+        prompt: 'What approximate distance from the restorative margin to the alveolar crest helps preserve the supracrestal tissue attachment?',
+        options: [
+          { id: 'a', text: '0.5 mm', explanation: 'This is insufficient clearance for the tissue attachment and sulcus.' },
+          { id: 'b', text: 'About 3 mm', explanation: 'Correct: the 3 mm margin-to-bone guideline allows space for the sulcus and supracrestal tissue attachment.' },
+          { id: 'c', text: '8 mm', explanation: 'This is not the standard margin-to-crest guideline.' },
+          { id: 'd', text: 'The distance is irrelevant if cord is packed', explanation: 'Retraction does not remove the need to respect tissue dimensions.' },
         ],
         correctOptionId: 'b',
       },

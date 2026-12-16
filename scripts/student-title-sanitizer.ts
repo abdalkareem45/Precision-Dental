@@ -19,13 +19,17 @@ const titleSelector = [
 ].join(',');
 
 function sanitizeTitle(value: string) {
-  if (!/\b(?:2D|3D|Sandbox|Sandboxes)\b/i.test(value)) return value;
-
   return value
     .replace(/\bInteractive\s+3D\s+Anatomy\s+&\s+Pathology\s+Sandboxes?\b/gi, 'Interactive Anatomy & Pathology')
-    .replace(/\b3D\s+Interactive\s+Sandbox\s+(\d+)\b/gi, 'Interactive Lab $1')
+    .replace(/\b(?:2D|3D)\s+clinical\s+labs?\b/gi, 'Clinical case labs')
+    .replace(/\b3D\s+models?\b/gi, 'Clinical topics & cases')
+    .replace(/\b3D\s+Interactive\s+Sandbox\s+(\d+(?:\.\d+)?)\b/gi, (_, number: string) => `LAB ${number} • CLINICAL TOPIC EXPLORER`)
+    .replace(/\b3D\s+Interactive\s+Lab\s+(\d+(?:\.\d+)?)\b/gi, (_, number: string) => `LAB ${number} • CLINICAL TOPIC EXPLORER`)
     .replace(/\bSandbox\s+\d+(?:\.\d+)?\s*[:–—-]?\s*/gi, '')
     .replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '')
+    .replace(/\bLecture\s+([1-9])(?=\b)/gi, 'Lecture 0$1')
+    .replace(/\b(?:(?:Assist(?:ant)?\.?\s+)?(?:Prof(?:essor)?\.?\s+)?)Dr\.?\s+[A-Z][A-Za-z'.-]*(?:\s+[A-Z][A-Za-z'.-]*){0,6}\s*(?:[·,|–—-]\s*)?/g, '')
+    .replace(/\b(?:Lecturer|Instructor)\s*:\s*/gi, '')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/\s+([,.:;!?])/g, '$1')
     .trim();

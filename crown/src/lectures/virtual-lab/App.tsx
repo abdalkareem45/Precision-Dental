@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, startTransition } from 'react';
+import React, { Suspense, lazy, startTransition, useState } from 'react';
 import './index.css';
 import { MotionConfig } from 'motion/react';
 import {
@@ -6,20 +6,15 @@ import {
   SlidersHorizontal,
   LayoutGrid,
   ClipboardCheck,
-  BookOpen,
-  ShieldAlert,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
-
-import { ProgressDashboard } from './components/ProgressDashboard';
 import { ProcedureFlowSandbox } from './components/sandboxes/ProcedureFlowSandbox';
 import { ClinicalCaseSandbox } from './components/sandboxes/ClinicalCaseSandbox';
 import { MaterialComparisonSandbox } from './components/sandboxes/MaterialComparisonSandbox';
 import { DiagnosticPlannerSandbox } from './components/sandboxes/DiagnosticPlannerSandbox';
 import { VisualLearningGridSkeleton } from './components/visuals/VisualLearningGridSkeleton';
 import { LectureQuizSkeleton } from './components/quiz/LectureQuizSkeleton';
-import { LECTURES, getLectureById } from './data/lectures';
+import { ProgressDashboard } from './components/ProgressDashboard';
+import { getLectureById } from './data/lectures';
 import { useLabStore } from './store/useLabStore';
 import { LectureId, WorkspaceSection } from './types/lecture';
 
@@ -47,10 +42,10 @@ const SECTION_TABS: {
   countLabel: string;
   Icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: 'lab3d', label: 'Clinical Case & Anatomy Model', countLabel: '1 Model', Icon: Box },
-  { id: 'sandboxes', label: 'Step-by-Step Clinical Procedure', countLabel: '4 Labs', Icon: SlidersHorizontal },
-  { id: 'visuals', label: 'Clinical Comparison & Reference', countLabel: '10 Modules', Icon: LayoutGrid },
-  { id: 'assessment', label: 'Clinical Concept Check', countLabel: '4 Questions', Icon: ClipboardCheck },
+  { id: 'lab3d', label: 'Clinical topics & cases', countLabel: '1 Explorer', Icon: Box },
+  { id: 'sandboxes', label: 'Clinical case labs', countLabel: '4 Case Labs', Icon: SlidersHorizontal },
+  { id: 'visuals', label: 'Clinical topics & cases', countLabel: '10 Topics & Cases', Icon: LayoutGrid },
+  { id: 'assessment', label: 'Exam checkpoints', countLabel: '5 Questions', Icon: ClipboardCheck },
 ];
 
 export interface VirtualLabProps {
@@ -60,34 +55,24 @@ export interface VirtualLabProps {
 
 export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabProps) {
   const activeSection = useLabStore((s) => s.activeSection);
-  const showDashboard = useLabStore((s) => s.showDashboard);
   const setActiveSection = useLabStore((s) => s.setActiveSection);
-  const setShowDashboard = useLabStore((s) => s.setShowDashboard);
+  const [showDashboard, setShowDashboard] = useState(false);
 
   const lecture = getLectureById(lectureId);
-  const currentIdx = LECTURES.findIndex((l) => l.id === lecture.id);
-
-  const handleSelectLecture = (id: LectureId) => {
-    startTransition(() => {
-      onSelectLecture(id);
-    });
-  };
-
   const handleSelectSection = (sec: WorkspaceSection) => {
     startTransition(() => {
       setActiveSection(sec);
     });
   };
 
-  const handleStepLecture = (delta: number) => {
-    const nextIdx = (currentIdx + delta + LECTURES.length) % LECTURES.length;
-    handleSelectLecture(LECTURES[nextIdx].id);
+  const handleSelectLecture = (id: LectureId) => {
+    startTransition(() => onSelectLecture(id));
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="crown-virtual-lab min-h-screen flex flex-col bg-ivory text-navy">
-        <div className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div className="crown-virtual-lab min-h-screen flex flex-col bg-[#0B1F4D] text-[#FAF8F3]">
+        <div className="flex-1 mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8 py-6 space-y-6">
           {/* Lecture Header */}
           <section
             aria-labelledby="virtual-lab-lecture-title"
@@ -95,13 +80,9 @@ export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabPro
           >
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
               <div className="space-y-1.5 max-w-4xl">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-navy/70">
-                  <span className="font-mono font-bold text-royal">{lecture.numberLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Crown &amp; Bridge Prosthodontics</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{lecture.lecturer}</span>
-                </div>
+                <p className="text-xs font-bold tracking-[0.12em] text-gold">
+                  5TH-YEAR CURRICULUM • CROWN &amp; BRIDGE • {lecture.numberLabel.toUpperCase()}
+                </p>
                 <h2
                   id="virtual-lab-lecture-title"
                   className="text-xl sm:text-2xl font-bold text-navy tracking-tight leading-snug"
@@ -111,26 +92,6 @@ export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabPro
                 <p className="text-sm text-navy/80 leading-relaxed">{lecture.summary}</p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 self-start">
-                <button
-                  type="button"
-                  onClick={() => handleStepLecture(-1)}
-                  aria-label="Previous lecture"
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-marble bg-ivory/70 text-xs font-semibold text-navy hover:border-royal cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                  <span>Prev</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleStepLecture(1)}
-                  aria-label="Next lecture"
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-marble bg-ivory/70 text-xs font-semibold text-navy hover:border-royal cursor-pointer"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
             </div>
 
             {/* Section Workspace Switcher */}
@@ -177,11 +138,20 @@ export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabPro
                         active ? 'text-ivory/85' : 'text-navy/60'
                       }`}
                     >
-                      {id === 'visuals' ? `${lecture.visualComponents.length} Modules` : id === 'assessment' ? `${lecture.quiz.length} Questions` : countLabel}
+                      {id === 'visuals' ? `${lecture.visualComponents.length} Topics & Cases` : id === 'assessment' ? `${lecture.quiz.length} Questions` : countLabel}
                     </span>
                   </button>
                 );
               })}
+            </div>
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setShowDashboard(true)}
+                className="rounded-lg border border-gold/60 bg-navy px-4 py-2 text-xs font-bold text-gold transition hover:bg-royal"
+              >
+                View learning activity
+              </button>
             </div>
           </section>
 
@@ -192,7 +162,7 @@ export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabPro
               <Suspense
                 fallback={
                   <div className="h-[520px] rounded-2xl border border-marble bg-white flex items-center justify-center text-sm font-semibold text-royal">
-                    Loading 3D Dental Simulation Stage...
+                    Loading clinical topics &amp; cases...
                   </div>
                 }
               >
@@ -253,50 +223,7 @@ export default function VirtualLab({ lectureId, onSelectLecture }: VirtualLabPro
               </Suspense>
             )}
           </div>
-
-          {/* References, Clinical Safeguards & Limitations Footer */}
-          <footer className="rounded-2xl border border-marble bg-white p-5 sm:p-6 shadow-sm space-y-4 text-xs text-navy/80">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-navy">
-                  <BookOpen className="w-4 h-4 text-royal" aria-hidden="true" />
-                  <span>Lecture Source Material</span>
-                </div>
-                <a href={lecture.sourcePdf} target="_blank" rel="noopener noreferrer"
-                  className="inline-block text-royal underline underline-offset-2">
-                  Open source lecture PDF (new tab)
-                </a>
-                <ul className="space-y-1 pl-5 list-disc">
-                  {lecture.referencesAndLimitations.sources.map((src, idx) => (
-                    <li key={idx}>{src}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-navy">
-                  <ShieldAlert className="w-4 h-4 text-gold" aria-hidden="true" />
-                  <span>Clinical Review Flags &amp; Educational Scope</span>
-                </div>
-                <ul className="space-y-1 pl-5 list-disc">
-                  {lecture.referencesAndLimitations.clinicalReviewFlags.map((flag, idx) => (
-                    <li key={idx}>{flag}</li>
-                  ))}
-                  <li>
-                    Precision Dental Simulation Lab is an educational visualization platform for dental students and does not substitute for supervised clinical judgment or patient-specific diagnostic records.
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div className="flex justify-end border-t border-marble/70 pt-4">
-              <button type="button" onClick={() => setShowDashboard(true)}
-                className="min-h-11 rounded-lg border border-gold/60 bg-[#102563] px-4 py-2 text-sm font-semibold text-[#E5C16C] transition hover:bg-[#1B3A8C] focus-visible:outline-2 focus-visible:outline-gold">
-                View learning activity
-              </button>
-            </div>
-          </footer>
         </div>
-
         <ProgressDashboard
           open={showDashboard}
           onClose={() => setShowDashboard(false)}

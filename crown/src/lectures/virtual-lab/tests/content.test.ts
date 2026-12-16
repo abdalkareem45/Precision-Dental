@@ -41,7 +41,7 @@ test('all lectures have functional content IDs, valid quiz answers and scene con
   for (const lecture of LECTURES) {
     assert.ok(lecture.title && lecture.summary && lecture.objectives.length);
     assert.equal(lecture.visualComponents.length, 10);
-    assert.equal(lecture.quiz.length, 4);
+    assert.equal(lecture.quiz.length, 5);
     uniqueIds(lecture.quiz);
     uniqueIds(lecture.visualComponents);
     uniqueIds(lecture.procedureFlow.steps);
@@ -106,15 +106,16 @@ test('lecture completion requires every module; zero-score attempts count as rec
   assert.equal(getLectureProgress(state, 'lec-04').complete, false);
 });
 
-test('content shell has scoped CSS and delegates lecture navigation without a second main', () => {
+test('content shell uses shared navigation and omits source-material UI without a second main', () => {
   const css = readFileSync(new URL('index.css', labRoot), 'utf8');
   const app = readFileSync(new URL('App.tsx', labRoot), 'utf8');
   assert.doesNotMatch(css, /\b(?:html|body)\s*\{|@import|@theme/);
   assert.match(css, /\.crown-virtual-lab/);
   assert.doesNotMatch(app, /<main\b|<Header\b|<LectureSelectorBar\b|window\.location|document\.title/);
-  assert.match(app, /onSelectLecture\(id\)/);
+  assert.match(app, /handleSelectSection/);
+  assert.match(app, /Clinical topics & cases/);
   assert.doesNotMatch(app, /Open progress dashboard\s*[·•]/);
   assert.match(app, /View learning activity/);
   assert.equal(app.includes('Objective {idx + 1}'), false);
-  assert.ok(app.includes('href={lecture.sourcePdf}'));
+  assert.doesNotMatch(app, /href=\{lecture\.sourcePdf\}|Lecture Source Material/);
 });

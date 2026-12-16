@@ -136,6 +136,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       powerPreference: 'high-performance',
       stencil: true,
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.localClippingEnabled = true;
@@ -1300,7 +1301,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
   }, [activeTest, testExecuting]);
 
   return (
-    <div className="relative h-full min-h-[65vh] w-full select-none overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+    <div data-pd-viewport className="sandbox-stage relative h-full min-h-[380px] w-full select-none overflow-hidden">
       {/* 3D WebGL Canvas Container */}
       <div ref={mountRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
 

@@ -3,7 +3,7 @@ import type { LectureMeta, QuizQuestion } from '../types/lecture';
 export const LECTURE_2_META: LectureMeta = {
   id: 'lecture-2',
   number: 2,
-  shortLabel: 'Lecture 2',
+  shortLabel: 'Lecture 02',
   title: 'Fixed Partial Dentures: Indications, Contraindications & Bridge Designs',
   subtitle:
     'Comparing FPDs vs. RPDs, general/local indications & contraindications, tooth-reduction classifications, and the five basic bridge designs.',
@@ -14,7 +14,7 @@ export const LECTURE_2_META: LectureMeta = {
     'Classify FPDs by tooth reduction: conventional, minimally prepared (resin-bonded), hybrid, implant-supported, and removable (Andrew’s bridge).',
     'Compare the five basic bridge designs based on connectors: fixed-fixed, fixed-mobile, simple cantilever, spring cantilever, and combination designs.',
   ],
-  sandboxSummary: '2 Interactive 3D Labs · 4 Interactive 2D Labs · Concept Check',
+  sandboxSummary: 'Clinical topics & cases · Clinical case labs · Concept Check',
 };
 
 export const LECTURE_2_QUIZ: QuizQuestion[] = [

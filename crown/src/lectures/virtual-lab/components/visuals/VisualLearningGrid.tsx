@@ -68,10 +68,10 @@ export const VisualLearningGrid: React.FC<VisualLearningGridProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
         <div>
           <h2 className="text-xl font-bold text-navy tracking-tight">
-            Visual Learning System
+            Clinical Topics &amp; Cases
           </h2>
           <p className="text-xs text-navy/70 mt-0.5">
-            {items.length} structured infographics, interactive anatomical maps, clinical flowcharts &amp; reference tables
+            {items.length} clinical case studies, anatomical maps, clinical flowcharts &amp; core references
           </p>
         </div>
       </div>

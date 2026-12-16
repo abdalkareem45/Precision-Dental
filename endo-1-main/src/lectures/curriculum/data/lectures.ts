@@ -92,7 +92,7 @@ export const LECTURES: LectureDefinition[] = [
       },
       {
         id: 'rad-slob-rule',
-        title: 'Buccal Object Rule (SLOB) 3D Cone-Shift Simulator',
+        title: 'Buccal Object Rule (SLOB) Cone-Shift Explorer',
         subtitle: 'Shift the X-ray cone mesially or distally around a multicanaled tooth to separate overlapping roots.',
         focusMetric: 'Same Lingual · Opp Buccal',
         learningGoal: 'Predict buccal vs. lingual/palatal canal separation on shifted periapical projections.',
@@ -186,7 +186,7 @@ export const LECTURES: LectureDefinition[] = [
     sourcePdfName: 'Lecture_5__2__d85cde41.pdf',
     objectives: [
       'Compare major NiTi systems (ProFile, ProFile GT, ProTaper Universal, RaCe, Twisted File, WaveOne, ProTaper Next).',
-      'Explain the 3D adaptation and continuous-irrigation mechanism of the Self-Adjusting File (SAF) in oval canals.',
+      'Explain how the Self-Adjusting File (SAF) adapts to oval canals and supports continuous irrigation.',
       'Contrast piezoelectric vs. magnetostrictive ultrasonic units (25–30 kHz) and sonic units (2–3 kHz), including standing wave nodes/antinodes, cavitation, and acoustic streaming.',
       'Trace the metallurgical evolution across Generations 1–6 of NiTi rotary instruments (M-wire, R-phase, CM, reciprocation, offset mass, Vortex Blue).',
     ],

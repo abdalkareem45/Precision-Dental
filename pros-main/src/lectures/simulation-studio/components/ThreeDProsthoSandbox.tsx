@@ -440,7 +440,7 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
           <button
             type="button"
             onClick={handleReset}
-            aria-label="Reset 3D view and parameters"
+            aria-label="Reset view and parameters"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[#FAF8F3] in-[.prostho-studio[data-theme=dark]]:bg-[#06112B] text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] border border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/45 hover:border-[#C9A24B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -490,7 +490,7 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
             {dockCollapsed ? (
               <>
                 <ChevronUp className="w-3.5 h-3.5 text-[#C9A24B]" aria-hidden="true" />
-                <span>Show 3D Controls</span>
+                <span>Show explorer controls</span>
               </>
             ) : (
               <>

@@ -22,13 +22,18 @@ test('Oral Medicine exposes only the 28 available lectures across all supplied r
   await page.locator('#precision-dental-lecture-shell').waitFor();
   async function chooseLecture(number) {
     const drawer = page.locator('[data-pd-drawer]');
+    const directory = page.locator('[data-subject-lecture-directory]');
+    if (await directory.isVisible()) {
+      await directory.locator(`[data-subject-lecture-card][data-lecture-id="${number}"]`).click();
+      return;
+    }
     if (!(await drawer.isVisible())) await page.locator('[data-pd-open-drawer]').click();
-    await page.locator(`[data-pd-lecture-grid] > button[data-pd-lecture-number="${number}"]`).click();
+    await page.locator(`[data-pd-lecture-grid] > button[data-pd-lecture-id="${number}"]`).click();
   }
   await page.locator('[data-pd-open-drawer]').click();
   assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 28);
   assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
-  assert.equal(await page.locator('[data-pd-lecture-grid] > button[data-pd-lecture-number="14"]').count(), 0);
+  assert.equal(await page.locator('[data-pd-lecture-grid] > button[data-pd-lecture-id="14"]').count(), 0);
   assert.equal(await page.locator('[data-pd-lecture-grid] > button').first().getAttribute('aria-current'), 'page');
   await page.locator('[data-pd-close-drawer]').click();
   await page.frameLocator('iframe').getByRole('heading', {
@@ -60,8 +65,8 @@ test('Oral Medicine exposes only the 28 available lectures across all supplied r
   await page.waitForURL(/#lecture-28$/);
   await chooseLecture(1);
   await page.waitForURL(/#lecture-1$/);
-  await page.waitForFunction(() => document.querySelector('[data-pd-position]')?.textContent.includes('Lecture 1 of 28'));
-  assert.equal(await page.locator('[data-pd-open-drawer]').innerText(), 'Lecture 1 of 28 ▾');
+  await page.waitForFunction(() => document.querySelector('[data-pd-position]')?.textContent.includes('Lecture 01 of 28'));
+  assert.equal(await page.locator('[data-pd-open-drawer]').innerText(), 'Lecture 01 of 28 ▾');
   await page.goto(`${server.origin}${previewPrefix}oral-med-12-main/index.html#lecture-14`);
   await page.locator('[data-subject-lecture-directory]').waitFor();
   assert.equal(await page.locator('[data-subject-lecture-card]').count(), 28);

@@ -8,6 +8,13 @@ import { browserOptions, previewPrefix, startPreviewServer } from './preview-ser
 const source = new URL('../endo-1-main/', import.meta.url);
 const expectedIds = ['lecture-3', 'lecture-4', 'lecture-4b', 'lecture-5', 'lecture-7', 'lecture-8', 'lecture-9'];
 const legacyKey = 'precision_dental_case_records';
+const studentFacingCopy = value => value
+  .replace(/\b3D\s+models?\b/gi, 'Clinical topics & cases')
+  .replace(/\b(?:2D|3D)\s+(?:Interactive\s+)?(?:Sandboxes?|Labs?)\b/gi, 'Clinical case labs')
+  .replace(/\b(?:2D|3D(?!-Master))\b/gi, '')
+  .replace(/\bLecture\s+([1-9])(?=\b)/gi, 'Lecture 0$1')
+  .replace(/\s{2,}/g, ' ')
+  .trim();
 
 async function metadata() {
   // Use the subject's compiler without generating files or importing browser components.
@@ -79,7 +86,7 @@ async function ready(page, lecture) {
   assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, 'Lecture views expose no source PDF actions');
   assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
   const position = 3 + expectedIds.indexOf(lecture.id);
-  assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${position} of 13`));
+  assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(position).padStart(2, '0')} of 13`));
   assert.equal(await root(page).getByRole('heading', { level: 1 }).count(), 0, 'Parent owns the lecture h1');
 }
 
@@ -165,10 +172,11 @@ async function labs(page, lecture, key) {
   const stage = await jump(page, 'Root Canal Anatomy & Working Length', 'lab-3d');
   const canvases = new Set();
   for (const [index, lab] of lecture.sandboxes3d.entries()) {
-    const select = stage.getByRole('button').filter({ hasText: lab.title });
+    const clinicalTitle = studentFacingCopy(lab.title);
+    const select = stage.getByRole('button').filter({ hasText: clinicalTitle });
     assert.equal(await select.count(), 1, `${lecture.id}: lab selection ${lab.title}`);
     await select.click();
-    const shell = stage.getByRole('region', { name: lab.title, exact: true });
+    const shell = stage.getByRole('region', { name: clinicalTitle, exact: true });
     await shell.waitFor();
     const canvas = await renderedCanvas(page, `${lecture.id}/${lab.id}`);
     // A new scene must be mounted for every selected lab, not just a changed label.
@@ -206,7 +214,7 @@ async function labs(page, lecture, key) {
     }
     await waitForActivity(page, key, lecture.id, 'explored3dIds', lab.id);
     if (index === 0) {
-      await shell.getByRole('button', { name: 'Reset 3D camera view', exact: true }).click();
+      await shell.getByRole('button', { name: 'Reset camera view', exact: true }).click();
       const hide = shell.getByRole('button', { name: 'Hide Controls', exact: true });
       assert.equal(await hide.getAttribute('aria-expanded'), 'true');
       await hide.click();
@@ -265,12 +273,12 @@ async function assessment(page, lecture, data, representative = false) {
     assert.ok(wrong && optimal, `${scenario.id}: real case decisions`);
     const previouslyComplete = (await stored(page, data.PROGRESS_STORAGE_KEY))[lecture.id].completedCaseIds.includes(scenario.id);
     await card.getByRole('button', { name: wrong.label, exact: true }).click();
-    await card.getByRole('status').getByText(wrong.rationale, { exact: true }).waitFor();
-    await card.getByRole('status').getByText(wrong.clinicalOutcome, { exact: true }).waitFor();
+    await card.getByRole('status').getByText(studentFacingCopy(wrong.rationale), { exact: true }).waitFor();
+    await card.getByRole('status').getByText(studentFacingCopy(wrong.clinicalOutcome), { exact: true }).waitFor();
     assert.equal((await stored(page, data.PROGRESS_STORAGE_KEY))[lecture.id].completedCaseIds.includes(scenario.id), previouslyComplete, 'A non-optimal decision neither awards nor erases case completion');
     await card.getByRole('button', { name: optimal.label, exact: true }).click();
-    await card.getByRole('status').getByText(optimal.rationale, { exact: true }).waitFor();
-    await card.getByRole('status').getByText(optimal.clinicalOutcome, { exact: true }).waitFor();
+    await card.getByRole('status').getByText(studentFacingCopy(optimal.rationale), { exact: true }).waitFor();
+    await card.getByRole('status').getByText(studentFacingCopy(optimal.clinicalOutcome), { exact: true }).waitFor();
     await waitForActivity(page, data.PROGRESS_STORAGE_KEY, lecture.id, 'completedCaseIds', scenario.id);
     await card.getByRole('button', { name: 'Reset Case', exact: true }).click();
     assert.equal(await card.getByRole('status').count(), 0, 'Reset clears feedback, not earned progress');
@@ -280,7 +288,7 @@ async function assessment(page, lecture, data, representative = false) {
   assert.equal(await submit.isDisabled(), true);
   async function answer(correct) {
     for (const [index, question] of questions.entries()) {
-      const card = panel.getByText(`${index + 1}. ${question.prompt}`, { exact: true }).locator('..');
+      const card = panel.getByText(`${index + 1}. ${studentFacingCopy(question.prompt)}`, { exact: true }).locator('..');
       const option = question.options.find(option => correct ? option.id === question.correctOptionId : option.id !== question.correctOptionId);
       assert.ok(option, question.id);
       await card.getByRole('button', { name: option.label, exact: true }).click();
@@ -290,9 +298,10 @@ async function assessment(page, lecture, data, representative = false) {
     await submit.click();
     await panel.getByText(`Score: ${correct ? questions.length : 0}/${questions.length} (${correct ? 100 : 0}%)`, { exact: true }).waitFor();
     for (const [index, question] of questions.entries()) {
-      const card = panel.getByText(`${index + 1}. ${question.prompt}`, { exact: true }).locator('..');
-      await card.getByText(`${correct ? 'Correct' : 'Review'} (${question.sourceRef}):`, { exact: true }).waitFor();
-      assert.ok((await card.innerText()).includes(question.explanation), `${question.id}: submitted rationale`);
+      const card = panel.getByText(`${index + 1}. ${studentFacingCopy(question.prompt)}`, { exact: true }).locator('..');
+      await card.getByText(`${correct ? 'Correct' : 'Review'}:`, { exact: true }).waitFor();
+      assert.equal(await card.getByText(/Lecture\s+\d+,\s*Page\s+\d+/).count(), 0, 'Quiz feedback omits lecture citation strips');
+      assert.ok((await card.innerText()).includes(studentFacingCopy(question.explanation)), `${question.id}: submitted rationale`);
       assert.equal(await card.getByRole('button', { disabled: false }).count(), 0, 'Submitted answers are locked');
     }
   }
@@ -321,7 +330,7 @@ async function progressDialog(page, lectures) {
   for (const lecture of lectures) {
     const row = dialog.locator('li').filter({ hasText: lecture.title });
     assert.equal(await row.count(), 1, lecture.id);
-    assert.match(await row.innerText(), /3D 3\/3 · 2D 2\/2/, `${lecture.id}: dashboard reflects earned activity progress`);
+    assert.match(await row.innerText(), /Clinical topics & cases 3\/3 · Clinical case labs 2\/2/, `${lecture.id}: dashboard reflects earned activity progress`);
     assert.equal(await row.getByLabel('All activities complete with a full quiz score', { exact: true }).count(), 1);
   }
   assert.ok(await dialog.evaluate(element => element.contains(document.activeElement)), 'Modal receives focus');
@@ -468,7 +477,7 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
     const objectives = root(page).getByRole('button', { name: 'Learning Objectives', exact: true });
     await objectives.click();
     assert.equal(await objectives.getAttribute('aria-expanded'), 'true');
-    for (const objective of lecture.objectives) await root(page).getByText(objective, { exact: true }).waitFor();
+    for (const objective of lecture.objectives) await root(page).getByText(studentFacingCopy(objective), { exact: true }).waitFor();
     await objectives.click();
     assert.equal(await objectives.getAttribute('aria-expanded'), 'false');
     await labs(page, lecture, data.PROGRESS_STORAGE_KEY);
@@ -486,19 +495,10 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
   await progressDialog(page, lectures);
   await chooseCurriculumLecture(page, first);
   await ready(page, first);
-  const parentAppearance = () => page.evaluate(() => {
-    const nodes = [document.documentElement, document.body, document.querySelector('.pd-shell-header'), document.querySelector('h1')];
-    return nodes.map(node => ({ class: node.getAttribute('class'), style: node.getAttribute('style'), theme: node.getAttribute('data-theme'), color: getComputedStyle(node).color, background: getComputedStyle(node).backgroundColor, colorScheme: getComputedStyle(node).colorScheme }));
-  });
-  const outsideBefore = await parentAppearance();
-  const lightBackground = await root(page).evaluate(element => getComputedStyle(element).backgroundColor);
-  assert.equal(await root(page).getAttribute('data-endo-theme'), 'light');
-  await page.locator('[data-pd-theme-toggle]').click();
   await page.waitForFunction(() => document.documentElement.dataset.pdTheme === 'dark'
     && document.querySelector('.endo-curriculum')?.getAttribute('data-endo-theme') === 'dark');
-  assert.notEqual(await root(page).evaluate(element => getComputedStyle(element).backgroundColor), lightBackground);
-  assert.notDeepEqual(await parentAppearance(), outsideBefore, 'The global theme updates the shell and curriculum together');
-  await page.waitForFunction(key => localStorage.getItem(key) === 'dark', data.THEME_STORAGE_KEY);
+  assert.equal(await root(page).evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(11, 31, 77)');
+  assert.equal(await page.locator('[data-pd-theme-toggle]:visible').count(), 0);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await ready(page, first);
   const themeState = await page.evaluate(() => ({
@@ -539,7 +539,7 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
     const scenario = data.LECTURE_CASES[lecture.id][0];
     const optimal = scenario.options.find(option => option.isOptimal);
     await panel.getByRole('button', { name: optimal.label, exact: true }).click();
-    await panel.getByRole('status').getByText(optimal.rationale, { exact: true }).waitFor();
+    await panel.getByRole('status').getByText(studentFacingCopy(optimal.rationale), { exact: true }).waitFor();
     await noOverflow(page, `${lecture.id}: 390px case feedback`);
     await page.setViewportSize({ width: 360, height: 844 });
     await noOverflow(page, `${lecture.id}: 360px all sections`);
@@ -550,10 +550,9 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
   await page.setViewportSize({ width: 360, height: 844 });
   await assessment(page, first, data, true);
   await progressDialog(page, lectures);
-  await page.locator('[data-pd-theme-toggle]').click();
-  await page.waitForFunction(() => document.documentElement.dataset.pdTheme === 'light'
-    && document.querySelector('.endo-curriculum')?.getAttribute('data-endo-theme') === 'light');
-  await noOverflow(page, '360px light curriculum');
+  assert.equal(await page.locator('[data-pd-theme-toggle]:visible').count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.pdTheme), 'dark');
+  await noOverflow(page, '360px dark curriculum');
   assert.deepEqual(await stored(page, data.PROGRESS_STORAGE_KEY), earned, 'Revisits, duplicate interactions and retries retain earned progress');
 
   await root(page).getByRole('button', { name: 'Progress', exact: true }).click();
@@ -569,7 +568,6 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
   await page.waitForFunction(({ key, initial }) => localStorage.getItem(key) === JSON.stringify(initial),
     { key: data.PROGRESS_STORAGE_KEY, initial: data.createInitialProgress() });
   assert.equal(await page.evaluate(key => localStorage.getItem(key), legacyKey), '[]', 'Reset does not clear older lecture storage');
-  assert.equal(await page.evaluate(key => localStorage.getItem(key), data.THEME_STORAGE_KEY), 'light', 'Progress reset does not reset theme');
   await dialog.getByRole('button', { name: 'Close progress dashboard', exact: true }).click();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await ready(page, first);
@@ -582,7 +580,7 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
 
   for (const [number, title, control] of [
     [1, null, 'Menu'],
-    [2, 'Pulpal Neurophysiology & Nociception', 'Toggle Lecture 2 topics'],
+    [2, 'Pulpal Neurophysiology & Nociception', 'Toggle Lecture 02 topics'],
   ]) {
     await chooseLecture(page, number);
     if (title) await page.getByRole('heading', { name: title, exact: true }).waitFor();
@@ -593,7 +591,7 @@ test('Endodontics curriculum: seven lectures, 21 rendered labs, studios and asse
     if (number === 1) {
       await page.getByRole('button', { name: control, exact: true }).click();
       await page.getByRole('button', { name: /Lecture Notes & Board Quiz/ }).click();
-      await page.getByRole('heading', { name: 'Lecture 1 Master Companion', exact: true }).waitFor();
+      await page.getByRole('heading', { name: 'Lecture 01 Master Companion', exact: true }).waitFor();
     } else assert.equal(await page.getByRole('button', { name: control, exact: true }).isVisible(), true);
     await page.reload({ waitUntil: 'domcontentloaded' });
     if (title) await page.getByRole('heading', { name: title, exact: true }).waitFor();

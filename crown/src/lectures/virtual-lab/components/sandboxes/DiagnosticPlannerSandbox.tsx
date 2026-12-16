@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { DiagnosticPlannerConfig, LectureId } from '../../types/lecture';
 import { useLabStore } from '../../store/useLabStore';
+import { clinicalLabEyebrow } from '../clinicalLabEyebrow';
 
 interface DiagnosticPlannerSandboxProps {
   lectureId: LectureId;
@@ -12,6 +13,7 @@ export const DiagnosticPlannerSandbox: React.FC<DiagnosticPlannerSandboxProps> =
   config,
 }) => {
   const markSandboxCompleted = useLabStore((s) => s.markSandboxCompleted);
+  const labEyebrow = clinicalLabEyebrow(lectureId, 5, config.title);
 
   const [choices, setChoices] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};
@@ -67,21 +69,41 @@ export const DiagnosticPlannerSandbox: React.FC<DiagnosticPlannerSandboxProps> =
   return (
     <section
       aria-labelledby="diag-planner-heading"
+      data-lab-card
       className="rounded-2xl border border-marble bg-white p-5 sm:p-6 shadow-sm space-y-5"
     >
       <div>
-        <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-royal">
-          Clinical Comparison &amp; Reference · Treatment &amp; Quantitative Diagnostic Planner
-        </span>
+        <p className="m-0 text-xs font-bold tracking-[0.12em] text-gold">{labEyebrow}</p>
         <h3 id="diag-planner-heading" className="text-lg font-bold text-navy mt-0.5">
           {config.title}
         </h3>
         <p className="text-sm text-navy/75 mt-1">{config.subtitle}</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Controls Column */}
-        <div className="lg:col-span-7 space-y-4">
+      <div data-lab-card-body className="lab-card-body grid grid-cols-1 items-start">
+        <div data-pd-viewport data-lab-stage className="min-w-0 rounded-xl border border-marble bg-navy text-ivory p-4 space-y-4">
+          <div className="flex items-center justify-between border-b border-ivory/15 pb-2.5">
+            <span className="text-xs font-mono uppercase tracking-wider text-gold">
+              Clinical Case Readout
+            </span>
+            <span className="font-mono tabular-nums text-lg font-bold text-gold">
+              {isBeam ? `${beamFlexure}x Flex` : `${averageScore}%`}
+            </span>
+          </div>
+
+          <PlannerSvgPreview
+            diagramType={config.diagramType}
+            score={averageScore}
+            beamFlexure={beamFlexure}
+          />
+
+          <div className="space-y-1">
+            <div className="text-sm font-bold">{statusLabel}</div>
+            <p className="text-xs text-ivory/75 leading-relaxed">{config.scenario}</p>
+          </div>
+        </div>
+
+        <div data-lab-controls className="min-w-0 space-y-4">
           {config.variables.map((v) => (
             <div key={v.id} className="rounded-xl border border-marble bg-ivory/60 p-3.5 space-y-2">
               <div className="text-xs font-bold text-navy">{v.label}</div>
@@ -115,28 +137,6 @@ export const DiagnosticPlannerSandbox: React.FC<DiagnosticPlannerSandboxProps> =
           ))}
         </div>
 
-        {/* Dynamic SVG Visual Readout Column */}
-        <div className="lg:col-span-5 rounded-xl border border-marble bg-navy text-ivory p-4 space-y-4">
-          <div className="flex items-center justify-between border-b border-ivory/15 pb-2.5">
-            <span className="text-xs font-mono uppercase tracking-wider text-gold">
-              Live Simulation Output
-            </span>
-            <span className="font-mono tabular-nums text-lg font-bold text-gold">
-              {isBeam ? `${beamFlexure}x Flex` : `${averageScore}%`}
-            </span>
-          </div>
-
-          <PlannerSvgPreview
-            diagramType={config.diagramType}
-            score={averageScore}
-            beamFlexure={beamFlexure}
-          />
-
-          <div className="space-y-1">
-            <div className="text-sm font-bold">{statusLabel}</div>
-            <p className="text-xs text-ivory/75 leading-relaxed">{config.scenario}</p>
-          </div>
-        </div>
       </div>
     </section>
   );

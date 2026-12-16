@@ -20,6 +20,7 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
 }) => {
   const questions = LECTURE_QUIZZES[lectureId];
   const cases = LECTURE_CASES[lectureId];
+  const lectureLabel = lectureId.replace(/^lecture-/i, '').replace(/^([1-9])/, '0$1').toUpperCase();
 
   // Quiz state keyed per question
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
@@ -45,9 +46,9 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="quiz-section mx-auto w-full max-w-[1200px] grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Clinical Case Simulation */}
-      <div className="rounded-2xl bg-[var(--pd-surface)] border border-[var(--pd-border)] p-5 sm:p-6 transition-colors duration-200">
+      <div data-lab-card className="lab-card mx-auto w-full max-w-[1200px] rounded-2xl bg-[var(--pd-surface)] border border-[var(--pd-border)] p-5 sm:p-6 transition-colors duration-200">
         <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--pd-border)]">
           <div className="flex items-center gap-2">
             <Stethoscope className="w-5 h-5 text-[#1B3A8C] [.endo-curriculum[data-endo-theme=dark]_&]:text-[var(--pd-gold)]" />
@@ -89,6 +90,7 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
                     <button
                       key={opt.id}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => {
                         setCaseSelections((prev) => ({ ...prev, [cs.id]: opt.id }));
                         if (opt.isOptimal) {
@@ -98,9 +100,9 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
                       className={`w-full text-left p-3 rounded-xl border text-xs transition-colors ${
                         isSelected
                           ? opt.isOptimal
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold [.endo-curriculum[data-endo-theme=dark]_&]:bg-emerald-950/60 [.endo-curriculum[data-endo-theme=dark]_&]:border-emerald-400/70 [.endo-curriculum[data-endo-theme=dark]_&]:text-emerald-100'
-                            : 'bg-rose-50 border-rose-300 text-rose-950 font-semibold [.endo-curriculum[data-endo-theme=dark]_&]:bg-rose-950/60 [.endo-curriculum[data-endo-theme=dark]_&]:border-rose-400/70 [.endo-curriculum[data-endo-theme=dark]_&]:text-rose-100'
-                          : 'bg-[var(--pd-surface-inset)] border-[var(--pd-border)] text-[var(--pd-text)] hover:border-[#1B3A8C] [.endo-curriculum[data-endo-theme=dark]_&]:hover:border-[var(--pd-gold)]'
+                            ? 'bg-[#C9A24B] border-[#C9A24B] text-[#0B1F4D] font-bold'
+                            : 'bg-[#2B171B] border-[#D97757] text-[#F2B69F] font-semibold'
+                          : 'bg-[var(--pd-navy-inset)] border-[var(--pd-border)] text-[var(--pd-ivory)] hover:border-[var(--pd-royal)]'
                       }`}
                     >
                       {opt.label}
@@ -112,17 +114,17 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
               {pickedOpt && (
                 <div
                   role="status"
-                  className={`rounded-xl p-3 text-xs border ${
+                  className={`rounded-xl p-3 text-sm border ${
                     pickedOpt.isOptimal
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950 [.endo-curriculum[data-endo-theme=dark]_&]:bg-emerald-950/55 [.endo-curriculum[data-endo-theme=dark]_&]:border-emerald-500/45 [.endo-curriculum[data-endo-theme=dark]_&]:text-emerald-100'
-                      : 'bg-amber-50 border-amber-200 text-amber-950 [.endo-curriculum[data-endo-theme=dark]_&]:bg-[#162D66] [.endo-curriculum[data-endo-theme=dark]_&]:border-[var(--pd-gold)]/55 [.endo-curriculum[data-endo-theme=dark]_&]:text-[#FAF8F3]'
+                      ? 'bg-[#071433] border-[#C9A24B] text-[#FAF8F3]'
+                      : 'bg-[#2B171B] border-[#D97757] text-[#F2B69F]'
                   }`}
                 >
                   <div className="font-bold flex items-center gap-1.5 mb-1">
                     {pickedOpt.isOptimal ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 [.endo-curriculum[data-endo-theme=dark]_&]:text-emerald-400" />
+                      <CheckCircle2 className="w-4 h-4 text-[#C9A24B]" />
                     ) : (
-                      <XCircle className="w-4 h-4 text-rose-600 [.endo-curriculum[data-endo-theme=dark]_&]:text-rose-400" />
+                      <XCircle className="w-4 h-4 text-[#D97757]" />
                     )}
                     <span>{pickedOpt.clinicalOutcome}</span>
                   </div>
@@ -159,9 +161,12 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
           <div className="flex items-center gap-2">
             <ClipboardCheck className="w-5 h-5 text-[#1B3A8C] [.endo-curriculum[data-endo-theme=dark]_&]:text-[var(--pd-gold)]" />
             <div>
-              <h4 className="text-base font-bold text-[var(--pd-text)]">Visual Knowledge Check</h4>
-              <p className="text-xs text-[var(--pd-text-muted)]">
-                {questions.length} source-verified questions
+              <p className="m-0 text-xs font-bold tracking-[0.1em] text-[var(--pd-gold)]">
+                SELF-ASSESSMENT • LECTURE {lectureLabel} • {answeredCount}/{questions.length} ANSWERED
+              </p>
+              <h4 className="text-base font-bold text-[var(--pd-text)]">Clinical Concept Check</h4>
+              <p className="text-sm text-[var(--pd-text-muted)]">
+                {questions.length} clinical questions
                 {bestScore !== null && ` · Best: ${bestScore}/${questions.length}`}
               </p>
             </div>
@@ -193,12 +198,12 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
                     if (submitted) {
                       if (isKey)
                         cls =
-                          'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold [.endo-curriculum[data-endo-theme=dark]_&]:bg-emerald-950/60 [.endo-curriculum[data-endo-theme=dark]_&]:border-emerald-400/70 [.endo-curriculum[data-endo-theme=dark]_&]:text-emerald-100';
+                          'bg-[#071433] border-[#C9A24B] text-[#FAF8F3] font-semibold';
                       else if (isPicked && !isKey)
                         cls =
-                          'bg-rose-50 border-rose-300 text-rose-950 [.endo-curriculum[data-endo-theme=dark]_&]:bg-rose-950/60 [.endo-curriculum[data-endo-theme=dark]_&]:border-rose-400/70 [.endo-curriculum[data-endo-theme=dark]_&]:text-rose-100';
+                          'bg-[#2B171B] border-[#D97757] text-[#F2B69F]';
                     } else if (isPicked) {
-                      cls = 'bg-[#1B3A8C] border-[#1B3A8C] text-white font-semibold [.endo-curriculum[data-endo-theme=dark]_&]:border-[var(--pd-gold)]';
+                      cls = 'bg-[var(--pd-gold)] border-[var(--pd-gold)] text-[#0B1F4D] font-bold';
                     }
 
                     return (
@@ -209,11 +214,12 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
                         onClick={() =>
                           setSelectedAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
                         }
-                        className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors flex items-center justify-between gap-2 ${cls}`}
+                        aria-pressed={isPicked}
+                        className={`w-full text-left px-3 py-2 rounded-lg border text-sm transition-colors flex items-center justify-between gap-2 ${cls}`}
                       >
                         <span>{opt.label}</span>
-                        {submitted && isKey && <CheckCircle2 className="w-4 h-4 text-emerald-600 [.endo-curriculum[data-endo-theme=dark]_&]:text-emerald-400 shrink-0" />}
-                        {submitted && isPicked && !isKey && <XCircle className="w-4 h-4 text-rose-600 [.endo-curriculum[data-endo-theme=dark]_&]:text-rose-400 shrink-0" />}
+                        {submitted && isKey && <CheckCircle2 className="w-4 h-4 text-[#C9A24B] shrink-0" />}
+                        {submitted && isPicked && !isKey && <XCircle className="w-4 h-4 text-[#D97757] shrink-0" />}
                       </button>
                     );
                   })}
@@ -221,8 +227,8 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
 
                 {submitted && (
                   <div className="text-[11px] pt-1 text-[var(--pd-text)]/90 leading-snug">
-                    <strong className={isCorrect ? 'text-emerald-700 [.endo-curriculum[data-endo-theme=dark]_&]:text-emerald-400' : 'text-rose-700 [.endo-curriculum[data-endo-theme=dark]_&]:text-rose-400'}>
-                      {isCorrect ? 'Correct' : 'Review'} ({q.sourceRef}):
+                    <strong className={isCorrect ? 'text-[#C9A24B]' : 'text-[#D97757]'}>
+                      {isCorrect ? 'Correct' : 'Review'}:
                     </strong>{' '}
                     {q.explanation}
                   </div>
@@ -241,7 +247,7 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
               <button
                 type="button"
                 onClick={handleResetQuiz}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1B3A8C] text-white text-xs font-semibold border border-transparent [.endo-curriculum[data-endo-theme=dark]_&]:border-[var(--pd-gold)]/50 hover:bg-[#0B1F4D] [.endo-curriculum[data-endo-theme=dark]_&]:hover:border-[var(--pd-gold)] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--pd-gold)] text-[#0B1F4D] text-sm font-bold border border-[var(--pd-gold)] hover:bg-[#D9B664] transition-colors whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Retry Quiz
               </button>
@@ -250,7 +256,7 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
                 type="button"
                 disabled={answeredCount < questions.length}
                 onClick={handleSubmitQuiz}
-                className="px-4 py-2 rounded-lg bg-[#1B3A8C] text-white text-xs font-semibold border border-transparent [.endo-curriculum[data-endo-theme=dark]_&]:border-[var(--pd-gold)]/50 hover:bg-[#0B1F4D] [.endo-curriculum[data-endo-theme=dark]_&]:hover:border-[var(--pd-gold)] disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-2 rounded-lg bg-[var(--pd-gold)] text-[#0B1F4D] text-sm font-bold border border-[var(--pd-gold)] hover:bg-[#D9B664] disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
               >
                 Check Answers ({answeredCount}/{questions.length})
               </button>
@@ -258,7 +264,7 @@ export const QuizAndCaseModule: React.FC<QuizAndCaseModuleProps> = ({
           </div>
         </div>
         <p className="text-[11px] text-[var(--pd-text-muted)] mt-2">
-          Note: Quiz scores verify recall of uploaded lecture material and do not establish clinical competence.
+          Quiz results support self-study review. Clinical decisions require professional assessment and current clinical guidance.
         </p>
       </div>
     </div>

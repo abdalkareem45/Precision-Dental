@@ -20,6 +20,7 @@ import { LectureData } from '../../types/lecture';
 import { BuiltLectureScene, buildLectureScene } from './buildLectureScene';
 import { disposeObject3D } from './dentalGeometry';
 import { useLabStore } from '../../store/useLabStore';
+import { clinicalLabEyebrow } from '../clinicalLabEyebrow';
 
 interface Dental3DSandboxProps {
   lecture: LectureData;
@@ -62,6 +63,8 @@ function detectSoftwareGl(gl: WebGLRenderingContext | WebGL2RenderingContext): b
 
 export const Dental3DSandbox: React.FC<Dental3DSandboxProps> = ({ lecture }) => {
   const { threeD, id: lectureId } = lecture;
+  const clinicalTitle = threeD.title.replace(/\b(?:2D|3D|Sandboxes?)\b/gi, '').replace(/[ \t]{2,}/g, ' ').trim();
+  const labEyebrow = clinicalLabEyebrow(lectureId, 1, clinicalTitle);
   const mark3DExplored = useLabStore((s) => s.mark3DExplored);
 
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -202,14 +205,16 @@ export const Dental3DSandbox: React.FC<Dental3DSandboxProps> = ({ lecture }) => 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
+        alpha: true,
         antialias: true,
         powerPreference: 'high-performance',
         stencil: false,
       });
     } catch {
-      setWebglError('WebGL hardware/software context is unavailable in this browser.');
+      setWebglError('This clinical topic preview is unavailable in this browser.');
       return;
     }
+    renderer.setClearColor(0x000000, 0);
 
     const gl = renderer.getContext();
     const isSoftwareGl = detectSoftwareGl(gl);
@@ -230,7 +235,7 @@ export const Dental3DSandbox: React.FC<Dental3DSandboxProps> = ({ lecture }) => 
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#eef1f6');
+    scene.background = null;
 
     const camera = new THREE.PerspectiveCamera(42, initW / initH, 0.1, 50);
     camera.position.set(...threeD.defaultCamera);
@@ -649,12 +654,12 @@ export const Dental3DSandbox: React.FC<Dental3DSandboxProps> = ({ lecture }) => 
   );
 
   return (
-    <div className="rounded-2xl border border-marble bg-white shadow-sm overflow-hidden">
-      {/* Top Bar of 3D Sandbox */}
+    <div data-lab-card className="lab-card mx-auto w-full max-w-[1200px] rounded-2xl border border-marble bg-white shadow-sm overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 border-b border-marble bg-ivory/70">
         <div className="min-w-0">
+          <p className="m-0 text-xs font-bold tracking-[0.12em] text-gold">{labEyebrow}</p>
           <h2 className="text-base sm:text-lg font-bold text-navy tracking-tight truncate">
-            {threeD.title}
+            {clinicalTitle}
           </h2>
           <p className="text-xs font-medium text-royal mt-0.5 font-mono tabular-nums truncate">
             {liveStatus}
@@ -694,8 +699,8 @@ export const Dental3DSandbox: React.FC<Dental3DSandboxProps> = ({ lecture }) => 
         </div>
       </div>
 
-      {/* Interactive 3D Viewport Stage */}
-      <div className="relative h-[470px] sm:h-[540px] w-full bg-[#eef1f6] overflow-hidden">
+      <div data-lab-card-body className="lab-card-body grid grid-cols-1 items-start">
+      <div data-pd-viewport className="relative min-h-[400px] h-[470px] sm:h-[540px] w-full bg-[#061029] overflow-hidden">
         <div
           ref={mountRef}
           className="w-full h-full touch-none"
@@ -705,7 +710,7 @@ export const Dental3DSandbox: React.FC<Dental3DSandboxProps> = ({ lecture }) => 
         />
         {webglError ? (
           <div className="h-full flex flex-col items-center justify-center p-6 text-center max-w-xl mx-auto">
-            <p className="text-sm font-bold text-navy">Interactive 3D Viewport Fallback</p>
+            <p className="text-sm font-bold text-ivory">Clinical topic preview</p>
             <p className="mt-2 text-xs text-navy/75 leading-relaxed">{webglError}</p>
             <p className="mt-3 text-xs text-royal bg-white p-4 rounded-xl border border-marble">
               {threeD.accessibleSummary}
@@ -782,9 +787,11 @@ export const Dental3DSandbox: React.FC<Dental3DSandboxProps> = ({ lecture }) => 
                 })}
               </div>
             )}
-
-            {/* Collapsible Bottom Control Dock (ZERO backdrop-blur over WebGL) */}
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] max-w-4xl rounded-xl border border-marble bg-white shadow-xl z-20">
+          </>
+        )}
+      </div>
+      <aside data-lab-controls className="min-w-0 space-y-4 p-4">
+            <div className="w-full rounded-xl border border-marble bg-white shadow-sm">
               {/* Dock Header Bar */}
               <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-marble/70">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -852,7 +859,7 @@ export const Dental3DSandbox: React.FC<Dental3DSandboxProps> = ({ lecture }) => 
                 <button
                   type="button"
                   onClick={() => setDockOpen((v) => !v)}
-                  aria-label={dockOpen ? 'Collapse 3D parameters' : 'Expand 3D parameters'}
+                  aria-label={dockOpen ? 'Collapse explorer controls' : 'Expand explorer controls'}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold text-navy hover:bg-ivory cursor-pointer shrink-0"
                 >
                   <span className="hidden sm:inline">{dockOpen ? 'Hide Controls' : 'Controls'}</span>
@@ -954,8 +961,7 @@ export const Dental3DSandbox: React.FC<Dental3DSandboxProps> = ({ lecture }) => 
                 </div>
               )}
             </div>
-          </>
-        )}
+      </aside>
       </div>
 
       {/* Footer Note */}

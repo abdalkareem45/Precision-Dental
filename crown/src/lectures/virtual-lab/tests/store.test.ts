@@ -32,7 +32,7 @@ test('actions validate IDs and scores, persist progress, and do not persist moda
   actions.markSandboxCompleted('lec-04-compare');
   actions.markSandboxCompleted('lec-04-unknown');
   actions.markVisualsVisited('lec-04');
-  actions.recordQuizScore('lec-04', 0, 4);
+  actions.recordQuizScore('lec-04', 0, 5);
   actions.recordQuizScore('lec-05', NaN, 4);
   actions.recordQuizScore('lec-05', 2, 0);
   actions.recordQuizScore('lec-05', 2.5, 4);
@@ -40,7 +40,7 @@ test('actions validate IDs and scores, persist progress, and do not persist moda
   actions.setShowDashboard(true);
   actions.setActiveSection('visuals');
   const state = useLabStore.getState();
-  assert.deepEqual(state.quizScores, { 'lec-04': { score: 0, total: 4 } });
+  assert.deepEqual(state.quizScores, { 'lec-04': { score: 0, total: 5 } });
   assert.deepEqual(state.completedSandboxes, { 'lec-04-compare': true });
   assert.equal(state.showDashboard, true);
   const stored = JSON.parse(saved!);

@@ -63,8 +63,10 @@ links to a branded subject overview at a readable route such as
 existing app directories. The legacy `subject.html?id=LAUNCH_CODE` shortcut remains
 available and validates IDs before redirecting. Relative links retain the repository
 prefix on project Pages. Tailwind styles are compiled locally into
-`_site/landing.css`; shared site styles and theme controls are published as
-`site.css` and `theme.js`.
+`_site/landing.css`; the shared navy/gold app stylesheet and clinical-copy
+normalizer are published as `student-ui-standards.css` and
+`student-ui-runtime.js` for every subject app. Montserrat and Tajawal are added
+to app pages when their source entry does not already load them.
 
 ## Prerequisites
 

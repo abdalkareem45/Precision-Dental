@@ -31,22 +31,22 @@ test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark 
     return {
       page: getComputedStyle(app).backgroundColor,
       card: card ? getComputedStyle(card).backgroundColor : null,
-      viewport: viewport ? getComputedStyle(viewport).backgroundColor : null,
+      viewport: viewport ? getComputedStyle(viewport).backgroundImage : null,
       selected: selected ? getComputedStyle(selected).backgroundColor : null,
     };
   });
-  assert.deepEqual(themeColors, {
-    page: 'rgb(10, 25, 47)',
-    card: 'rgb(15, 23, 42)',
-    viewport: 'rgb(11, 17, 32)',
-    selected: 'rgb(29, 78, 216)',
-  });
+  assert.equal(themeColors.page, 'rgb(11, 31, 77)');
+  assert.equal(themeColors.card, 'rgb(11, 31, 77)');
+  assert.match(themeColors.viewport, /^radial-gradient\(circle at 50% 42%/);
+  assert.match(themeColors.viewport, /rgb\(22, 47, 107\).*rgb\(9, 24, 59\).*rgb\(6, 16, 41\)/);
+  assert.equal(themeColors.selected, 'rgb(201, 162, 75)');
+  assert.equal(await page.locator('.pd-shell-global-footer').count(), 1);
   await assertStudentTitlesAreClean(page);
   assert.equal(await page.locator('main p[lang="ar"]').first().isVisible(), true);
   assert.equal(await page.getByRole('navigation', { name: 'Lecture progress roadmap' }).getByRole('button').count(), 5);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await page.getByRole('button', { name: 'Choose a lecture, currently Lecture 1 of 25' }).isVisible(), true);
+  assert.equal(await page.getByRole('button', { name: 'Choose a lecture, currently Lecture 01 of 25' }).isVisible(), true);
   assert.equal(await page.getByRole('button', { name: 'Previous Lecture' }).isVisible(), true);
   assert.equal(await page.getByRole('button', { name: 'Next Lecture' }).isVisible(), true);
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -63,10 +63,10 @@ test('Preventive Dentistry navigates all 25 lectures and keeps a permanent dark 
   await lec1Quiz.locator('fieldset').first().getByRole('button').first().click();
   await lec1Quiz.getByText(/Correct Answer/).waitFor();
 
-  await page.getByRole('button', { name: 'Choose a lecture, currently Lecture 1 of 25' }).click();
+  await page.getByRole('button', { name: 'Choose a lecture, currently Lecture 01 of 25' }).click();
   const drawer = page.getByRole('dialog', { name: 'Choose a lecture' });
-  assert.equal(await drawer.getByRole('button', { name: /^LECTURE \d{2}/ }).count(), 25);
-  await drawer.getByRole('button', { name: /^LECTURE 10 Health Education & Motivation/ }).click();
+  assert.equal(await drawer.getByRole('button', { name: /^LECTURE\s?\d{2}/i }).count(), 25);
+  await drawer.getByRole('button', { name: /^LECTURE\s?10\s?Health Education & Motivation/i }).click();
   await page.waitForURL(/#lecture-10$/);
   await page.getByRole('heading', { level: 1, name: 'Health Education & Motivation' }).waitFor();
   await assertStudentTitlesAreClean(page);

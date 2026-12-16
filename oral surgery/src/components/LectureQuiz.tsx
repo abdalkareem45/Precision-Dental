@@ -4,10 +4,11 @@ import { QuizQuestion } from '../types/lecture';
 
 interface LectureQuizProps {
   lectureTitle: string;
+  lectureNumber: number;
   questions: QuizQuestion[];
 }
 
-export const LectureQuiz: React.FC<LectureQuizProps> = ({ lectureTitle, questions }) => {
+export const LectureQuiz: React.FC<LectureQuizProps> = ({ lectureTitle, lectureNumber, questions }) => {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -37,16 +38,18 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({ lectureTitle, question
 
   return (
     <section
-      aria-label="Clinical Knowledge Check"
-      className="rounded-xl border border-[#D5D9E2] dark:border-[#1E356B] bg-white dark:bg-[#0D1B3E] p-5 sm:p-6"
+      aria-label="Clinical Concept Check"
+      data-lab-card
+      data-quiz-section
+      className="quiz-section lab-card mx-auto w-full max-w-[1200px] rounded-xl border border-[#D5D9E2] dark:border-[#1E356B] bg-white dark:bg-[#0D1B3E] p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E6E8EC] dark:border-[#1E356B]">
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#C9A24B]">
-            Clinical Self-Check · {lectureTitle}
+            SELF-ASSESSMENT • LECTURE {String(lectureNumber).padStart(2, '0')} • {answeredCount}/{totalCount} ANSWERED
           </div>
           <h3 className="text-lg font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-            Applied Knowledge Verification
+            Clinical Concept Check
           </h3>
         </div>
         <div className="flex items-center gap-3">
@@ -93,21 +96,21 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({ lectureTitle, question
                   const rightOption = opt.id === q.correctOptionId;
 
                   let btnClass =
-                    'bg-white dark:bg-[#0B1633] text-[#0B1F4D] dark:text-[#E6E8EC] border-[#D5D9E2] dark:border-[#1E356B] hover:bg-[#E6E8EC] dark:hover:bg-[#162C63]';
+                    'bg-[#071433] text-[#FAF8F3] border-[rgba(230,232,236,0.22)] hover:bg-[#1B3A8C] hover:border-[#1B3A8C]';
                   if (submitted) {
                     if (rightOption) {
                       btnClass =
-                        'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 border-emerald-500 font-semibold';
+                        'bg-[#071433] text-[#FAF8F3] border-[#C9A24B] font-semibold';
                     } else if (chosen && !rightOption) {
                       btnClass =
-                        'bg-red-50 dark:bg-red-950/60 text-red-950 dark:text-red-100 border-red-400 dark:border-red-500';
+                        'bg-[#2B171B] text-[#F2B69F] border-[#D97757]';
                     } else {
                       btnClass =
-                        'bg-white/60 dark:bg-[#0B1633]/55 text-[#475569] dark:text-[#94A3B8] border-[#E6E8EC] dark:border-[#192D5C]';
+                        'bg-[#071433] text-[#E6E8EC] border-[rgba(230,232,236,0.16)]';
                     }
                   } else if (chosen) {
                     btnClass =
-                      'bg-[#0B1F4D] dark:bg-[#1B3A8C] text-[#FAF8F3] border-[#C9A24B] font-semibold';
+                      'bg-[#C9A24B] text-[#0B1F4D] border-[#C9A24B] font-bold';
                   }
 
                   return (
@@ -115,8 +118,9 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({ lectureTitle, question
                       key={opt.id}
                       type="button"
                       disabled={submitted}
+                      aria-pressed={chosen}
                       onClick={() => handleSelect(q.id, opt.id)}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm transition-colors flex items-start gap-2.5 ${btnClass}`}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors flex items-start gap-2.5 ${btnClass}`}
                     >
                       <span className="font-mono-tabular font-bold uppercase shrink-0 mt-0.5">
                         {opt.id}.
@@ -124,13 +128,13 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({ lectureTitle, question
                       <span className="flex-1">{opt.label}</span>
                       {submitted && rightOption && (
                         <CheckCircle2
-                          className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5"
+                          className="w-4 h-4 text-[#C9A24B] shrink-0 mt-0.5"
                           aria-label="Correct option"
                         />
                       )}
                       {submitted && chosen && !rightOption && (
                         <XCircle
-                          className="w-4 h-4 text-red-700 dark:text-red-400 shrink-0 mt-0.5"
+                          className="w-4 h-4 text-[#D97757] shrink-0 mt-0.5"
                           aria-label="Incorrect selection"
                         />
                       )}
@@ -143,10 +147,10 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({ lectureTitle, question
                 <div
                   className={`mt-3 rounded-lg p-3 text-xs leading-relaxed border ${
                     isUnanswered
-                      ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-600/60 text-amber-950 dark:text-amber-100'
+                      ? 'bg-[#071433] border-[#C9A24B] text-[#FAF8F3]'
                       : isCorrect
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-600/60 text-emerald-950 dark:text-emerald-100'
-                      : 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-600/60 text-red-950 dark:text-red-100'
+                      ? 'bg-[#071433] border-[#C9A24B] text-[#FAF8F3]'
+                      : 'bg-[#2B171B] border-[#D97757] text-[#F2B69F]'
                   }`}
                 >
                   <div className="font-bold mb-0.5">
@@ -169,15 +173,15 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({ lectureTitle, question
           <span className="font-mono-tabular font-semibold text-[#0B1F4D] dark:text-[#FAF8F3]">
             {answeredCount}/{totalCount} answered
           </span>{' '}
-          · Self-assessment scores support study review and do not establish clinical competence.
+          · Quiz results support self-study review and do not establish clinical competence.
         </div>
         {!submitted && (
           <button
             type="button"
             onClick={() => setSubmitted(true)}
-            className="px-4 py-2 rounded-lg bg-[#1B3A8C] text-white text-xs font-semibold hover:bg-[#0B1F4D] dark:bg-[#C9A24B] dark:text-[#0B1F4D] dark:hover:bg-[#E0BC68] transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-2 rounded-lg bg-[#C9A24B] text-[#0B1F4D] text-sm font-bold hover:bg-[#D9B664] transition-colors whitespace-nowrap shrink-0"
           >
-            Submit Answers
+            Check Answers
           </button>
         )}
       </div>

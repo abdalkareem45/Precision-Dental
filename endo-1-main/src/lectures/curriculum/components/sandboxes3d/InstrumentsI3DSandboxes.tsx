@@ -342,7 +342,7 @@ export const TipRakeHelixSandbox: React.FC<{ onInteract?: () => void }> = ({ onI
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
         <div>
           <div className="text-xs font-medium text-[#E6E8EC] mb-1">Tip Geometry in Curved Canal</div>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => {
@@ -372,7 +372,7 @@ export const TipRakeHelixSandbox: React.FC<{ onInteract?: () => void }> = ({ onI
 
         <div>
           <div className="text-xs font-medium text-[#E6E8EC] mb-1">Rake Angle</div>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {(
               [
                 ['positive', 'Positive (>90°)'],
@@ -383,12 +383,13 @@ export const TipRakeHelixSandbox: React.FC<{ onInteract?: () => void }> = ({ onI
               <button
                 key={k}
                 type="button"
+                aria-pressed={rakeMode === k}
                 onClick={() => {
                   setRakeMode(k);
                   onInteract?.();
                 }}
-                className={`px-2 py-1 rounded text-[11px] font-semibold whitespace-nowrap shrink-0 ${
-                  rakeMode === k ? 'bg-[#C9A24B] text-[#0B1F4D]' : 'bg-[#1B3A8C]/70 text-[#FAF8F3]'
+                className={`min-w-0 flex-1 px-2 py-2 rounded border text-[13px] leading-snug text-center font-semibold whitespace-normal ${
+                  rakeMode === k ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D]' : 'border-[var(--pd-border)] bg-[#071433] text-[#FAF8F3] hover:border-[#1B3A8C]'
                 }`}
               >
                 {lbl}

@@ -1,10 +1,10 @@
 export function createLectureDirectory(react, subject, lectures, onSelect) {
   const element = react.createElement;
   const sectionStyle = {
-    width: 'min(calc(100% - 32px), 1280px)',
+    width: 'min(calc(100% - 32px), 1200px)',
     margin: '0 auto',
     padding: 'clamp(28px, 5vw, 56px) 0 112px',
-    color: '#fff',
+    color: '#FAF8F3',
   };
   const gridStyle = {
     display: 'grid',
@@ -17,10 +17,11 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
     minHeight: '190px',
     flexDirection: 'column',
     padding: '20px',
-    border: '1px solid rgba(201, 162, 75, 0.32)',
+    border: '1px solid rgba(230, 232, 236, 0.14)',
     borderRadius: '16px',
-    background: 'linear-gradient(145deg, #122B6B 0%, #0D2052 100%)',
-    color: '#fff',
+    background: '#0B1F4D',
+    color: '#FAF8F3',
+    transition: 'background-color 160ms ease, border-color 160ms ease, transform 160ms ease',
     textDecoration: 'none',
   };
 
@@ -31,19 +32,29 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
   },
   element('div', { style: { marginBottom: '28px' } },
     element('p', {
-      style: { margin: '0 0 8px', color: '#E5C16C', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' },
-    }, '5th-year curriculum · Lecture directory'),
+      style: { margin: '0 0 8px', color: '#C9A24B', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' },
+    }, subject === 'Crown & Bridge'
+      ? '5TH-YEAR CURRICULUM • CROWN & BRIDGE'
+      : `5TH-YEAR CURRICULUM • ${subject.toUpperCase()}`),
     element('h1', {
       id: 'subject-lecture-directory-title',
-      style: { margin: 0, color: '#fff', fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 700, lineHeight: 1.15 },
+      style: { margin: 0, color: '#FAF8F3', fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 700, lineHeight: 1.15 },
     }, subject),
     element('p', {
-      style: { maxWidth: '720px', margin: '12px 0 0', color: '#D6E0F5', fontSize: '15px', lineHeight: 1.6 },
-    }, `Choose one of ${lectures.length} lectures to open its clinical learning materials.`),
+      style: { maxWidth: '720px', margin: '12px 0 0', color: '#E6E8EC', fontSize: '15px', lineHeight: 1.6 },
+    }, subject === 'Crown & Bridge'
+      ? 'All 12 lectures organized for clinical rotations, laboratory workflows, and exam review.'
+      : subject === 'Endodontics'
+        ? 'All 13 lectures organized for clinical rotations, root canal workflows, and exam review.'
+        : subject === 'Oral & Maxillofacial Surgery'
+          ? 'All 22 lectures organized for surgical anatomy, maxillofacial trauma, pathology, and exam review.'
+        : `Choose one of ${lectures.length} lectures to open its clinical learning materials.`),
   ),
   element('div', { style: gridStyle }, lectures.map((lecture, index) => {
     const number = lecture.number ?? index + 1;
-    const accessibleBadge = lecture.badge?.replace(/^LECTURE\s+/i, 'Lecture ') ?? `Lecture ${String(number).padStart(2, '0')}`;
+    const badgeText = lecture.badge?.replace(/\bLECTURE\s+([1-9])(?=\b)/i, (_, digit) => `LECTURE 0${digit}`)
+      ?? `LECTURE ${String(number).padStart(2, '0')}`;
+    const accessibleBadge = badgeText.replace(/^LECTURE\s+/i, 'Lecture ');
     const summary = lecture.unavailable
       ? 'This curriculum position is reserved, but its source lesson is unavailable. No lesson content has been invented.'
       : lecture.summary || 'Review focused clinical concepts, guided learning activities, and knowledge checks.';
@@ -57,24 +68,50 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
       style: cardStyle,
       'data-subject-lecture-card': '',
       'data-lecture-number': String(number),
+      'data-lecture-id': String(lecture.id ?? number),
       'aria-label': `${accessibleBadge}: ${lecture.title}${lecture.unavailable ? ', Module In Preparation' : ''}`,
     },
     element('span', {
       style: { color: '#C9A24B', fontSize: '12px', fontWeight: 700, letterSpacing: '.08em' },
       'data-lecture-badge': '',
-    }, lecture.badge ?? `LECTURE ${String(number).padStart(2, '0')}`),
+    }, badgeText),
+    subject === 'Endodontics' ? element('span', {
+      style: { display: 'grid', width: '30px', height: '30px', marginLeft: 'auto', placeItems: 'center', border: '1px solid rgba(201, 162, 75, 0.35)', borderRadius: '8px', background: 'rgba(201, 162, 75, 0.12)', color: '#C9A24B' },
+      'data-endo-root-icon': '',
+      'aria-hidden': 'true',
+    }, element('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      element('path', { d: 'M8 3C6 3 5 4.5 5 7c0 3 2 5 2.5 9 .2 1.5.8 2.5 1.5 2.5.5 0 1-1 1.5-3.5.5-2 1.5-2 2 0 .5 2.5 1 3.5 1.5 3.5.7 0 1.3-1 1.5-2.5C17 12 19 10 19 7c0-2.5-1-4-3-4s-3 1-4 1-2-1-4-1Z' }),
+      element('path', { d: 'M12 5v8' }))) : null,
     element('h2', {
-      style: { margin: '10px 0 0', color: '#fff', fontSize: '18px', fontWeight: 700, lineHeight: 1.35 },
+      style: { margin: '10px 0 0', color: '#FAF8F3', fontSize: '18px', fontWeight: 700, lineHeight: 1.35 },
       'data-lecture-title': '',
     }, lecture.title),
     element('p', {
-      style: { margin: '10px 0 18px', color: '#CBD5E1', fontSize: '14px', lineHeight: 1.5 },
+      style: { margin: '10px 0 18px', color: '#E6E8EC', fontSize: '14px', lineHeight: 1.5 },
       'data-lecture-summary': '',
     }, summary),
     element('span', {
-      style: { marginTop: 'auto', color: '#E5C16C', fontSize: '13px', fontWeight: 700 },
+      style: { marginTop: 'auto', color: '#C9A24B', fontSize: '13px', fontWeight: 700 },
       'data-lecture-open': '',
     }, lecture.unavailable ? 'Module In Preparation' : 'Open lecture →'));
-  })),
+  }).concat(['Endodontics', 'Oral & Maxillofacial Surgery'].includes(subject) ? [element('a', {
+    key: 'curriculum-overview',
+    href: '../index.html',
+    style: cardStyle,
+    'data-subject-curriculum-overview': '',
+    'aria-label': '5th-Year Curriculum Overview',
+  },
+  element('span', {
+    style: { color: '#C9A24B', fontSize: '12px', fontWeight: 700, letterSpacing: '.08em' },
+  }, '5TH-YEAR OVERVIEW'),
+  element('h2', {
+    style: { margin: '10px 0 0', color: '#FAF8F3', fontSize: '18px', fontWeight: 700, lineHeight: 1.35 },
+  }, '5th-Year Curriculum Overview'),
+  element('p', {
+    style: { margin: '10px 0 18px', color: '#E6E8EC', fontSize: '14px', lineHeight: 1.5 },
+  }, 'Browse all nine subjects, 197 lectures, clinical case labs, and exam resources.'),
+  element('span', {
+    style: { marginTop: 'auto', color: '#C9A24B', fontSize: '13px', fontWeight: 700 },
+  }, 'Explore curriculum →'))] : [])),
   );
 }

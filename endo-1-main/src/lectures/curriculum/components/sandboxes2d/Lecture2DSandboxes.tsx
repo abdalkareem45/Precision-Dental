@@ -42,14 +42,16 @@ const SandboxCardHeader: React.FC<{
   title: string;
   subtitle: string;
   done: boolean;
-}> = ({ index, title, subtitle, done }) => (
+}> = ({ index, title, subtitle, done }) => {
+  const clinicalTitle = title.replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+  return (
   <div className="flex flex-wrap items-start justify-between gap-2 pb-3 mb-4 border-b border-[var(--pd-border)]">
     <div>
-      <div className="text-xs font-semibold text-[#1B3A8C] [.endo-curriculum[data-endo-theme=dark]_&]:text-[var(--pd-gold)] tracking-wide">
-        {index} · 2D Interactive Studio
+      <div className="text-[13px] font-bold text-[var(--pd-gold)] tracking-wide">
+        LAB {index} • CLINICAL {clinicalTitle.toUpperCase()} EXPLORER
       </div>
-      <h4 className="text-base font-bold text-[var(--pd-text)] mt-0.5">{title}</h4>
-      <p className="text-xs text-[var(--pd-text-muted)] mt-0.5">{subtitle}</p>
+      <h4 className="text-base font-bold text-[var(--pd-ivory)] mt-0.5">{clinicalTitle}</h4>
+      <p className="text-sm text-[var(--pd-text-muted)] mt-0.5">{subtitle}</p>
     </div>
     <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--pd-text)]">
       <CheckCircle2
@@ -58,7 +60,8 @@ const SandboxCardHeader: React.FC<{
       <span>{done ? 'Explored' : 'Interactive'}</span>
     </div>
   </div>
-);
+  );
+};
 
 // ============================================================================
 // LECTURE 3 — 2D SANDBOXES

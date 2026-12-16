@@ -1,12 +1,28 @@
 import { createElement, lazy, Suspense, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
-import { ArrowRight, BookOpen } from 'lucide-react';
 import { LECTURES as STUDIO_LECTURES } from './lectures/simulation-studio/data/lectures';
 import { LECTURES_CATALOG } from './data/lecturesCatalog';
 import type { LectureId as AtlasLectureId, LectureModuleProps } from './types/lecture';
 import { mountLectureShell, updateLectureShell } from '../../scripts/precision-lecture-shell.js';
 import { createLectureDirectory } from '../../scripts/lecture-directory.js';
 
-const SimulationStudio = lazy(() => import('./lectures/simulation-studio/App'));
+type SimulationStudioLectureId = (typeof STUDIO_LECTURES)[number]['id'];
+type SimulationStudioComponent = ComponentType<{ lectureId: SimulationStudioLectureId }>;
+type SimulationStudioExport = SimulationStudioComponent | { default?: SimulationStudioComponent };
+
+function resolveSimulationStudioComponent(exported?: SimulationStudioExport): SimulationStudioComponent | undefined {
+  return typeof exported === 'function' ? exported : exported?.default;
+}
+
+const SimulationStudio = lazy(async () => {
+  const module = await import('./lectures/simulation-studio/App') as unknown as {
+    default?: SimulationStudioExport;
+    t?: SimulationStudioExport;
+  };
+  const component = resolveSimulationStudioComponent(module.default)
+    ?? resolveSimulationStudioComponent(module.t);
+  if (!component) throw new TypeError('SimulationStudio did not export a React component');
+  return { default: component };
+});
 const ProvidedLecture1 = lazy(() => import('./provided-lectures/lectures/lecture1/Lecture1View').then(module => ({ default: module.Lecture1View })));
 const ProvidedLecture2 = lazy(() => import('./provided-lectures/lectures/lecture2/Lecture2View').then(module => ({ default: module.Lecture2View })));
 const ProvidedLecture3 = lazy(() => import('./provided-lectures/lectures/lecture3/Lecture3View').then(module => ({ default: module.Lecture3View })));
@@ -200,7 +216,7 @@ export default function SubjectApp() {
   return (
     <div className="min-h-screen bg-[#102563] text-white">
 
-      <Suspense fallback={<p role="status" className="p-8 text-center">Loading lecture…</p>}>
+      <Suspense fallback={<p role="status" className="p-8 text-center">Loading lecture content…</p>}>
         {foundation ? (
           <main className="mx-auto w-full max-w-[1440px] px-3 py-5 sm:px-6 sm:py-7">
             <div className="mb-6">
@@ -213,11 +229,13 @@ export default function SubjectApp() {
         ) : studio ? (
           <main>
             <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-              <p className="text-sm font-bold text-maxblue">Lecture {studio.number}</p>
+              <p className="text-sm font-bold text-maxblue">Lecture {String(studio.number).padStart(2, '0')}</p>
               <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{studio.title}</h1>
               <p className="mt-2 text-sm text-slate-600">{studio.hero.subheadline}</p>
             </div>
-            <SimulationStudio lectureId={studio.id} />
+            <Suspense fallback={<p role="status" className="px-4 py-6 text-center text-sm text-slate-400">Loading clinical case labs…</p>}>
+              <SimulationStudio lectureId={studio.id} />
+            </Suspense>
           </main>
         ) : atlasLecture && AtlasComponent ? (
           <main className="mx-auto w-full max-w-[1440px] px-3 py-5 sm:px-6 sm:py-7">

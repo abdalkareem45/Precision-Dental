@@ -69,7 +69,7 @@ test('Orthodontics integrates every studio lecture in the unified curriculum wit
       await chooseLecture(lecture.number);
 
       await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
-      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 29`));
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 29`));
       assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
       assert.equal(await page.title(), `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`);
 
@@ -84,8 +84,8 @@ test('Orthodontics integrates every studio lecture in the unified curriculum wit
     }
 
     await page.goto(`${subjectUrl}#lecture-7`, { waitUntil: 'domcontentloaded' });
-    await page.getByRole('heading', { level: 2, name: 'Lecture 7: Orthodontic Study Models & Analyses', exact: true }).waitFor();
-    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), /Lecture 7 of 29/);
+    await page.getByRole('heading', { level: 2, name: 'Lecture 07: Orthodontic Study Models & Analyses', exact: true }).waitFor();
+    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), /Lecture 07 of 29/);
 
     await page.goto(`${subjectUrl}#lecture-22`, { waitUntil: 'domcontentloaded' });
     await page.locator('[data-subject-lecture-directory]').waitFor();

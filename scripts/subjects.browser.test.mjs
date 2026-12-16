@@ -18,11 +18,11 @@ after(async () => {
   await server?.close();
 });
 
-test('homepage and subject entries are responsive, searchable, and share theme preference', { timeout: 45_000 }, async () => {
+test('homepage and subject entries are responsive, searchable, and keep the fixed dark brand palette', { timeout: 45_000 }, async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     await page.goto(`${server.origin}${previewPrefix}index.html`);
-    assert.equal(await page.locator('#subjects-grid > .subject-card').count(), 9);
+    assert.equal(await page.locator('#subjects-grid > .subject-card').count(), 10);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 31, 77)');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
@@ -45,14 +45,11 @@ test('homepage and subject entries are responsive, searchable, and share theme p
     await page.goto(`${server.origin}${previewPrefix}endodontics/`);
     assert.equal(await page.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link', { name: 'Endodontics' }).getAttribute('aria-current'), 'page');
 
-    await page.getByRole('button', { name: 'Switch to light theme' }).click();
-    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
-    assert.equal(await page.evaluate(() => localStorage.getItem('precision-dental-theme')), 'light');
+    assert.equal(await page.getByRole('button', { name: /switch to .* theme/i }).count(), 0);
     assert.equal(await page.locator('.subject-next').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(11, 31, 77)');
     await page.goto(`${server.origin}${previewPrefix}index.html`);
-    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
-    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+    assert.equal(await page.evaluate(() => localStorage.getItem('precision-dental-theme')), null);
   } finally {
     await page.close();
   }
@@ -102,9 +99,10 @@ for (const module of visibleModules) {
         const badge = getComputedStyle(element.querySelector('span'));
         const title = getComputedStyle(element.querySelector('h2'));
         const summary = getComputedStyle(element.querySelector('p'));
-        const action = getComputedStyle(element.querySelectorAll('span')[1]);
+        const action = getComputedStyle(element.querySelector('[data-lecture-open]'));
         return {
           backgroundImage: style.backgroundImage,
+          backgroundColor: style.backgroundColor,
           borderColor: style.borderColor,
           borderRadius: style.borderRadius,
           badgeColor: badge.color,
@@ -114,14 +112,18 @@ for (const module of visibleModules) {
         };
       });
       assert.deepEqual(cardStyle, {
-        backgroundImage: 'linear-gradient(145deg, rgb(18, 43, 107) 0%, rgb(13, 32, 82) 100%)',
-        borderColor: 'rgba(201, 162, 75, 0.32)',
+        backgroundImage: 'none',
+        backgroundColor: 'rgb(11, 31, 77)',
+        borderColor: 'rgba(230, 232, 236, 0.14)',
         borderRadius: '16px',
         badgeColor: 'rgb(201, 162, 75)',
-        titleColor: 'rgb(255, 255, 255)',
-        summaryColor: 'rgb(203, 213, 225)',
-        actionColor: 'rgb(229, 193, 108)',
-      }, `${module.name}: Royal Blue lecture card contrast`);
+        titleColor: 'rgb(250, 248, 243)',
+        summaryColor: 'rgb(230, 232, 236)',
+        actionColor: 'rgb(201, 162, 75)',
+      }, `${module.name}: Deep Navy lecture card contrast`);
+      if (module.name === 'Endodontics') {
+        assert.equal(await page.locator('[data-endo-root-icon]').count(), 13);
+      }
       const theme = await page.evaluate(() => document.documentElement.dataset.pdTheme ?? document.documentElement.dataset.theme);
       assert.equal(theme, 'dark', `${module.name}: dark theme should be the initial preference`);
       for (const width of [1024, 768, 390]) {
@@ -157,8 +159,8 @@ test('Oral Surgery exposes its foundations and seven studio modules in the 22-le
     assert.match(await page.locator('[data-pd-position]').innerText(), /22 lectures/);
     await page.locator('[data-subject-lecture-card]').nth(8).click();
     await page.waitForURL(/#lecture-7$/);
-    await page.waitForFunction(() => document.querySelector('[data-pd-position]')?.textContent.includes('Lecture 9 of 22'));
-    assert.equal(await page.locator('[data-pd-open-drawer]').innerText(), 'Lecture 9 of 22 ▾');
+    await page.waitForFunction(() => document.querySelector('[data-pd-position]')?.textContent.includes('Lecture 09 of 22'));
+    assert.equal(await page.locator('[data-pd-open-drawer]').innerText(), 'Lecture 09 of 22 ▾');
 
     await page.locator('[data-pd-prev]').click();
     await page.waitForURL(/#lecture-6$/);

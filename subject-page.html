@@ -3,22 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <script>
-    try {
-      const savedTheme = localStorage.getItem('precision-dental-theme');
-      document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
-    } catch (error) {
-      console.warn('Theme preference could not be read.', error);
-      document.documentElement.dataset.theme = 'dark';
-    }
-  </script>
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="{{DESCRIPTION}}">
   <meta property="og:title" content="{{NAME}} | Precision Dental">
   <meta property="og:description" content="{{DESCRIPTION}}">
   <meta property="og:type" content="website">
   <title>{{NAME}} | Precision Dental</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1F4D'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='sans-serif' font-size='24' font-weight='bold' fill='%23C9A24B'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="../brand-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Tajawal:wght@700&display=swap" rel="stylesheet">
@@ -28,14 +19,13 @@
 <body>
   <header class="site-header">
     <a class="brand" href="../index.html" aria-label="Precision Dental home">
-      <span class="brand-mark" aria-hidden="true">P</span>
+      <img class="brand-mark" src="../brand-mark.svg" alt="">
       <span class="brand-copy"><strong>PRECISION DENTAL</strong><span lang="ar" dir="rtl">دقة الأسنان</span></span>
     </a>
     <nav class="site-nav" aria-label="Primary">
       <a href="../index.html#subjects" aria-current="page">All subjects</a>
       <a href="../index.html#about">About</a>
       <a href="https://www.instagram.com/precisiondentaliq?cplk=YmtqeHp3d2s5dzVz" target="_blank" rel="noopener noreferrer">Contact</a>
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">☼</button>
     </nav>
   </header>
 
@@ -53,8 +43,8 @@
         <p>{{DESCRIPTION}}</p>
         <div class="subject-topics">
           <span class="topic-chip">Lecture guides</span>
-          <span class="topic-chip">Study resources</span>
-          <span class="topic-chip">Interactive learning</span>
+          <span class="topic-chip">Clinical case studies</span>
+          <span class="topic-chip">Core references</span>
         </div>
         <a class="button button-primary" href="../{{DIRECTORY}}/index.html">Open subject</a>
       </div>
@@ -65,23 +55,22 @@
     </section>
     <section class="subject-next" aria-labelledby="next-heading">
       <h2 id="next-heading">Continue your study</h2>
-      <p>Open the subject to browse its lectures, learning tools, and source materials.</p>
+      <p>Open the subject to review its focused lectures, clinical case studies, and core references.</p>
       <a class="button button-primary" href="../{{DIRECTORY}}/index.html">Explore {{NAME}}</a>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" id="feedback">
     <div class="footer-inner page-width">
       <a class="brand footer-brand" href="../index.html" aria-label="Precision Dental home">
-        <span class="brand-mark" aria-hidden="true">P</span>
-        <span class="brand-copy"><strong>PRECISION DENTAL</strong><span lang="ar" dir="rtl">دقة الأسنان</span></span>
+        <img class="brand-mark" src="../brand-mark.svg" alt="">
+        <span class="brand-copy"><strong>PRECISION DENTAL</strong><span class="arabic-brand" lang="ar" dir="rtl">دقة الأسنان</span><small class="brand-tagline">5th-Year Dental Curriculum • All 9 Subjects</small></span>
       </a>
       <p class="disclaimer">For educational purposes only. Clinical decisions require professional assessment and current clinical guidance.</p>
       <div class="footer-links">
         <a href="../index.html">Home</a>
         <a href="https://www.instagram.com/precisiondentaliq?cplk=YmtqeHp3d2s5dzVz" target="_blank" rel="noopener noreferrer">Feedback &amp; contact</a>
       </div>
-      <p class="copyright">&copy; 2026 Precision Dental. All rights reserved.</p>
     </div>
   </footer>
   <script src="../theme.js"></script>

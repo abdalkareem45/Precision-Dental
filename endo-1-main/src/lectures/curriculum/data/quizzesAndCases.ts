@@ -54,6 +54,19 @@ export const LECTURE_QUIZZES: Record<LectureId, QuizQuestion[]> = {
       explanation: 'Electronic apex locators are contraindicated in patients with cardiac pacemakers because electrical stimulation can interfere with pacemaker function.',
       sourceRef: 'Lecture 3, Page 4',
     },
+    {
+      id: 'wl-q5',
+      prompt: 'For an intact apex with no external resorption, how much is conventionally subtracted from radiographic tooth length to estimate working length?',
+      options: [
+        { id: 'a', label: '0.5 mm' },
+        { id: 'b', label: '1.0 mm' },
+        { id: 'c', label: '2.0 mm' },
+        { id: 'd', label: 'No adjustment is made' },
+      ],
+      correctOptionId: 'b',
+      explanation: 'The conventional radiographic method estimates working length about 1.0 mm short of the radiographic apex when normal apical anatomy is intact.',
+      sourceRef: 'Lecture 3, Page 2',
+    },
   ],
   'lecture-4': [
     {
@@ -107,6 +120,19 @@ export const LECTURE_QUIZZES: Record<LectureId, QuizQuestion[]> = {
       correctOptionId: 'b',
       explanation: 'Endodontic CBCT utilizes a small/limited FOV (4×4 cm or less) yielding isotropic voxels as fine as 60–75 µm for maximum geometric accuracy.',
       sourceRef: 'Lecture 4 (Radiography), Pages 8–9',
+    },
+    {
+      id: 'rad-q5',
+      prompt: 'For a paralleling periapical projection, how should the central X-ray beam be directed?',
+      options: [
+        { id: 'a', label: 'Parallel to the receptor and the tooth long axis' },
+        { id: 'b', label: 'At a steep positive vertical angle regardless of tooth position' },
+        { id: 'c', label: 'Perpendicular to both the tooth long axis and the image receptor' },
+        { id: 'd', label: 'Tangential to the tooth surface to maximize magnification' },
+      ],
+      correctOptionId: 'c',
+      explanation: 'The paralleling technique positions the receptor parallel to the tooth and directs the central ray perpendicular to both to limit distortion.',
+      sourceRef: 'Lecture 4 (Radiography), Page 2',
     },
   ],
   'lecture-4b': [
@@ -162,6 +188,19 @@ export const LECTURE_QUIZZES: Record<LectureId, QuizQuestion[]> = {
       explanation: 'Golden Mediums provide halfway steps between standard ISO sizes: 12, 17, 22, 27, 32, and 37.',
       sourceRef: 'Lecture 4 (Intracanal Instruments), Page 3',
     },
+    {
+      id: 'inst1-q5',
+      prompt: 'Which approach best helps negotiate a pronounced apical canal curvature while preserving the original canal path?',
+      options: [
+        { id: 'a', label: 'Precurve a small hand K-file and use controlled, gentle watch-winding or balanced-force movements' },
+        { id: 'b', label: 'Force a large Hedström file apically with continuous rotation' },
+        { id: 'c', label: 'Advance a Gates-Glidden bur around the apical curve' },
+        { id: 'd', label: 'Use a barbed broach to enlarge the curved dentin walls' },
+      ],
+      correctOptionId: 'a',
+      explanation: 'A precurved small hand file and controlled movements help follow the existing curvature while reducing the risk of ledging and transportation.',
+      sourceRef: 'Lecture 4 (Intracanal Instruments), Pages 2–5',
+    },
   ],
   'lecture-5': [
     {
@@ -215,6 +254,19 @@ export const LECTURE_QUIZZES: Record<LectureId, QuizQuestion[]> = {
       correctOptionId: 'b',
       explanation: 'Fifth-generation instruments offset the center of rotation, producing a mechanical wave of motion along the file that improves debris removal and reduces taper lock/screwing.',
       sourceRef: 'Lecture 5, Pages 6–7',
+    },
+    {
+      id: 'inst2-q5',
+      prompt: 'Before rotary shaping, what should a smooth, reproducible glide path establish?',
+      options: [
+        { id: 'a', label: 'A wide coronal opening with no apical canal negotiation' },
+        { id: 'b', label: 'A negotiable path to working length that a small hand file can follow without binding' },
+        { id: 'c', label: 'A fixed-size apical stop made by forcing the rotary file' },
+        { id: 'd', label: 'A pathway that bypasses the natural canal curvature' },
+      ],
+      correctOptionId: 'b',
+      explanation: 'A smooth glide path lets the shaping instrument advance to working length without binding, supporting controlled preparation and reducing torsional stress.',
+      sourceRef: 'Lecture 5, Pages 2–6',
     },
   ],
   'lecture-7': [
@@ -270,6 +322,19 @@ export const LECTURE_QUIZZES: Record<LectureId, QuizQuestion[]> = {
       explanation: 'Gutta-percha points cannot be heat-sterilized; placing them in 5.25% NaOCl for 1 minute is the most effective antimicrobial disinfection protocol noted in the lecture.',
       sourceRef: 'Lecture 7, Page 5',
     },
+    {
+      id: 'mat-q5',
+      prompt: 'What is the primary role of sealer when a well-fitted master cone is used for canal obturation?',
+      options: [
+        { id: 'a', label: 'Replace canal cleaning and shaping' },
+        { id: 'b', label: 'Fill minor irregularities and gaps between the core material and canal wall' },
+        { id: 'c', label: 'Bond the gutta-percha cone permanently to the periodontal ligament' },
+        { id: 'd', label: 'Create a route for coronal leakage' },
+      ],
+      correctOptionId: 'b',
+      explanation: 'Sealer occupies minor interface irregularities around the core material; it does not replace cleaning, shaping, or a suitable coronal restoration.',
+      sourceRef: 'Lecture 7, Pages 3–5',
+    },
   ],
   'lecture-8': [
     {
@@ -324,6 +389,19 @@ export const LECTURE_QUIZZES: Record<LectureId, QuizQuestion[]> = {
       explanation: 'Pulp revascularization induces a blood clot scaffold invaded by SCAP, covered with MTA and a coronal seal, to thicken canal walls and promote root apex development.',
       sourceRef: 'Lecture 8, Pages 6–7',
     },
+    {
+      id: 'obt-q5',
+      prompt: 'During warm vertical compaction, what is the purpose of the downpack phase?',
+      options: [
+        { id: 'a', label: 'Create a dense apical plug of softened gutta-percha to working length before backfilling' },
+        { id: 'b', label: 'Remove the smear layer without irrigant' },
+        { id: 'c', label: 'Leave the apical third empty for pressure relief' },
+        { id: 'd', label: 'Compact sealer alone beyond the apical foramen' },
+      ],
+      correctOptionId: 'a',
+      explanation: 'The downpack adapts softened gutta-percha into the apical portion to form a dense plug; the remaining canal space is then backfilled.',
+      sourceRef: 'Lecture 8, Pages 3–5',
+    },
   ],
   'lecture-9': [
     {
@@ -377,6 +455,19 @@ export const LECTURE_QUIZZES: Record<LectureId, QuizQuestion[]> = {
       correctOptionId: 'b',
       explanation: 'Following immediate aspiration and icepacks, home care uses cold packs first to limit swelling and transitions to warm packs after 24 hours to support healing.',
       sourceRef: 'Lecture 9, Page 5',
+    },
+    {
+      id: 'emg-q5',
+      prompt: 'For symptomatic apical periodontitis without systemic involvement, what is the primary management approach?',
+      options: [
+        { id: 'a', label: 'Prescribe antibiotics alone and defer dental treatment' },
+        { id: 'b', label: 'Provide indicated local endodontic treatment and appropriate analgesia; do not use antibiotics routinely' },
+        { id: 'c', label: 'Extract every involved tooth immediately' },
+        { id: 'd', label: 'Leave the access cavity open until symptoms resolve' },
+      ],
+      correctOptionId: 'b',
+      explanation: 'When there is no systemic involvement, definitive local treatment and appropriate pain control are primary; antibiotics are reserved for indicated systemic or spreading infection.',
+      sourceRef: 'Lecture 9, Pages 2–5',
     },
   ],
 };

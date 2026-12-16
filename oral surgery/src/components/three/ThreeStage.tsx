@@ -112,11 +112,13 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
+        alpha: true,
       });
     } catch {
-      setWebglError('WebGL rendering context could not be initialized in this browser.');
+      setWebglError('This clinical topic preview is unavailable in this browser.');
       return;
     }
+    renderer.setClearColor(0x000000, 0);
 
     const width = Math.max(container.clientWidth, 320);
     const height = Math.max(container.clientHeight, 320);
@@ -136,7 +138,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1633);
+    scene.background = null;
     scene.fog = new THREE.FogExp2(0x0b1633, 0.032);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -370,7 +372,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
-      setWebglError('WebGL context paused by browser. Switch tabs or reload to restore 3D view.');
+      setWebglError('Clinical model preview paused. Switch tabs or reload to restore the viewer.');
     };
     const onContextRestored = () => {
       setWebglError(null);
@@ -446,95 +448,57 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
   };
 
   return (
-    <section className="rounded-xl border border-[#D5D9E2] dark:border-[#1E356B] bg-[#0B1633] overflow-hidden shadow-sm">
-      <div className={`relative w-full ${heightClass} select-none`}>
-        {/* Dedicated empty ref mount for WebGL canvas */}
-        <div ref={mountRef} className="w-full h-full" />
-
-        {/* Fallback if WebGL fails */}
-        {webglError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#0B1633] text-[#FAF8F3]">
-            <Eye className="w-8 h-8 text-[#C9A24B] mb-2" />
-            <h4 className="text-base font-semibold mb-1">{title}</h4>
-            <p className="text-xs text-[#E6E8EC] max-w-md mb-3">{webglError}</p>
-            <p className="text-xs text-[#C9A24B] max-w-lg">{fallbackDescription}</p>
-          </div>
-        )}
-
-        {/* Top-left minimal title (no backdrop-blur over WebGL) */}
-        <div className="pointer-events-none absolute top-3 left-3 max-w-[65%] rounded-lg bg-[#0B1F4D]/90 border border-[#C9A24B]/35 px-3 py-2 text-[#FAF8F3]">
-          <div className="text-[11px] font-medium text-[#C9A24B] tracking-wide">
-            Interactive 3D Studio · Drag to orbit · Scroll to zoom
-          </div>
-          <h3 className="text-sm sm:text-base font-semibold leading-snug">{title}</h3>
-          <p className="text-[11px] text-[#E6E8EC] leading-snug mt-0.5 hidden sm:block">
-            {subtitle}
-          </p>
-        </div>
-
-        {/* Optional Top-Right compact clinical readout (solid translucent bg, zero blur) */}
-        {statusReadout && (
-          <div className="pointer-events-auto absolute top-3 right-3 max-w-[34%] sm:max-w-xs rounded-lg bg-[#0B1F4D]/92 border border-[#1B3A8C] px-3 py-2 text-[#FAF8F3] text-xs">
-            {statusReadout}
-          </div>
-        )}
-
-        {/* Collapsible Bottom Control Dock (Zero Center Occlusion) */}
-        <div className="pointer-events-none absolute bottom-3 left-0 right-0 flex flex-col items-center px-3">
-          <button
-            type="button"
-            onClick={() => setDockExpanded((v) => !v)}
-            className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 rounded-md bg-[#0B1F4D]/95 border border-[#C9A24B]/50 px-3 py-1 text-[11px] font-medium text-[#FAF8F3] hover:bg-[#1B3A8C] transition-colors focus-visible:outline-2 focus-visible:outline-[#C9A24B]"
-          >
-            {dockExpanded ? (
-              <>
-                <ChevronDown className="w-3.5 h-3.5 text-[#C9A24B]" />
-                <span>Hide Controls</span>
-              </>
-            ) : (
-              <>
-                <ChevronUp className="w-3.5 h-3.5 text-[#C9A24B]" />
-                <span>Show Controls</span>
-              </>
-            )}
-          </button>
-
-          {dockExpanded && (
-            <div className="pointer-events-auto w-full max-w-[920px] rounded-lg bg-[#0B1F4D]/95 border border-[#1B3A8C] px-3 py-2.5 text-[#FAF8F3] shadow-lg">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-white/10">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {cameraPresets.map((preset) => {
-                    const active = activePresetId === preset.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => handlePresetClick(preset)}
-                        className={`px-2.5 py-1 rounded text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                          active
-                            ? 'bg-[#C9A24B] text-[#0B1F4D]'
-                            : 'bg-[#132963] text-[#E6E8EC] hover:bg-[#1B3A8C]'
-                        }`}
-                      >
-                        {preset.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handlePresetClick(defaultCamera ?? cameraPresets[0])}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-[#E6E8EC] hover:text-[#C9A24B] transition-colors whitespace-nowrap shrink-0"
-                  title="Reset camera angle"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Reset View</span>
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs">{controlsDock}</div>
+    <section data-lab-card className="lab-card model-card mx-auto w-full max-w-[1200px] rounded-xl border border-[#E6E8EC]/20 bg-[#0B1F4D] overflow-hidden shadow-sm">
+      <div data-lab-card-body className="lab-card-body model-card-body grid grid-cols-1 items-stretch">
+        <div data-pd-viewport className={`sandbox-stage relative min-h-[380px] w-full ${heightClass} select-none`}>
+          <div ref={mountRef} className="w-full h-full" />
+          {webglError && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#071433] p-6 text-center text-[#FAF8F3]">
+              <Eye className="mb-2 h-8 w-8 text-[#C9A24B]" />
+              <h4 className="mb-1 text-base font-semibold">{title}</h4>
+              <p className="mb-3 max-w-md text-sm text-[#E6E8EC]">{webglError}</p>
+              <p className="max-w-lg text-sm text-[#C9A24B]">{fallbackDescription}</p>
             </div>
           )}
+          <div className="pointer-events-none absolute left-3 top-3 max-w-[75%] rounded-lg border border-[#C9A24B]/45 bg-[rgba(7,20,51,0.92)] px-3 py-2 text-[#FAF8F3]">
+            <div className="text-[13px] font-semibold tracking-wide text-[#C9A24B]">CLINICAL TOPIC EXPLORER · Drag to orbit · Scroll to zoom</div>
+            <h3 className="text-base font-semibold leading-snug">{title}</h3>
+            <p className="mt-0.5 hidden text-sm leading-snug text-[#E6E8EC] sm:block">{subtitle}</p>
+          </div>
         </div>
+
+        <aside data-model-controls className="model-card-controls min-w-0 space-y-4 border-t border-[#E6E8EC]/20 bg-[#071433] p-4 lg:border-l lg:border-t-0">
+          {statusReadout && <div className="rounded-lg border border-[#E6E8EC]/16 bg-[#071433] p-3 text-sm text-[#FAF8F3]">{statusReadout}</div>}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <p className="m-0 text-[13px] font-bold tracking-wide text-[#C9A24B]">INTERACTIVE CONTROLS</p>
+              <button
+                type="button"
+                aria-expanded={dockExpanded}
+                onClick={() => setDockExpanded(value => !value)}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-[#E6E8EC]/20 bg-[#071433] px-3 py-2 text-sm font-semibold text-[#FAF8F3] transition-colors hover:border-[#1B3A8C] hover:bg-[#1B3A8C]"
+              >
+                {dockExpanded ? <ChevronDown className="h-4 w-4 text-[#C9A24B]" /> : <ChevronUp className="h-4 w-4 text-[#C9A24B]" />}
+                <span>{dockExpanded ? 'Hide Controls' : 'Show Controls'}</span>
+              </button>
+            </div>
+            {dockExpanded && (
+              <div className="model-control-panel min-w-0 space-y-3 rounded-lg border border-[#E6E8EC]/16 bg-[#071433] p-3 text-[#FAF8F3]">
+                <div className="flex flex-wrap items-center gap-2 border-b border-[#E6E8EC]/16 pb-3">
+                  {cameraPresets.map(preset => {
+                    const active = activePresetId === preset.id;
+                    return <button key={preset.id} type="button" aria-pressed={active} onClick={() => handlePresetClick(preset)} className={`min-h-10 min-w-0 rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${active ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D] font-bold' : 'border-[#E6E8EC]/20 bg-[#071433] text-[#FAF8F3] hover:border-[#1B3A8C] hover:bg-[#1B3A8C]'}`}>{preset.label}</button>;
+                  })}
+                  <button type="button" onClick={() => handlePresetClick(defaultCamera ?? cameraPresets[0])} className="inline-flex min-h-10 items-center gap-1 rounded-md border border-[#E6E8EC]/20 bg-[#071433] px-3 py-2 text-sm font-semibold text-[#FAF8F3] transition-colors hover:border-[#1B3A8C] hover:bg-[#1B3A8C]" title="Reset camera angle">
+                    <RotateCcw className="h-4 w-4" />
+                    <span>Reset View</span>
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-sm">{controlsDock}</div>
+              </div>
+            )}
+          </div>
+        </aside>
       </div>
     </section>
   );

@@ -12,6 +12,6 @@ export const SOURCE_PDF_FILES: Record<LectureId, string> = {
   "lec-12": "Try-in___Cementation__09efe577.pdf"
 };
 
-export function sourcePdfUrl(id: LectureId, baseUrl = import.meta.env.BASE_URL): string {
+export function sourcePdfUrl(id: LectureId, baseUrl = import.meta.env?.BASE_URL ?? './'): string {
   return baseUrl.replace(/\/?$/, '/') + 'assets/crown-virtual-lab/' + encodeURIComponent(SOURCE_PDF_FILES[id]);
 }

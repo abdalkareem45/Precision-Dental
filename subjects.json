@@ -4,62 +4,71 @@
     "directory": "f367df11cf62a3147e0a171e3f35c4a0333a68f9",
     "slug": "crown-and-bridge",
     "lectures": 12,
-    "description": "Diagnosis, preparation design, impressions, provisional restorations, occlusion, shade selection, and cementation."
+    "description": "Diagnosis, preparation design, impressions, provisional restorations, occlusion, and shade selection.",
+    "icon": "crown-bridge"
   },
   {
     "name": "Endodontics",
     "directory": "endo-1-main",
     "slug": "endodontics",
     "lectures": 13,
-    "description": "Diagnosis, pain control, access, working length, cleaning and shaping, obturation, and restoration."
+    "description": "Diagnosis, pain control, access, working length, cleaning and shaping, obturation, and retreatment.",
+    "icon": "endodontics"
   },
   {
     "name": "Oral Medicine",
     "directory": "oral-med-12-main",
     "slug": "oral-medicine",
     "lectures": 28,
-    "description": "Oral lesions, ulcers, TMJ disorders, orofacial pain, salivary disease, oral cancer, and autoimmune conditions."
+    "description": "Oral lesions, ulcers, TMJ disorders, orofacial pain, salivary disease, oral cancer, and mucocutaneous conditions.",
+    "icon": "oral-medicine"
   },
   {
     "name": "Oral Surgery",
     "directory": "fe3afe4e5c5b6834c6eebbbcda33fefa5ca06160",
     "slug": "oral-surgery",
     "lectures": 22,
-    "description": "Diagnosis, trauma, anesthesia, surgical techniques, pathology, facial fractures, and maxillofacial care."
+    "description": "Diagnosis, trauma, anesthesia, surgical techniques, pathology, facial fractures, and extractions.",
+    "icon": "oral-surgery"
   },
   {
     "name": "Orthodontics",
     "directory": "8666a648e8a3f5a983a00b19e5cc39db2ef0d29c",
     "slug": "orthodontics",
     "lectures": 29,
-    "description": "Clinical examination, imaging, treatment planning, malocclusion, space management, and surgical orthodontics."
+    "description": "Clinical examination, imaging, treatment planning, malocclusion, space management, and surgical orthodontics.",
+    "icon": "orthodontics"
   },
   {
     "name": "Pediatric Dentistry",
     "directory": "40b5e7081aa8886e9b639e3dff92927c51b00497",
     "slug": "pediatric-dentistry",
     "lectures": 22,
-    "description": "Examination, behavior, trauma (luxation and avulsion), pharmacology, pediatric periodontal care, and special health care needs."
+    "description": "Examination, behavior, trauma (luxation and avulsion), pharmacology, pediatric periodontal care, and special health care needs.",
+    "icon": "pediatric-dentistry"
   },
   {
     "name": "Periodontics",
     "directory": "perio-1-2-3-4-5-6-7-8--main",
     "slug": "periodontics",
     "lectures": 23,
-    "description": "Epidemiology, periodontal therapy, furcation, surgery, regeneration, wound healing, and peri-implant tissues."
+    "description": "Epidemiology, periodontal therapy, furcation, surgery, regeneration, wound healing, and peri-implant tissues.",
+    "icon": "periodontics"
   },
   {
     "name": "Preventive Dentistry",
     "directory": "prevention-main",
     "slug": "preventive-dentistry",
     "lectures": 25,
-    "description": "Caries science, diet, fluoride, sealants, plaque control, behavior, and prevention for special populations."
+    "description": "Caries science, diet, fluoride, sealants, plaque control, behavior, and prevention for special populations.",
+    "icon": "preventive-dentistry"
   },
   {
     "name": "Prosthodontics",
     "directory": "pros-main",
     "slug": "prosthodontics",
     "lectures": 23,
-    "description": "Complete dentures, retention, occlusion, implants, overdentures, and maxillofacial prosthetics."
+    "description": "Complete dentures, retention, occlusion, implants, overdentures, and maxillofacial prosthetics.",
+    "icon": "prosthodontics"
   }
 ]

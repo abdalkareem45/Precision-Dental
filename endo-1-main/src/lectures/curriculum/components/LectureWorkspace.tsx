@@ -4,11 +4,11 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  FileText,
   Layers,
   ShieldAlert,
 } from 'lucide-react';
 import type { LectureDefinition, LectureId, LectureProgress } from '../types/lecture';
+import { LectureNumberContext } from '../LectureNumberContext';
 import { Lecture2DSandboxes } from './sandboxes2d/Lecture2DSandboxes';
 import { QuizAndCaseModule } from './sandboxes2d/QuizAndCaseModule';
 
@@ -149,7 +149,7 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
       <Suspense
         fallback={
           <div className="w-full h-[460px] sm:h-[520px] lg:h-[560px] rounded-2xl bg-[var(--pd-navy)] border border-[var(--pd-gold)]/30 flex items-center justify-center text-sm font-medium text-[#FAF8F3]">
-            Loading 3D Endodontic Simulation...
+            Loading clinical topic explorer…
           </div>
         }
       >
@@ -160,11 +160,18 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
 
   const explored3dCount = progress.explored3dIds.length;
   const completed2dCount = progress.completed2dIds.length;
+  const lectureLabel = lecture.lectureNumberLabel.replace(/^Lecture\s*/i, '').replace(/^([1-9])/, '0$1').toUpperCase();
 
   return (
-    <div className="space-y-8">
+    <LectureNumberContext.Provider value={lectureLabel}>
+    <div className="mx-auto w-full max-w-[1200px] space-y-8">
       {/* Compact Lecture Header Strip */}
       <section className="rounded-2xl bg-[var(--pd-surface)] border border-[var(--pd-border)] p-5 sm:p-6 transition-colors duration-200">
+        <div className="mb-4">
+          <p className="m-0 text-xs font-bold tracking-[0.12em] text-[var(--pd-gold)]">5TH-YEAR CURRICULUM • ENDODONTICS • LECTURE {lectureLabel}</p>
+          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[var(--pd-ivory)]">{lecture.title}</h2>
+          <p className="mt-2 text-sm text-[var(--pd-marble)] leading-relaxed">{lecture.subtitle}</p>
+        </div>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
 
 
@@ -172,7 +179,7 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
             <div className="rounded-xl bg-[var(--pd-surface-inset)] border border-[var(--pd-border)] px-3.5 py-2 text-xs font-mono-tabular">
               <div className="text-[var(--pd-text-muted)]">Module Progress</div>
               <div className="font-bold text-[var(--pd-text)]">
-                3D: {explored3dCount}/3 · 2D: {completed2dCount}/{lecture.sandboxes2d.length} · Cases: {progress.completedCaseIds.length}/1
+                Clinical topics: {explored3dCount}/3 · Case labs: {completed2dCount}/{lecture.sandboxes2d.length} · Cases: {progress.completedCaseIds.length}/1
                 {progress.quizBestScore !== null && ` · Quiz: ${progress.quizBestScore}/${progress.quizTotalQuestions}`}
               </div>
             </div>
@@ -187,15 +194,6 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
               {showObjectives ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
 
-            <a
-              href={lecture.sourcePdfPath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1B3A8C] text-xs font-semibold text-white border border-transparent [.endo-curriculum[data-endo-theme=dark]_&]:border-[var(--pd-gold)]/45 hover:bg-[#0B1F4D] [.endo-curriculum[data-endo-theme=dark]_&]:hover:border-[var(--pd-gold)] transition-colors whitespace-nowrap shrink-0"
-            >
-              <FileText className="w-4 h-4 text-[var(--pd-gold)]" />
-              <span>Source PDF</span>
-            </a>
           </div>
         </div>
 
@@ -211,16 +209,16 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
         )}
       </section>
 
-      {/* 70% PRIMARY 3D INTERACTIVE LAB STAGE */}
+      {/* Clinical topic and case exploration */}
       <section data-curriculum-section="lab-3d" className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-[#1B3A8C] [.endo-curriculum[data-endo-theme=dark]_&]:text-[var(--pd-gold)]">
               <Box className="w-4 h-4 text-[var(--pd-gold)]" />
-              <span>3D Interactive Simulation Stage (3 Sandboxes)</span>
+              <span>CLINICAL TOPICS &amp; CASES · 3 CLINICAL CASE LABS</span>
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-[var(--pd-text)] mt-0.5">
-              Explore {lecture.lectureNumberLabel} in Real-Time 3D
+              Explore {lecture.lectureNumberLabel} clinical topics and cases
             </h2>
           </div>
 
@@ -237,19 +235,20 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
                     setActive3DIndex(i);
 
                   }}
-                  className={`px-3 py-2 rounded-xl border text-left transition-colors ${
+                  aria-pressed={isActive}
+                    className={`px-3 py-2 rounded-xl border text-left transition-colors ${
                     isActive
-                      ? 'bg-[var(--pd-navy)] border-[var(--pd-navy)] text-white [.endo-curriculum[data-endo-theme=dark]_&]:bg-[#1B3A8C] [.endo-curriculum[data-endo-theme=dark]_&]:border-[var(--pd-gold)]'
-                      : 'bg-[var(--pd-surface)] border-[var(--pd-border)] text-[var(--pd-text)] hover:border-[#1B3A8C] [.endo-curriculum[data-endo-theme=dark]_&]:hover:border-[var(--pd-gold)]'
+                      ? 'bg-[var(--pd-gold)] border-[var(--pd-gold)] text-[#0B1F4D] font-bold'
+                      : 'bg-[var(--pd-navy-inset)] border-[var(--pd-border)] text-[var(--pd-ivory)] hover:border-[var(--pd-royal)]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular">
-                    <span className={isActive ? 'text-[var(--pd-gold)]' : 'text-[#1B3A8C] [.endo-curriculum[data-endo-theme=dark]_&]:text-[var(--pd-gold)]'}>
-                      3D Lab 0{idx + 1}
+                    <span className="text-[var(--pd-gold)]">
+                      LAB {lecture.lectureNumberLabel.replace(/^Lecture\s*/i, '')}.{idx + 1}
                     </span>
-                    {explored && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 [.endo-curriculum[data-endo-theme=dark]_&]:text-emerald-400 shrink-0" />}
+                    {explored && <CheckCircle2 className="w-4 h-4 text-[var(--pd-gold)] shrink-0" />}
                   </div>
-                  <div className="text-xs font-semibold max-w-[210px] mt-0.5">
+                  <div className="text-sm font-semibold max-w-[240px] mt-0.5">
                     {sb.title}
                   </div>
                 </button>
@@ -265,7 +264,7 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
       <section data-curriculum-section="lab-2d" className="space-y-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-[#1B3A8C] [.endo-curriculum[data-endo-theme=dark]_&]:text-[var(--pd-gold)]">
           <Layers className="w-4 h-4 text-[var(--pd-gold)]" />
-          <span>2D Interactive Diagrams, Workflows & Clinical Matrices</span>
+          <span>Clinical case labs · diagrams, workflows &amp; clinical matrices</span>
         </div>
         <Lecture2DSandboxes
           key={`2d-${lecture.id}`}
@@ -288,8 +287,8 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
       </section>
 
       {/* 10% CONCISE SUMMARY, REFERENCES & CLINICAL DISCLAIMER */}
-      <section className="rounded-2xl bg-[var(--pd-surface)] border border-[var(--pd-border)] p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 transition-colors duration-200">
-        <div className="lg:col-span-2 space-y-2">
+      <section className="rounded-2xl bg-[var(--pd-surface)] border border-[var(--pd-border)] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6 transition-colors duration-200">
+        <div className="space-y-2">
           <h3 className="text-sm font-bold text-[var(--pd-text)]">Key Clinical Takeaways</h3>
           <ul className="space-y-1.5 text-xs text-[var(--pd-text)]/90">
             {lecture.keyTakeaways.map((item) => (
@@ -299,9 +298,6 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
               </li>
             ))}
           </ul>
-          <div className="pt-2 text-[11px] text-[var(--pd-text-muted)]">
-            <strong>Source Material:</strong> {lecture.references.join(' · ')}
-          </div>
         </div>
 
         <div className="rounded-xl bg-[var(--pd-surface-inset)] border border-[var(--pd-border)] p-4 text-xs text-[var(--pd-text)]/85 space-y-2">
@@ -309,11 +305,12 @@ export const LectureWorkspace: React.FC<LectureWorkspaceProps> = ({
             <ShieldAlert className="w-4 h-4 text-[var(--pd-gold)]" />
             <span>Educational Use Disclaimer</span>
           </div>
-          <p className="leading-relaxed text-[11px]">
-            These 3D models and 2D workflows are illustrative educational simulations derived from the uploaded undergraduate Endodontics lectures. They are not clinically validated diagnostic tools and do not replace qualified clinical supervision or patient-specific examination.
+          <p className="leading-relaxed text-[13px]">
+            These clinical topics, case labs, and workflows are educational materials. They are not clinically validated diagnostic tools and do not replace qualified clinical supervision or patient-specific examination.
           </p>
         </div>
       </section>
     </div>
+    </LectureNumberContext.Provider>
   );
 };

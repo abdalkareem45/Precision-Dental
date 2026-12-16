@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Moon, Sun, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { LectureId, LectureMeta, ThemeMode } from './types/lecture';
 import { PrecisionLogo } from './components/PrecisionLogo';
 import { QuizModule } from './components/QuizModule';
@@ -46,48 +46,10 @@ function getInitialLecture(): LectureId {
   return 'lecture-1';
 }
 
-function getInitialTheme(): ThemeMode {
-  if (typeof window !== 'undefined') {
-    try {
-      const saved = window.localStorage.getItem('pd-cb-theme');
-      if (saved === 'dark' || saved === 'light') return saved;
-    } catch {
-      // ignore storage access issues
-    }
-  }
-  return 'dark';
-}
-
 export default function App() {
   const [activeLecture, setActiveLecture] = useState<LectureId>(getInitialLecture);
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [objectivesOpen, setObjectivesOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    const syncFromShell = (event?: Event) => {
-      const eventTheme = event ? (event as CustomEvent<{ theme: ThemeMode }>).detail.theme : undefined;
-      const currentTheme = eventTheme ?? document.documentElement.dataset.pdTheme;
-      if (currentTheme === 'dark' || currentTheme === 'light') setTheme(currentTheme);
-    };
-    syncFromShell();
-    window.addEventListener('precision-dental:shell-theme-change', syncFromShell);
-    return () => window.removeEventListener('precision-dental:shell-theme-change', syncFromShell);
-  }, []);
-
-  // Sync dark class onto <html> and persist preference
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    try {
-      window.localStorage.setItem('pd-cb-theme', theme);
-    } catch {
-      // ignore
-    }
-  }, [theme]);
+  const theme: ThemeMode = 'dark';
 
   // Sync hash navigation on back/forward
   useEffect(() => {
@@ -116,7 +78,7 @@ export default function App() {
   }, [currentMeta]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] dark:bg-[#071022] text-[#0B1F4D] dark:text-[#F3F5FA] transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#0B1F4D] text-[#FAF8F3]">
       {/* Top Navigation Bar (Strict 3-Zone Contract) */}
       <header data-pd-legacy-header className="sticky top-0 z-30 border-b border-[#DCE1EA] dark:border-[#1B2D54] bg-[#FAF8F3]/95 dark:bg-[#071022]/95">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
@@ -157,27 +119,6 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Primary Action — Theme Toggle */}
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 bg-[#1B3A8C] text-white hover:bg-[#142D70] dark:bg-[#C9A24B] dark:text-[#0B1F4D] dark:hover:bg-[#D9B664] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="w-4 h-4" aria-hidden="true" />
-                  <span>Light Mode</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4" aria-hidden="true" />
-                  <span>Dark Mode</span>
-                </>
-              )}
-            </button>
-          </div>
         </div>
 
         {/* Tablet Portrait / Mobile Lecture Switcher */}
@@ -204,20 +145,12 @@ export default function App() {
       </header>
 
       {/* Main Lecture Workspace */}
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+      <main className="lecture-content flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
         {/* Clean Editorial Lecture Header */}
         <section className="pb-6 border-b border-[#DCE1EA] dark:border-[#1B2D54]">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#5A6782] dark:text-[#9CB0D9]">
-            <span className="font-semibold text-[#1B3A8C] dark:text-[#E6C675]">
-              Crown &amp; Bridge Prosthodontics
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{currentMeta.shortLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span>{currentMeta.lecturer}</span>
-            <span aria-hidden="true">·</span>
-            <span>{currentMeta.sandboxSummary}</span>
-          </div>
+          <p className="lecture-eyebrow text-xs font-bold tracking-[0.12em] text-[#C9A24B]">
+            5TH-YEAR CURRICULUM • CROWN &amp; BRIDGE • {currentMeta.shortLabel.toUpperCase()}
+          </p>
 
           <div className="mt-2 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
             <div className="max-w-3xl">
@@ -255,7 +188,7 @@ export default function App() {
           )}
         </section>
 
-        {/* Lecture 1 Workspace (2 3D Sandboxes + 4 2D Sandboxes + Quiz) */}
+        {/* Lecture 1 clinical case labs and concept check */}
         {activeLecture === 'lecture-1' && (
           <div className="space-y-8">
             <CrownTypes3DSandbox theme={theme} />
@@ -264,11 +197,11 @@ export default function App() {
             <ToothLossSequelae2D />
             <PosteriorBiteCollapse2D />
             <BridgeUnitBuilder2D />
-            <QuizModule lectureLabel="Lecture 1" questions={LECTURE_1_QUIZ} />
+            <QuizModule lectureLabel={currentMeta.shortLabel} questions={LECTURE_1_QUIZ} />
           </div>
         )}
 
-        {/* Lecture 2 Workspace (2 3D Sandboxes + 4 2D Sandboxes + Quiz) */}
+        {/* Lecture 2 clinical case labs and concept check */}
         {activeLecture === 'lecture-2' && (
           <div className="space-y-8">
             <BridgeDesigns3DSandbox theme={theme} />
@@ -277,11 +210,11 @@ export default function App() {
             <FpdIndicationsTriage2D />
             <SpringCantilever2D />
             <OcclusalCoverageFailure2D />
-            <QuizModule lectureLabel="Lecture 2" questions={LECTURE_2_QUIZ} />
+            <QuizModule lectureLabel={currentMeta.shortLabel} questions={LECTURE_2_QUIZ} />
           </div>
         )}
 
-        {/* Lecture 3 Workspace (2 3D Sandboxes + 4 2D Sandboxes + Quiz) */}
+        {/* Lecture 3 clinical case labs and concept check */}
         {activeLecture === 'lecture-3' && (
           <div className="space-y-8">
             <RootConfig3DSandbox theme={theme} />
@@ -290,22 +223,11 @@ export default function App() {
             <ToothFactorsPlanner2D />
             <EvaluationAidsLab2D />
             <AxialRelationship2D />
-            <QuizModule lectureLabel="Lecture 3" questions={LECTURE_3_QUIZ} />
+            <QuizModule lectureLabel={currentMeta.shortLabel} questions={LECTURE_3_QUIZ} />
           </div>
         )}
       </main>
 
-      {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#DCE1EA] dark:border-[#1B2D54] py-6 px-4 sm:px-6 text-xs text-[#5A6782] dark:text-[#9CB0D9]">
-        <div className="max-w-[1360px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            Precision Dental · Crown &amp; Bridge Prosthodontics (Lectures 1–3, Dr. Lamis A. Al-Taee)
-          </div>
-          <div>
-            Interactive 3D &amp; 2D educational models for dental study; clinical decisions require qualified supervision.
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

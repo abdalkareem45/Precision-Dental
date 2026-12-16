@@ -3,7 +3,7 @@ import type { LectureMeta, QuizQuestion } from '../types/lecture';
 export const LECTURE_3_META: LectureMeta = {
   id: 'lecture-3',
   number: 3,
-  shortLabel: 'Lecture 3',
+  shortLabel: 'Lecture 03',
   title: 'Evaluation & Selection of Abutment Teeth',
   subtitle:
     'Diagnostic evaluation aids, tooth shape/length/health/axial factors, root configuration, crown-to-root ratio, and Ante’s Law.',
@@ -14,7 +14,7 @@ export const LECTURE_3_META: LectureMeta = {
     'Evaluate root configuration (cross-section, developmental depressions, apical curvature, separated vs. conjoined roots) and crown-to-root ratios (2:3 optimum, 1:1 minimum acceptable).',
     'Calculate abutment-to-pontic periodontal ligament surface area ratios using Ante’s Law and Jepsen (1963) root surface area values.',
   ],
-  sandboxSummary: '2 Interactive 3D Labs · 4 Interactive 2D Labs · Concept Check',
+  sandboxSummary: 'Clinical topics & cases · Clinical case labs · Concept Check',
 };
 
 export interface ToothSurfaceAreaSpec {

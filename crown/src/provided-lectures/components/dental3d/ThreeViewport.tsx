@@ -79,7 +79,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
   theme,
   presets,
   initialPresetId,
-  heightClass = 'h-[360px] sm:h-[420px] lg:h-[450px]',
+  heightClass = 'min-h-[400px] h-[400px] sm:h-[440px] lg:h-[480px]',
   titleBadge,
   interactionHint = 'Drag to orbit · Pinch or scroll to zoom',
   dockContent,
@@ -120,9 +120,10 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
   useEffect(() => {
     const ctx = ctxRef.current;
     if (!ctx) return;
-    const bgHex = theme === 'dark' ? 0x08132b : 0xf1f3f7;
-    ctx.scene.background = new THREE.Color(bgHex);
-    ctx.scene.fog = new THREE.FogExp2(bgHex, 0.018);
+    const fogHex = theme === 'dark' ? 0x061029 : 0xf1f3f7;
+    ctx.scene.background = null;
+    ctx.scene.fog = new THREE.FogExp2(fogHex, 0.018);
+    ctx.renderer.setClearColor(0x000000, 0);
     ctx.requestRender();
   }, [theme]);
 
@@ -139,13 +140,15 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
+        alpha: true,
         antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
       });
     } catch {
-      setWebglError('WebGL 3D rendering is unavailable on this browser.');
+      setWebglError('This clinical topic preview is unavailable in this browser.');
       return;
     }
+    renderer.setClearColor(0x000000, 0);
 
     const width = Math.max(container.clientWidth, 300);
     const height = Math.max(container.clientHeight, 240);
@@ -165,9 +168,9 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const initialBg = theme === 'dark' ? 0x08132b : 0xf1f3f7;
-    scene.background = new THREE.Color(initialBg);
-    scene.fog = new THREE.FogExp2(initialBg, 0.018);
+    const initialFog = theme === 'dark' ? 0x061029 : 0xf1f3f7;
+    scene.background = null;
+    scene.fog = new THREE.FogExp2(initialFog, 0.018);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -446,7 +449,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
   };
 
   return (
-    <div className={`relative w-full ${heightClass} rounded-xl overflow-hidden border border-[#D4D9E2] dark:border-[#1E3361] bg-[#F1F3F7] dark:bg-[#08132B]`}>
+    <div data-pd-viewport className={`relative w-full ${heightClass} rounded-xl overflow-hidden border border-[#D4D9E2] dark:border-[#1E3361] bg-[#F1F3F7] dark:bg-[#08132B]`}>
       {/* Dedicated WebGL mount container */}
       <div ref={mountRef} className="w-full h-full" />
 
@@ -503,7 +506,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
                     onClick={() => selectPreset(preset)}
                     className={`min-h-[34px] px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
-                        ? 'bg-[#1B3A8C] text-white dark:bg-[#C9A24B] dark:text-[#0B1F4D]'
+                        ? 'bg-[#C9A24B] text-[#0B1F4D] font-bold'
                         : 'bg-[#F1F3F7] text-[#28385E] hover:bg-[#E4E8F0] dark:bg-[#14254D] dark:text-[#D5DFF5] dark:hover:bg-[#1B3266]'
                     }`}
                   >

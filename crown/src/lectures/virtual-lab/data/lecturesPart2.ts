@@ -88,7 +88,7 @@ export const LECTURES_PART_2: LectureData[] = [
         },
       ],
       accessibleSummary:
-        '3D impression assembly showing prepared abutment, light-body wash syringe layer, heavy-body/putty tray layer, custom tray spacer, and post-space reinforcement pin.',
+        'Clinical impression assembly showing prepared abutment, light-body wash syringe layer, heavy-body/putty tray layer, custom tray spacer, and post-space reinforcement pin.',
     },
     procedureFlow: {
       id: 'lec07b-flow',
@@ -471,6 +471,18 @@ export const LECTURES_PART_2: LectureData[] = [
         ],
         correctOptionId: 'b',
       },
+      {
+        id: 'q07b-5',
+        type: 'clinical-mcq',
+        prompt: 'Before sending a final impression to the laboratory, what is the appropriate infection-control step?',
+        options: [
+          { id: 'a', text: 'Rinse with water only and place it in an open tray', explanation: 'Rinsing alone does not provide the required disinfection.' },
+          { id: 'b', text: 'Disinfect using a material-compatible agent and the recommended contact time', explanation: 'Correct: use an effective disinfectant compatible with the impression material and follow its contact-time instructions.' },
+          { id: 'c', text: 'Immerse every material in boiling water', explanation: 'Heat can distort or damage impression materials.' },
+          { id: 'd', text: 'Send it without cleaning because the cast will be disinfected later', explanation: 'The impression itself can transmit contamination and must be handled safely.' },
+        ],
+        correctOptionId: 'b',
+      },
     ],
     referencesAndLimitations: {
       sources: [
@@ -568,7 +580,7 @@ export const LECTURES_PART_2: LectureData[] = [
         },
       ],
       accessibleSummary:
-        'Interactive 3D provisional restoration simulator demonstrating Direct over-impression, Indirect stone cast, Vacuum-formed 0.025-inch template, and 4 mm supragingival post-wire retention across PMMA, Bis-Acryl, and CAD/CAM milled blanks.',
+        'Interactive provisional restoration explorer demonstrating Direct over-impression, Indirect stone cast, Vacuum-formed 0.025-inch template, and 4 mm supragingival post-wire retention across PMMA, Bis-Acryl, and CAD/CAM milled blanks.',
     },
     procedureFlow: {
       id: 'lec10a-flow',
@@ -949,6 +961,18 @@ export const LECTURES_PART_2: LectureData[] = [
         ],
         correctOptionId: 'a',
       },
+      {
+        id: 'q10a-5',
+        type: 'clinical-mcq',
+        prompt: 'Which is a core purpose of a provisional restoration while a definitive crown is being fabricated?',
+        options: [
+          { id: 'a', text: 'Protect the prepared tooth and maintain function and tissue contours', explanation: 'Correct: a provisional protects the preparation and helps preserve function, contacts, and periodontal form during the interim phase.' },
+          { id: 'b', text: 'Replace the need to evaluate the definitive restoration', explanation: 'The provisional does not replace evaluation or try-in of the definitive restoration.' },
+          { id: 'c', text: 'Eliminate all occlusal contacts until cementation', explanation: 'Appropriate occlusal contacts are maintained and checked.' },
+          { id: 'd', text: 'Provide permanent bonding to the prepared tooth', explanation: 'A provisional is temporary and should be retrievable.' },
+        ],
+        correctOptionId: 'a',
+      },
     ],
     referencesAndLimitations: {
       sources: [
@@ -1045,7 +1069,7 @@ export const LECTURES_PART_2: LectureData[] = [
         },
       ],
       accessibleSummary:
-        'Interactive 3D mandibular kinematics and TMJ simulator demonstrating sagittal terminal hinge rotation up to 12 mm, protrusive translation, lateral working vs. balancing condyle paths, canine-guided vs. group function occlusion, anterior jig deprogramming, and Arcon vs. Non-Arcon geometry.',
+        'Interactive mandibular kinematics and TMJ explorer demonstrating sagittal terminal hinge rotation up to 12 mm, protrusive translation, lateral working vs. balancing condyle paths, canine-guided vs. group function occlusion, anterior jig deprogramming, and Arcon vs. Non-Arcon geometry.',
     },
     procedureFlow: {
       id: 'lec10b-flow',
@@ -1409,6 +1433,18 @@ export const LECTURES_PART_2: LectureData[] = [
         ],
         correctOptionId: 'b',
       },
+      {
+        id: 'q10b-5',
+        type: 'clinical-mcq',
+        prompt: 'When maximum intercuspation is stable and there is no occlusal trauma, how should the casts generally be related?',
+        options: [
+          { id: 'a', text: 'Close through a thick full-arch registration material', explanation: 'Interposed material can prevent complete intercuspation and raise the recorded vertical dimension.' },
+          { id: 'b', text: 'Hand-articulate the casts in maximum intercuspation without an intervening record', explanation: 'Correct: with a stable MIP and no trauma, hand articulation avoids the separation caused by registration material.' },
+          { id: 'c', text: 'Mount the casts in an arbitrary retruded position', explanation: 'An arbitrary position does not represent the stable intercuspation described.' },
+          { id: 'd', text: 'Use a facebow alone to determine the interocclusal relationship', explanation: 'A facebow transfers the maxillary cast orientation, not the interocclusal relationship by itself.' },
+        ],
+        correctOptionId: 'b',
+      },
     ],
     referencesAndLimitations: {
       sources: [
@@ -1507,7 +1543,7 @@ export const LECTURES_PART_2: LectureData[] = [
         },
       ],
       accessibleSummary:
-        '3D maxillary central incisor and shade tab optical simulator demonstrating Munsell Value (4–8), opalescent incisal translucency, metameric shifts across 4 light spectra, gingival color contrastor masking, and 3-zone spectrophotometer measurement.',
+        'Clinical maxillary central incisor and shade-tab optical explorer demonstrating Munsell Value (4–8), opalescent incisal translucency, metameric shifts across 4 light spectra, gingival color contrastor masking, and 3-zone spectrophotometer measurement.',
     },
     procedureFlow: {
       id: 'lec11-flow',
@@ -1872,6 +1908,18 @@ export const LECTURES_PART_2: LectureData[] = [
         ],
         correctOptionId: 'b',
       },
+      {
+        id: 'q11-5',
+        type: 'clinical-mcq',
+        prompt: 'In the Munsell color system, which dimension describes the lightness or darkness of a tooth shade?',
+        options: [
+          { id: 'a', text: 'Hue', explanation: 'Hue identifies the basic color family.' },
+          { id: 'b', text: 'Value', explanation: 'Correct: value represents relative lightness or darkness.' },
+          { id: 'c', text: 'Chroma', explanation: 'Chroma describes color saturation or intensity.' },
+          { id: 'd', text: 'Translucency', explanation: 'Translucency is a material optical property, not a Munsell dimension.' },
+        ],
+        correctOptionId: 'b',
+      },
     ],
     referencesAndLimitations: {
       sources: [
@@ -1970,7 +2018,7 @@ export const LECTURES_PART_2: LectureData[] = [
         },
       ],
       accessibleSummary:
-        '3D clinical try-in and cementation simulator demonstrating crown seating, internal PIP pressure spots, four marginal defects tested with a 2-direction dental explorer, and ceramic vs. zirconia surface conditioning.',
+        'Clinical try-in and cementation explorer demonstrating crown seating, internal PIP pressure spots, four marginal defects tested with a 2-direction dental explorer, and ceramic vs. zirconia surface conditioning.',
     },
     procedureFlow: {
       id: 'lec12-flow',
@@ -2348,6 +2396,18 @@ export const LECTURES_PART_2: LectureData[] = [
           { id: 'b', text: 'Evaluating proximal contacts (using floss / 0.05 mm shim stock)', explanation: 'Correct: overly tight proximal contacts prevent seating and must be checked first.' },
           { id: 'c', text: 'Burnishing subgingival margins intraorally', explanation: 'Subgingival margins are burnished on the die, not intraorally.' },
           { id: 'd', text: 'Light curing for 60 seconds', explanation: 'Try-in evaluation precedes cementation.' },
+        ],
+        correctOptionId: 'b',
+      },
+      {
+        id: 'q12-5',
+        type: 'clinical-mcq',
+        prompt: 'For an adhesively cemented lithium-disilicate restoration, which conditioning sequence is commonly used on its intaglio surface?',
+        options: [
+          { id: 'a', text: 'Air abrasion only, followed by 10-MDP primer', explanation: 'That approach is used for zirconia rather than silica-based glass ceramic.' },
+          { id: 'b', text: 'Hydrofluoric-acid etching followed by silane, according to the product protocol', explanation: 'Correct: silica-based lithium disilicate is conditioned with hydrofluoric acid and silane; observe the manufacturer’s safety and timing instructions.' },
+          { id: 'c', text: 'Phosphoric acid etching only', explanation: 'Phosphoric acid alone does not provide the ceramic conditioning sequence.' },
+          { id: 'd', text: 'No surface treatment for any ceramic', explanation: 'The bonding protocol depends on the ceramic composition.' },
         ],
         correctOptionId: 'b',
       },

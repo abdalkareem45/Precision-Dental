@@ -3,22 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <script>
-    try {
-      const savedTheme = localStorage.getItem('precision-dental-theme');
-      document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
-    } catch (error) {
-      console.warn('Theme preference could not be read.', error);
-      document.documentElement.dataset.theme = 'dark';
-    }
-  </script>
-  <meta name="description" content="Explore {{TOTAL_LECTURES}} dentistry lectures across {{SUBJECT_COUNT}} subjects, with interactive learning, clinical topics, and study resources.">
-  <meta property="og:title" content="Precision Dental | Interactive Dentistry Learning">
-  <meta property="og:description" content="Explore {{TOTAL_LECTURES}} dentistry lectures across {{SUBJECT_COUNT}} subjects.">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Complete coverage of all {{SUBJECT_COUNT}} subjects and {{TOTAL_LECTURES}} lectures—organized into clear clinical topics, interactive case labs, and focused exam resources.">
+  <meta property="og:title" content="Precision Dental | 5th-Year Dental Curriculum">
+  <meta property="og:description" content="Complete coverage of all {{SUBJECT_COUNT}} subjects and {{TOTAL_LECTURES}} lectures.">
   <meta property="og:type" content="website">
-  <title>Precision Dental | Interactive Dentistry Learning</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1F4D'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='sans-serif' font-size='24' font-weight='bold' fill='%23C9A24B'%3EP%3C/text%3E%3C/svg%3E">
+  <title>Precision Dental | 5th-Year Dental Curriculum</title>
+  <link rel="icon" href="./brand-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Tajawal:wght@700&display=swap" rel="stylesheet">
@@ -28,38 +19,37 @@
 <body>
   <header class="site-header">
     <a class="brand" href="./index.html" aria-label="Precision Dental home">
-      <span class="brand-mark" aria-hidden="true">P</span>
+      <img class="brand-mark" src="./brand-mark.svg" alt="">
       <span class="brand-copy"><strong>PRECISION DENTAL</strong><span lang="ar" dir="rtl">دقة الأسنان</span></span>
     </a>
     <nav class="site-nav" aria-label="Primary">
       <a href="#subjects" aria-current="page">Subjects</a>
       <a href="#about">About</a>
       <a href="https://www.instagram.com/precisiondentaliq?cplk=YmtqeHp3d2s5dzVz" target="_blank" rel="noopener noreferrer">Contact</a>
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">☼</button>
     </nav>
   </header>
 
   <main>
     <section class="hero page-width" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">Interactive dental education</p>
-        <h1 id="hero-title">Master dentistry through interactive learning.</h1>
-        <p class="hero-lede">Explore {{TOTAL_LECTURES}} lectures across {{SUBJECT_COUNT}} subjects, with clinical topics, interactive labs, and study resources.</p>
+        <p class="eyebrow">5TH-YEAR DENTAL CURRICULUM</p>
+        <h1 id="hero-title">Master every 5th-year dental subject in one place.</h1>
+        <p class="hero-lede">Complete coverage of all {{SUBJECT_COUNT}} subjects and {{TOTAL_LECTURES}} lectures—organized into clear clinical topics, interactive case labs, and focused exam resources.</p>
         <p class="hero-tagline">Precision in every smile.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#subjects">Browse subjects</a>
-          <a class="button button-secondary" href="./oral-surgery/">Try an interactive subject</a>
+          <a class="button button-primary" href="#subjects">Browse all 9 subjects</a>
+          <a class="button button-secondary" href="./oral-surgery/">Explore a sample lecture</a>
         </div>
       </div>
-      <div class="hero-preview" aria-label="Learning platform features">
-        <div class="preview-topline"><span class="preview-dot"></span><span>LEARNING PLATFORM</span></div>
+      <div class="hero-preview" aria-label="Curriculum overview">
+          <div class="preview-topline"><span>CURRICULUM OVERVIEW</span></div>
         <div class="preview-model" aria-hidden="true">
           <span class="model-ring model-ring-one"></span>
           <span class="model-ring model-ring-two"></span>
-          <span class="model-tooth">✦</span>
+            <div class="preview-stat"><strong>9</strong><span>Core Subjects</span><small>197 Complete Lectures</small></div>
         </div>
         <div class="preview-labels">
-          <span>2D clinical labs</span><span>3D models</span><span>Knowledge checks</span>
+          <span>All 197 lectures</span><span>Clinical case labs</span><span>Exam checkpoints</span>
         </div>
       </div>
     </section>
@@ -68,7 +58,7 @@
       <div class="stats-inner page-width">
         <p><strong>{{TOTAL_LECTURES}}</strong><span>lectures</span></p>
         <p><strong>{{SUBJECT_COUNT}}</strong><span>subjects</span></p>
-        <p><strong>2D + 3D</strong><span>interactive learning</span></p>
+        <p><strong>Clinical</strong><span>topics &amp; cases</span></p>
         <p><strong>Study</strong><span>at your own pace</span></p>
       </div>
     </section>
@@ -76,14 +66,14 @@
     <section class="subjects-section page-width" id="subjects" aria-labelledby="subjects-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Choose your area of study</p>
-          <h2 id="subjects-title">Explore subjects</h2>
+            <p class="eyebrow">5TH-YEAR CURRICULUM SUBJECTS</p>
+            <h2 id="subjects-title">Explore 5th-year subjects</h2>
         </div>
-        <p class="section-description">Search the curriculum by subject or topic.</p>
+        <p class="section-description">Search the 5th-year curriculum by subject, lecture, or clinical topic.</p>
       </div>
       <div class="search-wrap">
         <label for="subject-search">Search subjects</label>
-        <input id="subject-search" type="search" placeholder="Try “trauma,” “occlusion,” or “fluoride”" autocomplete="off">
+        <input id="subject-search" type="search" placeholder='Try "working length," "impaction," or "TMJ"' autocomplete="off">
         <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
       </div>
       <div id="subjects-grid" class="subjects-grid">
@@ -95,30 +85,29 @@
     <section class="how-section" id="about">
       <div class="page-width how-inner">
         <div>
-          <p class="eyebrow">A clear path to learning</p>
+          <p class="eyebrow">A CLEAR PATH TO CLINICAL MASTERY</p>
           <h2>How it works</h2>
         </div>
         <ol class="steps">
-          <li><span>01</span><div><h3>Choose a subject</h3><p>Browse a curriculum or search for a topic.</p></div></li>
-          <li><span>02</span><div><h3>Open a lecture</h3><p>Review focused lessons and source materials.</p></div></li>
-          <li><span>03</span><div><h3>Practice interactively</h3><p>Explore models, labs, and knowledge checks where available.</p></div></li>
+          <li><span>01</span><div><h3>Select a 5th-year subject</h3><p>Browse the curriculum by clinical specialty or search for specific lecture topics.</p></div></li>
+          <li><span>02</span><div><h3>Study focused lectures</h3><p>Review comprehensive dental lessons, clinical case studies, and core references.</p></div></li>
+          <li><span>03</span><div><h3>Test your clinical knowledge</h3><p>Evaluate your understanding with exam-focused reviews and clinical case checkpoints.</p></div></li>
         </ol>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" id="feedback">
     <div class="footer-inner page-width">
       <a class="brand footer-brand" href="./index.html" aria-label="Precision Dental home">
-        <span class="brand-mark" aria-hidden="true">P</span>
-        <span class="brand-copy"><strong>PRECISION DENTAL</strong><span lang="ar" dir="rtl">دقة الأسنان</span></span>
+        <img class="brand-mark" src="./brand-mark.svg" alt="">
+        <span class="brand-copy"><strong>PRECISION DENTAL</strong><span class="arabic-brand" lang="ar" dir="rtl">دقة الأسنان</span><small class="brand-tagline">5th-Year Dental Curriculum • All 9 Subjects</small></span>
       </a>
       <p class="disclaimer">For educational purposes only. Clinical decisions require professional assessment and current clinical guidance.</p>
       <div class="footer-links">
         <a href="./index.html">Home</a>
         <a href="https://www.instagram.com/precisiondentaliq?cplk=YmtqeHp3d2s5dzVz" target="_blank" rel="noopener noreferrer">Feedback &amp; contact</a>
       </div>
-      <p class="copyright">&copy; 2026 Precision Dental. All rights reserved.</p>
     </div>
   </footer>
   <script src="./lunch.js"></script>

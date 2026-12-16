@@ -311,7 +311,7 @@ export const ToothLossSequelae2D: React.FC = () => {
                 height="68"
                 rx="16"
                 fill="#FAF8F3"
-                stroke={factor > 0.3 ? '#D9383A' : '#1B3A8C'}
+                stroke={factor > 0.3 ? '#D97757' : '#1B3A8C'}
                 strokeWidth="2.4"
               />
               <text x="51" y="38" textAnchor="middle" fontSize="12" fontWeight="700" fill="#0B1F4D">
@@ -320,7 +320,7 @@ export const ToothLossSequelae2D: React.FC = () => {
               {factor > 0.2 && (
                 <path
                   d="M51 -8 L51 12 M44 5 L51 12 L58 5"
-                  stroke="#D9383A"
+                  stroke="#D97757"
                   strokeWidth="2.5"
                   fill="none"
                 />
@@ -356,7 +356,7 @@ export const ToothLossSequelae2D: React.FC = () => {
                   Edentulous Space
                 </text>
                 {factor > 0.2 && (
-                  <text x="142" y="175" textAnchor="middle" fontSize="10" fontWeight="700" fill="#D9383A">
+                  <text x="142" y="175" textAnchor="middle" fontSize="10" fontWeight="700" fill="#D97757">
                     Food Trap
                   </text>
                 )}
@@ -388,10 +388,10 @@ export const ToothLossSequelae2D: React.FC = () => {
             <button
               type="button"
               onClick={() => setMolarMissing(true)}
-              className={`flex-1 min-h-[42px] px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`flex-1 min-h-[42px] px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                 molarMissing
-                  ? 'bg-rose-700 text-white'
-                  : 'bg-[#F4F5F8] text-[#0B1F4D] dark:bg-[#132347] dark:text-[#DDE5F7]'
+                  ? 'border-[#D97757] bg-[#2B171B] text-[#F2B69F]'
+                  : 'border-transparent bg-[#071433] text-[#E6E8EC]'
               }`}
             >
               1. Extract Mandibular 6
@@ -399,10 +399,10 @@ export const ToothLossSequelae2D: React.FC = () => {
             <button
               type="button"
               onClick={() => setMolarMissing(false)}
-              className={`flex-1 min-h-[42px] px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`flex-1 min-h-[42px] px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                 !molarMissing
-                  ? 'bg-[#1B3A8C] text-white dark:bg-[#C9A24B] dark:text-[#0B1F4D]'
-                  : 'bg-[#F4F5F8] text-[#0B1F4D] dark:bg-[#132347] dark:text-[#DDE5F7]'
+                  ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D] font-bold'
+                  : 'border-transparent bg-[#071433] text-[#E6E8EC]'
               }`}
             >
               2. Replace with FPD
@@ -432,7 +432,7 @@ export const ToothLossSequelae2D: React.FC = () => {
           <ul className="space-y-1.5 text-xs text-[#0B1F4D] dark:text-[#E5EAF5]">
             <li className="flex items-start gap-2">
               {factor > 0.25 ? (
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-[#D97757] shrink-0 mt-0.5" />
               ) : (
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               )}
@@ -442,7 +442,7 @@ export const ToothLossSequelae2D: React.FC = () => {
             </li>
             <li className="flex items-start gap-2">
               {factor > 0.25 ? (
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-[#D97757] shrink-0 mt-0.5" />
               ) : (
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               )}
@@ -452,7 +452,7 @@ export const ToothLossSequelae2D: React.FC = () => {
             </li>
             <li className="flex items-start gap-2">
               {factor > 0.25 ? (
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-[#D97757] shrink-0 mt-0.5" />
               ) : (
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               )}
@@ -533,7 +533,7 @@ export const PosteriorBiteCollapse2D: React.FC = () => {
             ))}
             {/* Upper Anterior Incisor (flares forward as stage increases) */}
             <g transform={`translate(245, 78) rotate(${-active.anteriorFlareDeg}, 12, 0)`}>
-              <rect x="0" y="0" width="24" height="40" rx="7" fill="#FAF8F3" stroke={stage === 2 ? '#D9383A' : '#1B3A8C'} strokeWidth="2.2" />
+              <rect x="0" y="0" width="24" height="40" rx="7" fill="#FAF8F3" stroke={stage === 2 ? '#D97757' : '#1B3A8C'} strokeWidth="2.2" />
             </g>
 
             {/* Mandible (moves upward as vertical height collapses) */}
@@ -559,7 +559,7 @@ export const PosteriorBiteCollapse2D: React.FC = () => {
                 </text>
               )}
               <g transform={`translate(242, 122) rotate(${active.anteriorFlareDeg * 0.6}, 12, 36)`}>
-                <rect x="0" y="0" width="22" height="36" rx="7" fill="#FAF8F3" stroke={stage === 2 ? '#D9383A' : '#1B3A8C'} strokeWidth="2.2" />
+                <rect x="0" y="0" width="22" height="36" rx="7" fill="#FAF8F3" stroke={stage === 2 ? '#D97757' : '#1B3A8C'} strokeWidth="2.2" />
               </g>
             </g>
 
@@ -573,7 +573,7 @@ export const PosteriorBiteCollapse2D: React.FC = () => {
               textAnchor="middle"
               fontSize="20"
               fontWeight="700"
-              fill={stage === 2 ? '#D9383A' : '#1B3A8C'}
+              fill={stage === 2 ? '#D97757' : '#1B3A8C'}
               className="font-mono-tabular"
             >
               {active.heightMm} mm

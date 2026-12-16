@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useState } from 'react';
+import { Suspense, useCallback, useEffect, useReducer, useState } from 'react';
 import { ChallengeQuizSection } from './components/ChallengeQuizSection';
 import { ClinicalCasesSection } from './components/ClinicalCasesSection';
 import { ConceptSection } from './components/ConceptSection';
@@ -35,7 +35,11 @@ export default function App({ lectureId }: SimulationStudioProps) {
   useEffect(() => {
     try { window.localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch { /* Storage is optional. */ }
   }, [isDark]);
-  return <LectureView key={lectureId} lectureId={lectureId} progress={progress} dispatch={dispatch} isDark={isDark} />;
+  return (
+    <Suspense fallback={<div data-theme="dark" className="prostho-studio min-h-screen bg-[#0B1F4D] p-8 text-[#FAF8F3]"><p role="status">Loading clinical lecture content…</p></div>}>
+      <LectureView key={lectureId} lectureId={lectureId} progress={progress} dispatch={dispatch} isDark={isDark} />
+    </Suspense>
+  );
 }
 
 function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudioProps & {
@@ -64,25 +68,32 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
 
   return (
     <div data-theme={isDark ? 'dark' : 'light'} className="prostho-studio min-h-screen flex flex-col bg-[#FAF8F3] data-[theme=dark]:bg-[#06112B] text-[#0B1F4D] data-[theme=dark]:text-[#FAF8F3] transition-colors">
-      <TopNav
-        activeScene={activeScene}
-        onSelectScene={handleSelectScene}
-        onOpenProgress={() => setProgressModalOpen(true)}
-      />
+      <Suspense fallback={<p role="status" className="p-8 text-center text-sm text-[#E6E8EC]">Loading clinical lecture content…</p>}>
+      <Suspense fallback={<p role="status" className="px-4 py-3 text-center text-sm text-[#E6E8EC]">Loading clinical navigation…</p>}>
+        <TopNav
+          activeScene={activeScene}
+          onSelectScene={handleSelectScene}
+          onOpenProgress={() => setProgressModalOpen(true)}
+        />
+      </Suspense>
 
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-14">
         {/* Scene 1: Overview & Learning Journey Map */}
         <div id="prostho-studio-scene-1">
-          <HeroScene
-            lecture={lecture}
-            activeScene={activeScene}
-            onSelectScene={handleSelectScene}
-          />
+          <Suspense fallback={<p role="status" className="p-6 text-sm text-[#E6E8EC]">Loading clinical overview…</p>}>
+            <HeroScene
+              lecture={lecture}
+              activeScene={activeScene}
+              onSelectScene={handleSelectScene}
+            />
+          </Suspense>
         </div>
 
         {/* Scene 2: Concept Exploration */}
         <div id="prostho-studio-scene-2">
-          <ConceptSection lecture={lecture} onSelectScene={handleSelectScene} />
+          <Suspense fallback={<p role="status" className="p-6 text-sm text-[#E6E8EC]">Loading clinical concepts…</p>}>
+            <ConceptSection lecture={lecture} onSelectScene={handleSelectScene} />
+          </Suspense>
         </div>
 
         {/* Scene 3: Lecture Interactive Visuals */}
@@ -96,35 +107,43 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
             </h2>
           </div>
 
-          <ThreeDProsthoSandbox
-            lecture={lecture}
-            isDark={isDark}
-            onInteract={handleInteract3D}
-          />
+          <Suspense fallback={<div data-pd-viewport role="status" className="min-h-[400px] w-full rounded-xl">Loading clinical topic explorer…</div>}>
+            <ThreeDProsthoSandbox
+              lecture={lecture}
+              isDark={isDark}
+              onInteract={handleInteract3D}
+            />
+          </Suspense>
 
-          <TwoDSandboxes
-            lecture={lecture}
-            completedSandboxes={currentProgress.completedSandboxes}
-            onCompleteSandbox={markSandboxCompleted}
-          />
+          <Suspense fallback={<p role="status" className="p-6 text-sm text-[#E6E8EC]">Loading clinical case labs…</p>}>
+            <TwoDSandboxes
+              lecture={lecture}
+              completedSandboxes={currentProgress.completedSandboxes}
+              onCompleteSandbox={markSandboxCompleted}
+            />
+          </Suspense>
         </div>
 
         {/* Scene 4: Tiered Clinical Cases (Beginner, Intermediate, Advanced) */}
         <div id="prostho-studio-scene-4">
-          <ClinicalCasesSection
-            lecture={lecture}
-            solvedCases={currentProgress.solvedCases}
-            onSolveCase={handleSolveCase}
-          />
+          <Suspense fallback={<p role="status" className="p-6 text-sm text-[#E6E8EC]">Loading clinical cases…</p>}>
+            <ClinicalCasesSection
+              lecture={lecture}
+              solvedCases={currentProgress.solvedCases}
+              onSolveCase={handleSolveCase}
+            />
+          </Suspense>
         </div>
 
         {/* Scene 5: Challenge Mode & Knowledge Assessment */}
         <div id="prostho-studio-scene-5">
-          <ChallengeQuizSection
-            lecture={lecture}
-            bestScore={currentProgress.quizBestScore}
-            onSubmitQuiz={handleSubmitQuiz}
-          />
+          <Suspense fallback={<p role="status" className="p-6 text-sm text-[#E6E8EC]">Loading exam checkpoint…</p>}>
+            <ChallengeQuizSection
+              lecture={lecture}
+              bestScore={currentProgress.quizBestScore}
+              onSubmitQuiz={handleSubmitQuiz}
+            />
+          </Suspense>
         </div>
 
         {/* Scene 6: Student Review & References */}
@@ -147,6 +166,7 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
         </div>
       </div>
 
+      <Suspense fallback={null}>
       <footer className="border-t border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/45 bg-white in-[.prostho-studio[data-theme=dark]]:bg-[#0B1F4D] mt-12 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-3">
@@ -166,13 +186,17 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
           </p>
         </div>
       </footer>
+      </Suspense>
 
-      <ProgressModal
-        open={progressModalOpen}
-        progress={progress}
-        onClose={() => setProgressModalOpen(false)}
-        onResetAll={handleResetAllProgress}
-      />
+      <Suspense fallback={null}>
+        <ProgressModal
+          open={progressModalOpen}
+          progress={progress}
+          onClose={() => setProgressModalOpen(false)}
+          onResetAll={handleResetAllProgress}
+        />
+      </Suspense>
+      </Suspense>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { LectureNumberContext } from './curriculum/LectureNumberContext';
 
 const Lecture10 = lazy(() =>
   import('./additional-10-13/lectures/lecture-10/Lecture10View').then(module => ({
@@ -51,25 +52,19 @@ interface AdditionalEndodonticsLectureProps {
 export default function AdditionalEndodonticsLecture({
   lectureNumber,
 }: AdditionalEndodonticsLectureProps) {
-  const { title, pdf, View } = lectureDetails[lectureNumber];
+  const { title, View } = lectureDetails[lectureNumber];
 
   return (
-    <main>
-      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
-        <p className="text-sm font-bold text-precision-gold">Lecture {lectureNumber}</p>
+    <LectureNumberContext.Provider value={String(lectureNumber).padStart(2, '0')}>
+    <main className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6">
+      <div className="px-4 py-6 sm:px-6">
+        <p className="text-xs font-bold tracking-[0.12em] text-[#C9A24B]">5TH-YEAR CURRICULUM • ENDODONTICS • LECTURE {String(lectureNumber).padStart(2, '0')}</p>
         <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{title}</h1>
-        <a
-          href={`./assets/endo-studio/aistudio/${pdf}`}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 inline-flex text-sm font-semibold text-precision-gold underline underline-offset-4"
-        >
-          Source PDF
-        </a>
       </div>
-      <div className="mx-auto max-w-[1440px] px-4 pb-8 sm:px-6">
-        <View darkMode={false} />
+      <div className="px-4 pb-8 sm:px-6">
+        <View darkMode />
       </div>
     </main>
+    </LectureNumberContext.Provider>
   );
 }

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Eye, EyeOff, RotateCcw, Box } from 'lucide-react';
+import { LectureNumberContext } from '../LectureNumberContext';
 import { isWebGLAvailable } from '../three/studioEngine';
 
 interface ThreeSandboxShellProps {
@@ -25,6 +26,8 @@ export const ThreeSandboxShell: React.FC<ThreeSandboxShellProps> = ({
 }) => {
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [contextLost, setContextLost] = useState(() => !isWebGLAvailable());
+  const lectureNumber = useContext(LectureNumberContext);
+  const clinicalTitle = title.replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '').replace(/^\s*clinical\s+/i, '').replace(/\s{2,}/g, ' ').trim();
 
   useEffect(() => {
     const el = mountRef.current;
@@ -36,21 +39,23 @@ export const ThreeSandboxShell: React.FC<ThreeSandboxShellProps> = ({
 
   return (
     <section
-      aria-label={title}
-      className="relative w-full rounded-2xl overflow-hidden border border-[#0B1F4D]/20 [.endo-curriculum[data-endo-theme=dark]_&]:border-[var(--pd-gold)]/35 bg-[var(--pd-navy)] shadow-sm"
+      aria-label={clinicalTitle}
+      data-lab-card
+      className="endo-curriculum-lab-card relative mx-auto w-full max-w-[1200px] rounded-2xl overflow-hidden border border-[var(--pd-border)] bg-[var(--pd-navy)] shadow-sm"
     >
-      {/* Dedicated unobstructed 3D WebGL stage */}
-      <div className="endo-curriculum-lab-stage relative w-full h-[460px] sm:h-[520px] lg:h-[560px]">
+      <div data-lab-card-body className="lab-card-body endo-curriculum-lab-stage relative w-full min-h-[380px]">
         {!contextLost ? (
           <div
             ref={mountRef}
-            className="endo-curriculum-viewport w-full h-full cursor-grab active:cursor-grabbing"
-            aria-label={`Interactive 3D viewport for ${title}`}
+            data-pd-viewport
+            data-lab-stage
+            className="endo-curriculum-viewport w-full h-full min-h-[380px] cursor-grab active:cursor-grabbing"
+            aria-label={`Interactive clinical topic explorer for ${clinicalTitle}`}
           />
         ) : (
           <div className="endo-curriculum-viewport w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#0B1F4D] text-[#FAF8F3]">
             <Box className="w-10 h-10 text-[#C9A24B] mb-3" />
-            <h4 className="text-base font-semibold mb-2">{title} (3D Fallback View)</h4>
+            <h4 className="text-base font-semibold mb-2">{clinicalTitle} (Clinical Topic Preview)</h4>
             <p className="text-sm text-[#E6E8EC] max-w-xl leading-relaxed">
               {fallbackSummary}
             </p>
@@ -61,12 +66,12 @@ export const ThreeSandboxShell: React.FC<ThreeSandboxShellProps> = ({
         <div className="endo-curriculum-lab-overlay">
           <div className="pointer-events-auto min-w-0 max-w-md rounded-xl bg-[#0B1F4D]/92 border border-[#FAF8F3]/15 px-3 sm:px-3.5 py-2 sm:py-2.5 text-[#FAF8F3]">
             <div className="flex items-center gap-2 text-[11px] font-medium text-[#C9A24B] tracking-wide">
-              <span>3D Interactive Sandbox</span>
+              <span>LAB {lectureNumber}.1 • CLINICAL {clinicalTitle.toUpperCase()} EXPLORER</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono-tabular truncate">{metricBadge}</span>
             </div>
-            <h4 className="text-xs sm:text-base font-semibold leading-snug mt-0.5 text-[#FAF8F3] line-clamp-2 sm:line-clamp-none">
-              {title}
+            <h4 className="text-sm sm:text-base font-semibold leading-snug mt-0.5 text-[#FAF8F3] line-clamp-2 sm:line-clamp-none">
+              {clinicalTitle}
             </h4>
             <p className="text-xs text-[#E6E8EC]/85 mt-0.5 leading-snug hidden sm:block">
               {learningGoal}

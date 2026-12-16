@@ -70,9 +70,11 @@ const LECTURE_TABS: LectureTab[] = [
   })),
 ];
 
-const shellLectures = LECTURE_TABS.map(lecture => ({
+const shellLectures = LECTURE_TABS.map((lecture, index) => ({
   id: String(lecture.number),
-  number: lecture.number,
+  number: index + 1,
+  displayNumber: String(index + 1).padStart(2, '0'),
+  badge: `LECTURE ${String(index + 1).padStart(2, '0')}`,
   title: lecture.title,
   unavailable: !lecture.source,
 }));
@@ -90,6 +92,7 @@ export default function App() {
     () => LECTURE_TABS.find((lecture) => lecture.number === activeNumber) ?? LECTURE_TABS[0],
     [activeNumber],
   );
+  const activePosition = activeNumber === null ? null : LECTURE_TABS.findIndex((lecture) => lecture.number === activeNumber) + 1;
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -109,7 +112,7 @@ export default function App() {
   useEffect(() => {
     document.title = directoryOpen
       ? 'Oral Medicine Lectures | Precision Dental'
-      : `Lecture ${activeLecture.number}: ${activeLecture.shortTitle} | Precision Dental`;
+      : `Lecture ${String(activePosition).padStart(2, '0')}: ${activeLecture.shortTitle} | Precision Dental`;
   }, [activeLecture, activeNumber, directoryOpen]);
 
   const selectLecture = useCallback((number: number) => {
@@ -117,14 +120,14 @@ export default function App() {
     setLoadedLectureNumber(null);
     setDirectoryOpen(false);
     const hash = `#lecture-${number}`;
-    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+    if (window.location.hash !== hash) window.location.hash = hash;
   }, []);
 
   useEffect(() => {
     const handleShellNavigation = (event: Event) => {
       const { id } = (event as CustomEvent<{ id: string }>).detail;
       const number = Number(id);
-      if (Number.isInteger(number) && shellLectures.some(lecture => lecture.number === number)) selectLecture(number);
+      if (Number.isInteger(number) && shellLectures.some(lecture => lecture.id === String(number))) selectLecture(number);
     };
     const dispose = mountLectureShell({
       subject: 'Oral Medicine',
@@ -159,9 +162,10 @@ export default function App() {
             'Oral Medicine',
             shellLectures.map(lecture => ({
               ...lecture,
+              href: `#lecture-${lecture.id}`,
               summary: lecture.unavailable ? undefined : 'Explore clinical presentation, differential diagnosis, diagnostic workup, and oral medicine management.',
             })),
-            lecture => selectLecture(lecture.number ?? 1),
+            lecture => selectLecture(Number(lecture.id ?? 1)),
           )}
         </main>
       ) : (
@@ -174,7 +178,7 @@ export default function App() {
             <div className="lecture-frame">
               <iframe
                 key={activeLecture.number}
-                title={`Lecture ${activeLecture.number}: ${activeLecture.title}`}
+                title={`Lecture ${String(activePosition).padStart(2, '0')}: ${activeLecture.title}`}
                 src={iframeSource}
                 allow="fullscreen"
                 onLoad={() => setLoadedLectureNumber(activeLecture.number)}

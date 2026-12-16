@@ -154,7 +154,7 @@ test('Periodontics preserves its 23-lecture curriculum and deployed source files
     for (const lecture of lectures) {
       await chooseLecture(lecture.number);
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
-      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 23`));
 
       await verifySourcePdfs(page, 'periodontology-lectures', [lecture.pdf]);
     }
@@ -177,7 +177,7 @@ test('Periodontics preserves deployed interactive lecture sources without PDF co
     for (const lecture of archivedLectures) {
       await chooseLecture(lecture.number);
       await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
-      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${lecture.number} of 23`));
+      assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 23`));
 
       await verifySourcePdfs(page, 'periodontics-interactive', lecture.pdfs);
     }

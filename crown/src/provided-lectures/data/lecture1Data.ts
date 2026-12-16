@@ -3,7 +3,7 @@ import type { LectureMeta, QuizQuestion } from '../types/lecture';
 export const LECTURE_1_META: LectureMeta = {
   id: 'lecture-1',
   number: 1,
-  shortLabel: 'Lecture 1',
+  shortLabel: 'Lecture 01',
   title: 'Foundations of Fixed Prosthodontics & Tooth Loss Sequelae',
   subtitle:
     'Branches of prosthodontics, extracoronal vs. intracoronal restorations, bridge components & terminology, and posterior bite collapse.',
@@ -14,7 +14,7 @@ export const LECTURE_1_META: LectureMeta = {
     'Identify all fixed partial denture components (retainer, pontic, major/minor connectors) and core terminology (abutment, span, saddle, pier, unit, path of insertion).',
     'Explain the biomechanical sequelae of unreplaced tooth loss, posterior bite collapse (60 mm to 57 mm facial height), and criteria when no prosthetic treatment is indicated.',
   ],
-  sandboxSummary: '2 Interactive 3D Labs · 4 Interactive 2D Labs · Concept Check',
+  sandboxSummary: 'Clinical topics & cases · Clinical case labs · Concept Check',
 };
 
 export const LECTURE_1_QUIZ: QuizQuestion[] = [

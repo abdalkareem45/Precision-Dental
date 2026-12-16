@@ -100,10 +100,18 @@ export default function App() {
   const nextLecture =
     activeIdx < LECTURES_DATA.length - 1 ? LECTURES_DATA[activeIdx + 1] : null;
 
-  const show3D = sectionView === 'all' || sectionView === '3d';
-  const show2D = sectionView === 'all' || sectionView === '2d';
-  const showFacts = sectionView === 'all' || sectionView === 'facts';
-  const showQuiz = sectionView === 'all' || sectionView === 'quiz';
+  const show3D = true;
+  const show2D = true;
+  const showFacts = true;
+  const showQuiz = true;
+  const scrollToSection = (section: SectionView) => {
+    setSectionView(section);
+    if (section === 'all') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    document.getElementById(`sec-${section}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F3] dark:bg-[#060D21] text-[#0B1F4D] dark:text-[#FAF8F3]">
@@ -127,20 +135,21 @@ export default function App() {
             {(
               [
                 { id: 'all', label: 'Full Lecture' },
-                { id: '3d', label: '3D Sandboxes (2)' },
-                { id: '2d', label: '2D Labs (4)' },
-                { id: 'facts', label: 'Visual Facts' },
-                { id: 'quiz', label: 'Self-Check' },
+                { id: '3d', label: 'Clinical Anatomy & Pathology' },
+                { id: '2d', label: 'Clinical Case & Diagnostic Labs' },
+                { id: 'facts', label: 'Clinical Case Studies' },
+                { id: 'quiz', label: 'Self-Assessment' },
               ] as const
             ).map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setSectionView(item.id)}
-                className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                aria-pressed={sectionView === item.id}
+                onClick={() => scrollToSection(item.id)}
+                className={`px-2.5 py-1.5 rounded-md text-sm font-semibold transition-colors whitespace-nowrap ${
                   sectionView === item.id
-                    ? 'bg-[#1B3A8C] text-[#FAF8F3] dark:bg-[#C9A24B] dark:text-[#0B1F4D]'
-                    : 'text-[#0B1F4D]/80 dark:text-[#E6E8EC]/80 hover:bg-[#E6E8EC]/60 dark:hover:bg-[#10265E]'
+                    ? 'bg-[#C9A24B] text-[#0B1F4D] font-bold'
+                    : 'text-[#FAF8F3] bg-[#071433] border border-[rgba(230,232,236,0.16)] hover:bg-[#1B3A8C]'
                 }`}
               >
                 {item.label}
@@ -317,7 +326,7 @@ export default function App() {
             <div className="flex items-center gap-2">
               <Box className="w-5 h-5 text-[#C9A24B]" aria-hidden="true" />
               <h2 id="sec-3d" className="text-lg sm:text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                Interactive 3D Anatomy &amp; Pathology Sandboxes (2)
+                Clinical Anatomy &amp; Pathology
               </h2>
             </div>
 
@@ -343,7 +352,7 @@ export default function App() {
             <div className="flex items-center gap-2">
               <Layers className="w-5 h-5 text-[#C9A24B]" aria-hidden="true" />
               <h2 id="sec-2d" className="text-lg sm:text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                Interactive 2D Visualizers &amp; Clinical Labs (4)
+                Clinical Case &amp; Diagnostic Labs
               </h2>
             </div>
 
@@ -420,7 +429,7 @@ export default function App() {
             <div className="flex items-center gap-2">
               <CheckSquare className="w-5 h-5 text-[#C9A24B]" aria-hidden="true" />
               <h2 id="sec-quiz" className="text-lg sm:text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                Lecture {activeLecture.number} Knowledge Check
+                Clinical Concept Check
               </h2>
             </div>
             <QuizPanel lectureId={activeLecture.id} questions={activeLecture.quiz} />

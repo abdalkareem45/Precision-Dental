@@ -64,7 +64,7 @@ adds the atlas modules for Lectures 11–23. Its unified navigation has 23 lectu
 positions; Lectures 13–14 share one content module.
 
 The eight specialty apps share a responsive shell with searchable lecture
-navigation, a five-step clinical roadmap, a saved light/dark theme, and a
+navigation, a five-step clinical roadmap, the navy-and-gold brand system, and a
 bottom Previous/Next dock. Missing source slots are identified rather than
 filled with invented lesson content.
 
