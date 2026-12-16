@@ -131,13 +131,12 @@ export const LectureNotesPanel: React.FC = () => {
             <div>
               <div className="flex items-center gap-1.5">
                 <h2 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-headings">
-                  Lecture 1 Master Companion
+                  Lecture 01 Master Companion
                 </h2>
                 <span className="font-arabic text-[10px] text-[#C9A24B] font-bold" dir="rtl">
                   دقّة الأسنان
                 </span>
               </div>
-              <p className="text-[10px] text-[#E6E8EC]/75 font-medium">Prof. Dr. Anas Faleh Mahdi (Endodontics - Lec 1)</p>
             </div>
           </div>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#1B3A8C] text-[#C9A24B] border border-[#C9A24B]/30 font-bold shrink-0">

@@ -38,6 +38,12 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
     return out;
   }, [config]);
 
+  const clinicalTitle = config.title
+    .replace(/\b3D\s+models?\b/gi, 'Clinical topics & cases')
+    .replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
   const [values, setValues] = useState<ControlValues>(initialValues);
   const [activePresetId, setActivePresetId] = useState<string>('default');
   const [readouts, setReadouts] = useState<SceneReadout[]>([]);
@@ -71,6 +77,7 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         powerPreference: 'high-performance',
+        alpha: true,
       });
     } catch {
       setWebglError(
@@ -78,6 +85,7 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
       );
       return;
     }
+    renderer.setClearColor(0x000000, 0);
 
     setWebglError(null);
     const isSoftware = detectSoftwareWebGL(renderer);
@@ -100,7 +108,7 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(isDarkRef.current ? '#09193D' : '#EEF1F7');
+    scene.background = null;
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -266,72 +274,59 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
 
   return (
     <section
-      aria-label={config.title}
-      className="rounded-xl border border-[#1B3A8C]/15 dark:border-[#C9A24B]/25 bg-white dark:bg-[#0B1F4D] shadow-sm overflow-hidden flex flex-col"
+      aria-label={clinicalTitle}
+      data-lab-card
+      className="lab-card model-card mx-auto w-full max-w-[1200px] rounded-xl border border-[#E6E8EC]/16 bg-[#0B1F4D] shadow-sm overflow-hidden flex flex-col"
     >
-      {/* Header strip */}
-      <div className="px-4 py-3 border-b border-[#E6E8EC] dark:border-[#1B3A8C]/50 flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F3] dark:bg-[#09193D]">
+      <div className="px-4 py-4 border-b border-[#E6E8EC]/20 flex flex-wrap items-center justify-between gap-2 bg-[#071433]">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#C9A24B]">
-            <span>3D SANDBOX {indexLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-[#1B3A8C] dark:text-[#E6E8EC]/80 font-semibold">
-              Drag to orbit · Scroll to zoom
-            </span>
+          <div className="flex items-center gap-2 text-[13px] font-bold tracking-[0.12em] uppercase text-[#C9A24B]">
+            <span>LAB {indexLabel} • CLINICAL {clinicalTitle.toUpperCase()} EXPLORER</span>
           </div>
-          <h3 className="text-base font-bold text-[#0B1F4D] dark:text-[#FAF8F3] truncate">
-            {config.title}
+          <h3 className="text-base font-bold text-[#FAF8F3] truncate">
+            {clinicalTitle}
           </h3>
-          <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]/75">
+          <p className="text-sm text-[#E6E8EC]">
             {config.subtitle}
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={handleReset}
-          className="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg border border-[#1B3A8C]/20 dark:border-[#C9A24B]/35 text-xs font-semibold text-[#1B3A8C] dark:text-[#FAF8F3] hover:bg-[#1B3A8C]/5 dark:hover:bg-[#1B3A8C]/30 transition-colors cursor-pointer"
-          aria-label={`Reset ${config.title} 3D view and parameters`}
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset 3D</span>
-        </button>
       </div>
 
-      {/* 3D Viewport + HUD Readouts + Bottom Collapsible Dock */}
-      <div className="relative w-full h-[350px] sm:h-[410px] bg-[#EEF1F7] dark:bg-[#09193D]">
+      <div data-lab-card-body className="lab-card-body model-card-body">
+      <div data-pd-viewport data-lab-stage data-model-stage className="sandbox-stage min-h-[380px]">
         {webglError ? (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
             <Eye className="w-8 h-8 text-[#C9A24B] mb-2" />
-            <p className="text-sm font-semibold text-[#0B1F4D] dark:text-[#FAF8F3]">
-              3D Preview Unavailable in This Environment
+            <p className="text-sm font-semibold text-[#FAF8F3]">
+              Clinical topic preview unavailable
             </p>
-            <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]/75 max-w-md mt-1">
+            <p className="text-sm text-[#E6E8EC] max-w-md mt-1">
               {webglError} {config.clinicalNote}
             </p>
           </div>
         ) : (
           <div ref={mountRef} className="w-full h-full" />
         )}
+      </div>
 
-        {/* Top-left crisp readout stack (no backdrop-blur over WebGL) */}
+      <aside data-model-controls className="model-card-controls min-w-0 space-y-3 rounded-lg border border-[#E6E8EC]/16 bg-[#071433] p-3">
         {readouts.length > 0 && (
-          <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[85%]">
+          <div data-model-readouts className="space-y-2 p-3">
             {readouts.map((r) => (
               <div
                 key={r.label}
-                className="px-2.5 py-1 rounded-md bg-[#FAF8F3]/95 dark:bg-[#0B1F4D]/95 border border-[#1B3A8C]/20 dark:border-[#C9A24B]/35 shadow-sm text-[11px] leading-tight"
+                className="px-3 py-2 rounded-md bg-[rgba(7,20,51,0.92)] border border-[#C9A24B]/45 text-sm leading-relaxed"
               >
-                <span className="text-[#0B1F4D]/65 dark:text-[#E6E8EC]/70 mr-1.5 font-medium">
+                <span className="text-[#E6E8EC] mr-1.5 font-medium">
                   {r.label}:
                 </span>
                 <span
                   className={`font-mono-tabular font-semibold ${
                     r.tone === 'warn'
-                      ? 'text-red-700 dark:text-amber-300'
+                      ? 'text-[#D97757]'
                       : r.tone === 'accent'
-                        ? 'text-[#1B3A8C] dark:text-[#D9B764]'
-                        : 'text-[#0B1F4D] dark:text-[#FAF8F3]'
+                        ? 'text-[#C9A24B]'
+                        : 'text-[#FAF8F3]'
                   }`}
                 >
                   {r.value}
@@ -342,7 +337,6 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
         )}
 
         {/* Collapsible bottom dock */}
-        <div className="absolute bottom-3 left-3 right-3 bg-[#FAF8F3]/95 dark:bg-[#0B1F4D]/95 border border-[#1B3A8C]/20 dark:border-[#C9A24B]/35 rounded-lg shadow-md overflow-hidden">
           <div className="px-3 py-2 flex items-center justify-between gap-2 border-b border-[#E6E8EC]/80 dark:border-[#1B3A8C]/40">
             <div className="flex items-center gap-2 overflow-x-auto pd-scroll">
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#C9A24B] shrink-0" />
@@ -352,8 +346,9 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
                   <button
                     key={preset.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => handleApplyPreset(preset.id)}
-                    className={`px-2.5 py-1 rounded text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`min-h-[40px] min-w-0 max-w-full px-3 py-2 rounded border text-sm font-semibold whitespace-normal transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#1B3A8C] text-white dark:bg-[#C9A24B] dark:text-[#0B1F4D]'
                         : 'bg-[#E6E8EC]/70 text-[#0B1F4D] hover:bg-[#1B3A8C]/10 dark:bg-[#102863] dark:text-[#E6E8EC] dark:hover:bg-[#1B3A8C]'
@@ -457,15 +452,10 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
               })}
             </div>
           )}
+        <div className="rounded-lg border border-[#E6E8EC]/16 bg-[#071433] p-3 text-sm text-[#E6E8EC] leading-relaxed">
+          <strong className="mr-1 text-[#C9A24B]">Clinical Insight:</strong>{config.clinicalNote}
         </div>
-      </div>
-
-      {/* Concise educational explanation bar */}
-      <div className="px-4 py-2.5 bg-[#FAF8F3]/70 dark:bg-[#09193D]/80 border-t border-[#E6E8EC] dark:border-[#1B3A8C]/40 text-xs text-[#0B1F4D]/80 dark:text-[#E6E8EC]/85">
-        <strong className="text-[#1B3A8C] dark:text-[#C9A24B] font-semibold mr-1.5">
-          Clinical Mechanism:
-        </strong>
-        {config.clinicalNote}
+        </aside>
       </div>
     </section>
   );

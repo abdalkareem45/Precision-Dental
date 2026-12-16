@@ -647,9 +647,6 @@ export default function App() {
                 <span className="w-1.5 h-1.5 rounded-full bg-precision-gold animate-pulse" />
                 Lecture 1 • Diagnostic Curriculum
               </p>
-              <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-royal-blue text-ivory-white border border-precision-gold/30 font-bold">
-                Prof. Dr. Anas Faleh
-              </span>
             </div>
 
             <button
@@ -799,7 +796,7 @@ export default function App() {
                 </div>
                 <div>
                   <h4 className="text-sm font-bold font-headings text-white">Lecture Notes &amp; Board Quiz</h4>
-                  <p className="text-[11px] text-marble-grey/70">Scully &amp; Cawson checklist &amp; Prof. Dr. Anas Faleh guide</p>
+                  <p className="text-[13px] text-marble-grey/90">Scully &amp; Cawson clinical checklist and core reference</p>
                 </div>
               </div>
               <ArrowRight className="w-4 h-4 text-precision-gold" />
