@@ -6,6 +6,7 @@ function sanitizeStudentText(value) {
   return value
     .replace(/\b3D\s+Clinical\s+Models\b/gi, 'Clinical topics & cases')
     .replace(/\b3D\s+models?\b/gi, 'Clinical topics & cases')
+    .replace(/\bpp\.\s*\d+(?:\s*[–—-]\s*\d+)?\b/gi, '')
     .replace(/\b(?:2D|3D)\s+Interactive\s+(?:Sandbox|Lab)\s+(\d+(?:\.\d+)?)\b/gi, (_, number) => `LAB ${number} • CLINICAL TOPIC EXPLORER`)
     .replace(/\b(?:2D|3D)\s+(?:Interactive\s+)?(?:Sandboxes?|Labs?|Studios?|Visualizers?|Simulators?)\b/gi, 'Clinical case labs')
     .replace(/\bInteractive\s+Sandboxes?\b/gi, 'Clinical case labs')

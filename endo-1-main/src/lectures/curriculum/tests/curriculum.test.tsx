@@ -37,7 +37,7 @@ test('content: stable lecture order, labels and complete activity metadata', () 
     }
     const quizzes = LECTURE_QUIZZES[lecture.id];
     const cases = LECTURE_CASES[lecture.id];
-    assert.equal(quizzes.length, 4);
+    assert.equal(quizzes.length, 5);
     assert.equal(cases.length, 1);
     for (const question of quizzes) {
       allIds.push(question.id);
@@ -128,7 +128,7 @@ test('progress: interactions are validated, immutable, idempotent and scoped by 
   assert.equal(scored['lecture-3'].quizBestScore, 0);
   scored = updateProgress(scored, { type: 'quiz', lectureId: 'lecture-3', score: 3 });
   assert.equal(updateProgress(scored, { type: 'quiz', lectureId: 'lecture-3', score: 2 }), scored);
-  for (const score of [-1, 5, NaN, Infinity, 1.5]) assert.equal(updateProgress(scored, { type: 'quiz', lectureId: 'lecture-3', score }), scored);
+  for (const score of [-1, 6, NaN, Infinity, 1.5]) assert.equal(updateProgress(scored, { type: 'quiz', lectureId: 'lecture-3', score }), scored);
   assert.deepEqual(updateProgress(scored, { type: 'reset' }), fresh);
 });
 
@@ -136,7 +136,7 @@ test('progress: completion requires every lab, studio, optimal case and full qui
   let progress = createInitialProgress();
   for (const lecture of LECTURES) {
     for (const lab of lecture.sandboxes3d) progress = updateProgress(progress, { type: 'explore3d', lectureId: lecture.id, id: lab.id });
-    progress = updateProgress(progress, { type: 'quiz', lectureId: lecture.id, score: 4 });
+    progress = updateProgress(progress, { type: 'quiz', lectureId: lecture.id, score: 5 });
     assert.equal(isLectureComplete(lecture.id, progress), false);
     for (const studio of lecture.sandboxes2d) progress = updateProgress(progress, { type: 'complete2d', lectureId: lecture.id, id: studio.id });
     assert.equal(isLectureComplete(lecture.id, progress), false);

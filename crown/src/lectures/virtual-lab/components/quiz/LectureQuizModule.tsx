@@ -126,14 +126,6 @@ export const LectureQuizModule: React.FC<LectureQuizModuleProps> = ({
               </span>
             </div>
           )}
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-marble text-xs font-semibold text-navy hover:border-royal cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Reset Quiz</span>
-          </button>
         </div>
       </div>
 
@@ -227,7 +219,7 @@ export const LectureQuizModule: React.FC<LectureQuizModuleProps> = ({
               <span className="font-mono tabular-nums">
                 {Math.round((computedScore / Math.max(1, questions.length)) * 100)}%
               </span>
-              ) — Educational self-assessment only; does not establish clinical competence.
+              ) — Quiz results support self-study review and do not establish clinical competence.
             </span>
           ) : (
             <span className="text-navy/70 font-mono tabular-nums">
@@ -241,7 +233,7 @@ export const LectureQuizModule: React.FC<LectureQuizModuleProps> = ({
           onClick={submitted ? handleReset : handleSubmit}
           className="px-5 py-2.5 rounded-lg bg-[#C9A24B] hover:bg-[#D9B664] text-[#0B1F4D] text-xs font-bold transition-colors cursor-pointer shrink-0"
         >
-          {submitted ? 'Retake Quiz' : 'Submit Answers'}
+          {submitted ? 'Reset Quiz' : 'Check Answers'}
         </button>
       </div>
     </motion.section>

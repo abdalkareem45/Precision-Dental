@@ -25,14 +25,6 @@ const Lecture22View = lazy(() =>
 );
 
 const THEME_STORAGE_KEY = 'precision_dental_oms_theme_v1';
-const SOURCE_PDFS: Record<LectureId, string> = {
-  'lecture-17': 'Vascular_Anomalies_lec_17_b6946538.pdf',
-  'lecture-18': 'lec_18_91bffb56.pdf',
-  'lecture-19': 'lec_19_351ece34.pdf',
-  'lecture-20': 'lec_20_cfbb4a83.pdf',
-  'lecture-21': 'lec_21_d1244ac9.pdf',
-  'lecture-22': 'lec_22_ba98fd5a.pdf',
-};
 
 function parseHashToLectureId(): LectureId {
   if (typeof window === 'undefined') return 'lecture-17';
@@ -137,9 +129,8 @@ export default function App() {
           {/* Zone 2: Section Jump Links (Desktop) */}
           <nav aria-label="Section shortcuts" className="hidden items-center gap-1 md:flex">
             {[
-              { id: 'sec-sandboxes', label: 'Interactive Modules' },
-              { id: 'sec-quiz', label: 'Knowledge Check' },
-              { id: 'sec-refs', label: 'References' },
+              { id: 'sec-sandboxes', label: 'Clinical Anatomy & Pathology' },
+              { id: 'sec-quiz', label: 'Self-Assessment' },
             ].map((item) => (
               <button
                 key={item.id}
@@ -219,39 +210,25 @@ export default function App() {
         className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6"
       >
         {/* Compact Lecture Hero Strip */}
-        <section className="rounded-xl border border-[#E6E8EC] bg-white p-5 shadow-sm dark:border-[#1E356D] dark:bg-[#0B1F4D]">
+        <section className="rounded-xl border border-[#E6E8EC]/16 bg-[#0B1F4D] p-5 shadow-sm">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#1B3A8C] dark:text-[#C9A24B]">
-                <span className="font-mono-tabular">Lecture {activeLecture.number}</span>
-                <span aria-hidden="true">·</span>
-                <span>{activeLecture.lecturer}</span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {activeLecture.sandbox3DCount + activeLecture.sandbox2DCount} Interactive Modules
-                </span>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.12em] text-[#C9A24B]">
+                <span>5TH-YEAR CURRICULUM • ORAL &amp; MAXILLOFACIAL SURGERY • LECTURE {String(activeLecture.number).padStart(2, '0')}</span>
               </div>
               <h1
-                className="text-xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3] sm:text-2xl"
+                className="text-xl font-bold text-[#FAF8F3] sm:text-2xl"
                 style={{ textWrap: 'balance' }}
               >
                 {activeLecture.title}
               </h1>
-              <a
-                href={`./assets/omfs-17-22/${SOURCE_PDFS[activeLecture.id]}`}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 inline-flex text-sm font-semibold text-[#1B3A8C] underline underline-offset-4 dark:text-[#DFB860]"
-              >
-                Source PDF · Lecture {activeLecture.number}
-              </a>
             </div>
 
             <button
               type="button"
               onClick={() => setObjectivesOpen((v) => !v)}
               aria-expanded={objectivesOpen}
-              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 self-start rounded-lg border border-[#E6E8EC] bg-[#FAF8F3] px-3 py-1.5 text-xs font-semibold text-[#0B1F4D] whitespace-nowrap transition-colors hover:border-[#C9A24B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] dark:border-[#1E356D] dark:bg-[#081638] dark:text-[#FAF8F3] sm:self-center"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-start rounded-lg border border-[#C9A24B]/50 bg-[#071433] px-3 py-2 text-sm font-bold text-[#FAF8F3] whitespace-nowrap transition-colors hover:border-[#1B3A8C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] sm:self-center"
             >
               <BookOpen className="h-3.5 w-3.5 text-[#C9A24B]" />
               <span>Learning Objectives</span>
@@ -261,10 +238,10 @@ export default function App() {
 
           {objectivesOpen && (
             <div className="mt-4 border-t border-[#E6E8EC] pt-3.5 dark:border-[#1E356D]">
-              <ul className="grid gap-2 text-xs leading-relaxed text-[#334155] dark:text-[#CBD5E1] sm:grid-cols-2">
+              <ul className="grid gap-2 text-sm leading-relaxed text-[#E6E8EC] sm:grid-cols-2">
                 {activeLecture.objectives.map((obj, idx) => (
                   <li key={idx} className="flex gap-2">
-                    <span className="font-mono-tabular font-bold text-[#1B3A8C] dark:text-[#C9A24B]">
+                    <span className="font-mono-tabular font-bold text-[#C9A24B]">
                       {idx + 1}.
                     </span>
                     <span>{obj}</span>
@@ -276,11 +253,11 @@ export default function App() {
         </section>
 
         {/* Active Lecture Interactive Modules */}
-        <section id="sec-sandboxes" aria-label="Interactive Modules">
+        <section id="sec-sandboxes" aria-label="Clinical Anatomy & Pathology">
           <Suspense
             fallback={
               <div role="status" aria-live="polite" className="flex h-64 items-center justify-center rounded-xl border border-[#1E293B] bg-[#0B1120] text-xs font-semibold text-[#F8FAFC]">
-                Loading interactive modules…
+                Loading clinical anatomy and pathology…
               </div>
             }
           >
@@ -294,7 +271,7 @@ export default function App() {
         </section>
 
         {/* Knowledge Check Assessment */}
-        <section id="sec-quiz">
+        <section id="sec-quiz" className="mx-auto w-full max-w-[1200px]">
           <KnowledgeCheck
             key={activeLecture.id}
             lectureTitle={`Lecture ${activeLecture.number}: ${activeLecture.shortTitle}`}
@@ -302,28 +279,6 @@ export default function App() {
           />
         </section>
 
-        {/* References & Educational Disclaimer */}
-        <footer
-          id="sec-refs"
-          className="rounded-xl border border-[#E6E8EC] bg-white p-5 text-xs shadow-sm dark:border-[#1E356D] dark:bg-[#0B1F4D] sm:p-6"
-        >
-          <div className="grid gap-6 md:grid-cols-12">
-            <div className="space-y-2 md:col-span-12">
-              <div className="font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-                Source References &amp; Educational Use Notice
-              </div>
-              <ul className="space-y-1 text-[#475569] dark:text-[#CBD5E1]">
-                {activeLecture.references.map((ref, idx) => (
-                  <li key={idx}>• {ref}</li>
-                ))}
-              </ul>
-              <p className="pt-1 leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
-                Educational Simulation Notice: Interactive 3D anatomical diagrams, hemodynamic/biochemical sliders, and self-assessment questions are simplified visual learning aids based on the supplied 5th-stage Oral &amp; Maxillofacial Surgery lecture PDFs. They are not clinically validated diagnostic calculators and must not replace qualified specialist supervision or patient-specific clinical guidelines.
-              </p>
-            </div>
-
-          </div>
-        </footer>
       </main>
     </div>
   );

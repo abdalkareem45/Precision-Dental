@@ -71,7 +71,7 @@ test('Oral Surgery Lectures 10–22 remain in the unified curriculum with source
     await chooseLecture(lecture.number);
     await page.getByRole('heading', { name: lecture.title, exact: true }).waitFor();
     assert.equal(await page.getByText('Precision Dental Palette', { exact: true }).count(), 0, 'developer palette is hidden from student lectures');
-    await page.getByRole('region', { name: 'Interactive Modules' }).waitFor();
+    await page.getByRole('region', { name: 'Clinical Anatomy & Pathology' }).waitFor();
     if (lecture.number === 17) {
       await page.locator('#root canvas').first().waitFor({ state: 'visible' });
       const obliquePreset = page.getByRole('button', { name: 'Oblique View', exact: true }).first();

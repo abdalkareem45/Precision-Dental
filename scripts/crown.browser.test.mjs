@@ -273,7 +273,7 @@ async function quiz(page, lecture) {
   const questionCount = lecture.quiz.length;
   assert.equal(questionCount, 5);
   assert.equal(await questions.count(), questionCount);
-  await panel.getByRole('button', { name: 'Submit Answers', exact: true }).click();
+  await panel.getByRole('button', { name: 'Check Answers', exact: true }).click();
   await panel.getByText(`Please select an answer for all ${questionCount} questions (0/${questionCount} answered).`, { exact: true }).waitFor();
   for (const [index, question] of lecture.quiz.entries()) {
     const fieldset = questions.nth(index);
@@ -281,9 +281,9 @@ async function quiz(page, lecture) {
     assert.equal(await fieldset.getByRole('button').count(), question.options.length);
     await fieldset.getByRole('button', { name: studentFacingCopy(question.options[0].text), exact: true }).click();
   }
-  await panel.getByRole('button', { name: 'Submit Answers', exact: true }).click();
+  await panel.getByRole('button', { name: 'Check Answers', exact: true }).click();
   const score = lecture.quiz.filter(question => question.options[0].id === question.correctOptionId).length;
-  await panel.locator('[aria-live="polite"]').getByText(`Score: ${score}/${questionCount} (${Math.round(score / questionCount * 100)}%) — Educational self-assessment only; does not establish clinical competence.`, { exact: true }).waitFor();
+  await panel.locator('[aria-live="polite"]').getByText(`Score: ${score}/${questionCount} (${Math.round(score / questionCount * 100)}%) — Quiz results support self-study review and do not establish clinical competence.`, { exact: true }).waitFor();
   assert.equal(await questions.getByRole('button', { disabled: false }).count(), 0);
   for (const [index, question] of lecture.quiz.entries()) {
     await questions.nth(index).getByText(studentFacingCopy(question.options[0].explanation), { exact: true }).waitFor();
@@ -461,7 +461,7 @@ test('Crown: original lectures and nine virtual labs on desktop and mobile', { t
       assert.equal(Object.keys(progress.quizScores).length, 9);
       await page.reload({ waitUntil: 'domcontentloaded' });
       await ready(LECTURES.at(-1));
-      await page.getByRole('button', { name: 'Submit Answers', exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Check Answers', exact: true }).waitFor();
       assert.deepEqual(await stored(page), progress, 'Progress survives reload');
       await dashboard(page, progress);
 

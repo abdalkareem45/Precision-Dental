@@ -291,9 +291,9 @@ export default function App() {
             <div className="grid grid-cols-2 gap-1.5">
               {[
                 { label: 'Objectives', ref: objectivesRef },
-                { label: '3D Sandboxes (2)', ref: section3dRef },
-                { label: '2D Labs (4)', ref: section2dRef },
-                { label: 'Clinical Quiz', ref: quizRef },
+                { label: 'Clinical Anatomy & Pathology', ref: section3dRef },
+                { label: 'Clinical Case & Diagnostic Labs', ref: section2dRef },
+                { label: 'Self-Assessment', ref: quizRef },
               ].map(({ label, ref }) => (
                 <button
                   key={label}
@@ -318,8 +318,8 @@ export default function App() {
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-3xl space-y-2">
-              <div className="text-xs font-semibold text-[#1B3A8C] dark:text-[#C9A24B] tracking-wide">
-                Lecture {activeLecture.number} of 7 · {activeLecture.lecturer} · 2 Interactive 3D Studios · 4 Interactive 2D Labs
+              <div className="text-xs font-bold tracking-[0.12em] text-[#C9A24B]">
+                5TH-YEAR CURRICULUM • ORAL &amp; MAXILLOFACIAL SURGERY • LECTURE {String(activeLecture.number + 2).padStart(2, '0')}
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-[#0B1F4D] dark:text-[#FAF8F3] leading-tight">
                 {activeLecture.title}
@@ -490,7 +490,7 @@ export default function App() {
 
         {/* Section 3: Clinical Knowledge Check */}
         <div ref={quizRef} className="scroll-mt-32">
-          <LectureQuiz lectureTitle={activeLecture.title} lectureNumber={activeLecture.number} questions={activeLecture.quiz} />
+          <LectureQuiz lectureTitle={activeLecture.title} lectureNumber={activeLecture.number + 2} questions={activeLecture.quiz} />
         </div>
       </main>
 

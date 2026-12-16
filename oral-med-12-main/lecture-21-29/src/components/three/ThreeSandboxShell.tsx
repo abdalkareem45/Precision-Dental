@@ -734,9 +734,9 @@ export const ThreeSandboxShell: React.FC<ThreeSandboxShellProps> = ({
       </div>
 
       {/* Accessible Text Caption & Keyboard Alternative */}
-      <details className="px-4 py-2 border-t border-[#E6E8EC] dark:border-[#1E3A8A]/60 bg-[#FAF8F3] dark:bg-[#0B1F4D]/80 text-xs text-[#0B1F4D]/80 dark:text-[#E6E8EC]/80">
-        <summary className="cursor-pointer font-semibold text-[#1B3A8C] dark:text-[#C9A24B] py-1 select-none">
-          3D Structural Guide &amp; Accessible Summary
+      <details className="px-4 py-2 border-t border-[#E6E8EC]/16 bg-[#071433] text-sm text-[#E6E8EC]">
+        <summary className="cursor-pointer font-semibold text-[#C9A24B] py-2 select-none">
+          Details
         </summary>
         <p className="pb-2 pt-1 leading-relaxed">{config.accessibleSummary}</p>
       </details>
