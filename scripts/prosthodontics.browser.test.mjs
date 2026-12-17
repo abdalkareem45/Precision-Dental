@@ -386,6 +386,7 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   const subjectUrl = `${server.origin}${previewPrefix}pros-main/index.html`;
   await page.goto(subjectUrl, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto', 'Reduced motion disables document-level smooth scrolling');
   const allSubjects = page.locator('.pd-shell-home');
   const subjectsUrl = new URL(await allSubjects.getAttribute('href'), page.url()).href;
   assert.ok(subjectsUrl.startsWith(`${server.origin}${previewPrefix}`));
