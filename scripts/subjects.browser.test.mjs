@@ -75,16 +75,33 @@ for (const module of visibleModules) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors = [];
     const warnings = [];
-    page.on('pageerror', error => errors.push(error.message));
+    const startupDiagnostics = [];
+    page.on('pageerror', error => {
+      errors.push(error.message);
+      startupDiagnostics.push(`page error: ${error.message}`);
+    });
     page.on('console', message => {
       if (message.type() === 'warning') warnings.push(message.text());
+      if (message.type() === 'error') startupDiagnostics.push(`console error: ${message.text()}`);
+    });
+    page.on('requestfailed', request => {
+      startupDiagnostics.push(`request failed: ${request.url()} (${request.failure()?.errorText ?? 'unknown error'})`);
     });
     page.on('response', response => {
-      if (response.url().startsWith(server.origin) && response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+      if (response.url().startsWith(server.origin) && response.status() >= 400) {
+        const detail = `${response.status()} ${response.url()}`;
+        errors.push(detail);
+        startupDiagnostics.push(`HTTP error: ${detail}`);
+      }
     });
     try {
       await page.goto(`${server.origin}${previewPrefix}${module.directory}/index.html`, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => (document.getElementById('root')?.innerText.trim().length ?? 0) > 30);
+      try {
+        await page.waitForFunction(() => (document.getElementById('root')?.innerText.trim().length ?? 0) > 30);
+      } catch (error) {
+        const diagnostics = startupDiagnostics.length ? startupDiagnostics.join('\n') : 'No browser, request, or local HTTP errors were reported.';
+        throw new Error(`${module.name}: production entry did not render its root content. ${error.message}\n${diagnostics}`);
+      }
       // Allow initial effects, canvas setup, and a few animation frames to execute.
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       assert.deepEqual(errors, [], `${module.name}: runtime/local-asset errors`);
