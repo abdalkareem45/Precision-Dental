@@ -39,14 +39,21 @@ const { Content, LECTURES_META, LECTURE_ASSETS } = module.exports;
 const escapeText = (text) => renderToStaticMarkup(createElement('span', null, text)).slice(6, -7);
 
 for (const meta of LECTURES_META) {
-  test(`${meta.id}: content-only hero, objectives, scope and subpath-safe PDF`, () => {
+  test(`${meta.id}: branded hero, collapsed objectives and source-free content`, () => {
     const html = renderToStaticMarkup(createElement(Content, { lectureId: meta.id }));
     assert.ok(html.includes(`id="lec${meta.number}-title"`));
-    assert.ok(html.includes(escapeText(`Lecture ${meta.number}: ${meta.title}`)));
-    for (const text of [...meta.objectives, ...meta.summaryPoints, meta.limitationsNote]) {
+    assert.ok(html.includes(escapeText(meta.title)));
+    assert.ok(html.includes(`5TH-YEAR CURRICULUM • ORTHODONTICS • LECTURE ${String(meta.number).padStart(2, '0')}`));
+    for (const text of meta.objectives) {
       assert.ok(html.includes(escapeText(text)), text);
     }
-    assert.ok(html.includes(`href="${LECTURE_ASSETS.pdfs[meta.id]}"`));
+    assert.match(html, /<details\b/);
+    assert.doesNotMatch(html, /<details\b[^>]*\bopen(?:\s|=|>)/);
+    assert.doesNotMatch(html, /Summary &amp; Clinical Scope|Educational Use &amp; Limitations|Source PDF|href="[^"]+\.pdf/i);
+    assert.doesNotMatch(html, /Dr\.|Prof\. Dr\./);
+    for (const text of [...meta.summaryPoints, meta.limitationsNote]) {
+      assert.ok(!html.includes(escapeText(text)), text);
+    }
     assert.ok(!/<(?:header|footer|main)\b/.test(html));
     assert.ok(!html.includes('Brand Guideline'));
   });
@@ -89,7 +96,8 @@ test('lecture-6: dose figure is explicitly unverified in metadata and rendered U
   }
   const hero = renderToStaticMarkup(createElement(Content, { lectureId: meta.id }));
   const view = renderToStaticMarkup(createElement(module.exports.Lecture6View, { meta }));
-  for (const html of [hero, view]) {
+  assert.doesNotMatch(hero, /Summary &amp; Clinical Scope|Educational Use &amp; Limitations/);
+  for (const html of [view]) {
     assert.match(html, /[Ee]xposure varies by equipment and protocol/);
     assert.match(html, /unverified source figure/);
     assert.match(html, /value and units require faculty verification/);

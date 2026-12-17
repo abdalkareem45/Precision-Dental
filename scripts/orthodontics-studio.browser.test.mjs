@@ -25,7 +25,7 @@ async function studioLectures() {
 test('Orthodontics integrates every studio lecture in the unified curriculum with deployed source files but no PDF controls', { timeout: 600_000 }, async () => {
   const lectures = await studioLectures();
   assert.deepEqual(lectures.map(lecture => lecture.number), [
-    8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30,
+    8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
   ]);
   assert.equal(new Set(lectures.map(lecture => lecture.id)).size, lectures.length);
 
@@ -56,7 +56,7 @@ test('Orthodontics integrates every studio lecture in the unified curriculum wit
     await page.locator('[data-pd-open-drawer]').click();
     assert.equal(await page.locator('[data-pd-lecture-grid] > button').count(), 29);
     assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
-    assert.equal(await page.locator('[data-pd-lecture-grid] > button[data-pd-lecture-number="22"]').count(), 0);
+    assert.equal(await page.locator('[data-pd-lecture-grid] > button[data-pd-lecture-number="30"]').count(), 0);
     await page.locator('[data-pd-close-drawer]').click();
 
     async function chooseLecture(number) {
@@ -71,7 +71,24 @@ test('Orthodontics integrates every studio lecture in the unified curriculum wit
       await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
       assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 29`));
       assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
-      assert.equal(await page.title(), `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`);
+      assert.equal(await page.title(), `Lecture ${String(lecture.number).padStart(2, '0')}: ${lecture.title} | Precision Dental`);
+
+      const quiz = page.locator('[data-quiz-section]');
+      await quiz.getByRole('heading', { name: 'Clinical Concept Check', exact: true }).waitFor();
+      const assessmentLabel = quiz.locator('p').first();
+      assert.match(await assessmentLabel.innerText(), new RegExp(`^SELF-ASSESSMENT • LECTURE ${String(lecture.number).padStart(2, '0')} • 0/\\d+ ANSWERED$`));
+      assert.equal(await quiz.getByRole('button', { name: 'Reset Quiz' }).count(), 1);
+      assert.equal(await quiz.getByRole('button', { name: 'Check Answers' }).count(), 1);
+
+      if (lecture.number === 8) {
+        await quiz.locator('button[aria-pressed]').first().click();
+        assert.match(await assessmentLabel.innerText(), /^SELF-ASSESSMENT • LECTURE 08 • 1\/\d+ ANSWERED$/);
+        await quiz.getByRole('button', { name: 'Check Answers' }).click();
+        assert.equal(await quiz.getByRole('button', { name: 'Check Answers' }).count(), 0);
+        assert.match(await quiz.getByRole('status').innerText(), /Score:/);
+        await quiz.getByRole('button', { name: 'Reset Quiz' }).click();
+        assert.match(await assessmentLabel.innerText(), /^SELF-ASSESSMENT • LECTURE 08 • 0\/\d+ ANSWERED$/);
+      }
 
       assert.equal(await page.locator('#root a[href*=".pdf"]:visible').count(), 0, `Lecture ${lecture.number}: source PDF actions are hidden`);
       const pdfUrl = new URL(`${previewPrefix}${subjectDirectory}/assets/orthodontics-studio/${lecture.pdfFile}`, server.origin);
@@ -84,12 +101,21 @@ test('Orthodontics integrates every studio lecture in the unified curriculum wit
     }
 
     await page.goto(`${subjectUrl}#lecture-7`, { waitUntil: 'domcontentloaded' });
-    await page.getByRole('heading', { level: 2, name: 'Lecture 07: Orthodontic Study Models & Analyses', exact: true }).waitFor();
+    await page.getByRole('heading', { level: 2, name: 'Orthodontic Study Models & Analyses', exact: true }).waitFor();
     assert.match(await page.locator('[data-pd-open-drawer]').innerText(), /Lecture 07 of 29/);
 
     await page.goto(`${subjectUrl}#lecture-22`, { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-subject-lecture-directory]').waitFor();
-    assert.equal(await page.locator('.pd-shell-unavailable').count(), 0, 'Removed lecture hashes return to the directory');
+    await page.getByRole('heading', { level: 1, name: lectures.find(lecture => lecture.number === 22).title, exact: true }).waitFor();
+    assert.match(await page.locator('[data-pd-open-drawer]').innerText(), /Lecture 22 of 29/);
+
+    await page.goto(subjectUrl, { waitUntil: 'domcontentloaded' });
+    const directory = page.locator('[data-subject-lecture-directory="Orthodontics"]');
+    await directory.waitFor();
+    assert.equal(await directory.locator('[data-subject-lecture-card]').count(), 29);
+    assert.equal(await directory.locator('[data-subject-lecture-card]').last().getAttribute('data-lecture-number'), '29');
+    assert.equal(await directory.locator('[data-orthodontic-icon]').count(), 29);
+    assert.equal(await directory.locator('[data-subject-curriculum-overview]').count(), 1);
+    assert.match(await directory.innerText(), /All 29 lectures organized for craniofacial growth, cephalometrics, biomechanics, and clinical treatment planning/);
   } finally {
     await context.close();
     await browser.close();

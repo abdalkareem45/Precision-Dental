@@ -42,6 +42,8 @@ async function noMobileOverflow(page, label) {
       .filter(element => element.scrollWidth > element.clientWidth + 2)
       .map(element => ({
         element: element.id || element.tagName,
+        className: element.className,
+        heading: element.querySelector('h2, h3')?.textContent?.trim(),
         width: element.clientWidth,
         scrollWidth: element.scrollWidth,
       }));
@@ -89,7 +91,13 @@ async function exerciseQuiz(page, meta) {
   const questions = quiz.locator('fieldset');
   assert.ok(meta.quiz.length > 0);
   assert.equal(await questions.count(), meta.quiz.length);
-  await quiz.getByText(`0 of ${meta.quiz.length} answered`, { exact: true }).waitFor();
+  const progressLabel = answered => `SELF-ASSESSMENT • LECTURE ${String(meta.number).padStart(2, '0')} • ${answered}/${meta.quiz.length} ANSWERED`;
+  await quiz.getByText(progressLabel(0), { exact: true }).waitFor();
+  const firstOption = questions.first().getByRole('button').first();
+  assert.deepEqual(await firstOption.evaluate(button => ({ background: getComputedStyle(button).backgroundColor, color: getComputedStyle(button).color })), {
+    background: 'rgb(7, 20, 51)',
+    color: 'rgb(250, 248, 243)',
+  });
 
   // First-option answers exercise both correct and incorrect feedback. Compute
   // the expected score from source keys instead of assuming a perfect score.
@@ -100,7 +108,7 @@ async function exerciseQuiz(page, meta) {
     assert.ok(question.options.some(option => option.id === question.correctOptionId));
     await fieldset.getByRole('button').first().click();
   }
-  await quiz.getByText(`${meta.quiz.length} of ${meta.quiz.length} answered`, { exact: true }).waitFor();
+  await quiz.getByText(progressLabel(meta.quiz.length), { exact: true }).waitFor();
   await quiz.getByRole('button', { name: 'Check Answers', exact: true }).click();
   const correct = meta.quiz.filter(question => question.options[0].id === question.correctOptionId).length;
   const score = `Score: ${correct} / ${meta.quiz.length} (${Math.round(correct / meta.quiz.length * 100)}%)`;
@@ -113,7 +121,7 @@ async function exerciseQuiz(page, meta) {
   }
 
   await quiz.getByRole('button', { name: 'Reset Quiz', exact: true }).click();
-  await quiz.getByText(`0 of ${meta.quiz.length} answered`, { exact: true }).waitFor();
+  await quiz.getByText(progressLabel(0), { exact: true }).waitFor();
   assert.equal(await quiz.getByRole('status').count(), 0);
   assert.equal(await quiz.locator('button[aria-pressed="true"]').count(), 0);
   assert.equal(await questions.getByRole('button', { disabled: true }).count(), 0);
@@ -156,9 +164,8 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
       });
 
       async function ready(lecture) {
-        const heading = `Lecture ${String(lecture.number).padStart(2, '0')}: ${lecture.title}`;
-        const documentTitle = `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`;
-        await page.getByRole('heading', { level: 2, name: heading, exact: true }).waitFor();
+        const documentTitle = `Lecture ${String(lecture.number).padStart(2, '0')}: ${lecture.title} | Precision Dental`;
+        await page.getByRole('heading', { level: 2, name: lecture.title, exact: true }).waitFor();
         await page.locator(`#lec${lecture.number}-quiz`).waitFor();
         assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
         assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 29`));
@@ -178,7 +185,7 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
           if (index === 0) await ready(lecture);
           else await select(lecture);
           const meta = metadata.find(item => item.number === lecture.number);
-          const article = page.getByRole('article', { name: `Lecture ${String(lecture.number).padStart(2, '0')}: ${lecture.title}`, exact: true });
+          const article = page.getByRole('article', { name: lecture.title, exact: true });
           assert.equal(await article.count(), 1);
           assert.equal(meta.sandboxes.filter(item => item.kind === '3D Sandbox').length, 1);
           assert.equal(meta.sandboxes.filter(item => item.kind === '2D Sandbox').length, 4);
@@ -210,7 +217,7 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
           await exerciseControl(page, lecture.number);
           await exerciseQuiz(page, meta);
           // Jump controls must focus their section without replacing the lecture hash.
-          await jumps.getByRole('button', { name: /Knowledge Check$/ }).click();
+          await jumps.getByRole('button', { name: /Clinical Concept Check$/ }).click();
           assert.equal(await page.locator(`#lec${lecture.number}-quiz`).evaluate(element => element === document.activeElement), true);
           assert.equal(new URL(page.url()).hash, `#lecture-${lecture.number}`);
           if (viewport.width === 390) await noMobileOverflow(page, `Lecture ${lecture.number}`);
@@ -240,8 +247,12 @@ test('Orthodontics lectures 4–7 work on desktop and mobile under a repository 
           await frames(page);
         }
         await page.goto(`${subjectUrl}#lecture-22`, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => document.title.startsWith('Lecture 22:'));
+        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), /Lecture 22 of 29/);
+        assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
+        await page.goto(`${subjectUrl}#lecture-30`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('heading', { level: 1, name: 'Orthodontics', exact: true }).waitFor();
-        assert.equal(await page.locator('.pd-shell-unavailable').count(), 0, 'Removed Lecture 22 hashes return to the directory');
+        assert.equal(await page.locator('.pd-shell-unavailable').count(), 0, 'Unassigned Lecture 30 hash returns to the directory');
         assert.equal(await page.locator('[data-subject-lecture-card]').count(), 29);
         await page.locator('[data-pd-all-lectures]').click();
         await page.getByRole('heading', { level: 1, name: 'Orthodontics', exact: true }).waitFor();

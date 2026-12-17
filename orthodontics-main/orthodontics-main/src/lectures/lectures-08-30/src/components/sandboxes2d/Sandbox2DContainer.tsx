@@ -10,11 +10,13 @@ import { QuizSandbox2D } from './QuizSandbox2D';
 interface Sandbox2DContainerProps {
   config: Sandbox2DConfig;
   index: number;
+  lectureNumber: number;
 }
 
 export const Sandbox2DContainer: React.FC<Sandbox2DContainerProps> = ({
   config,
   index,
+  lectureNumber,
 }) => {
   const indexLabel = `#${index + 1}`;
   switch (config.kind) {
@@ -29,6 +31,6 @@ export const Sandbox2DContainer: React.FC<Sandbox2DContainerProps> = ({
     case 'compare':
       return <CompareSandbox2D config={config} indexLabel={indexLabel} />;
     case 'quiz':
-      return <QuizSandbox2D config={config} indexLabel={indexLabel} />;
+      return <QuizSandbox2D config={config} lectureNumber={lectureNumber} />;
   }
 };

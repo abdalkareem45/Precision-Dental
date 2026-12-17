@@ -138,7 +138,8 @@ test('specialty lecture shells render complete navigation and preserve key route
 
       if (specialty.name === 'Orthodontics') {
         await page.goto(`${server.origin}${previewPrefix}${specialty.directory}/index.html#lecture-22`);
-        await page.locator('[data-subject-lecture-directory]').waitFor();
+        await page.getByRole('heading', { level: 1, name: 'Treatment of Class I Malocclusion (Crowding, Spacing, Rotations & Bimaxillary)', exact: true }).waitFor();
+        assert.match(await page.locator('[data-pd-open-drawer]').innerText(), /Lecture 22 of 29/);
         assert.equal(await page.locator('.pd-shell-unavailable').count(), 0);
       }
 

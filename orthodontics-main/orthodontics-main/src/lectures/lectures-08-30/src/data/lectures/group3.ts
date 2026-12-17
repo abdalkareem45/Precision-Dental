@@ -391,8 +391,8 @@ export const LECTURES_GROUP_3: LectureDefinition[] = [
   // =========================================================================
   {
     id: 'lecture-23',
-    number: 23,
-    tabLabel: 'Lec 23 · Class I Tx',
+    number: 22,
+    tabLabel: 'Lec 22 · Class I Tx',
     title: 'Treatment of Class I Malocclusion (Crowding, Spacing, Rotations & Bimaxillary)',
     pdfFile: 'ortho__23__19b38231.pdf',
     pdfHeaderNote: 'Fifth Year Lec. No. 1 (Module Lec 23)',
@@ -587,8 +587,8 @@ export const LECTURES_GROUP_3: LectureDefinition[] = [
   // =========================================================================
   {
     id: 'lecture-24',
-    number: 24,
-    tabLabel: 'Lec 24 · Class III Tx',
+    number: 23,
+    tabLabel: 'Lec 23 · Class III Tx',
     title: 'Treatment of Class III Malocclusion',
     pdfFile: 'ortho__24__2bfd8882.pdf',
     pdfHeaderNote: 'Fifth Year Lec. No. 4 (Module Lec 24)',
@@ -808,8 +808,8 @@ export const LECTURES_GROUP_3: LectureDefinition[] = [
   // =========================================================================
   {
     id: 'lecture-25',
-    number: 25,
-    tabLabel: 'Lec 25 · Class II Div 1',
+    number: 24,
+    tabLabel: 'Lec 24 · Class II Div 1',
     title: 'Treatment of Class II Division 1 Malocclusion',
     pdfFile: 'ortho__25__83cea326.pdf',
     pdfHeaderNote: 'Fifth Year Lec. No. 2 (Module Lec 25)',

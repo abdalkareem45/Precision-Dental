@@ -48,7 +48,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             <linearGradient id="blueGradient" x1="0%" y1="100%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#0B1F4D" />
               <stop offset="50%" stopColor="#1B3A8C" />
-              <stop offset="100%" stopColor="#2563EB" />
+              <stop offset="100%" stopColor="#1B3A8C" />
             </linearGradient>
             <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
               <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#C9A24B" floodOpacity="0.4" />
@@ -108,7 +108,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
               inverted ? 'text-slate-300' : 'text-slate-500'
             }`}
           >
-            Department of Orthodontics · Precision Dental Academy
+            5th-Year Dental Curriculum
           </span>
         )}
       </div>

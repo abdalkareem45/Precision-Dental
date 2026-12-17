@@ -63,7 +63,7 @@ export default function App() {
   useEffect(() => {
     const lecture = allAdditionalLectures.find(item => item.id === activeTab);
     document.title = lecture
-      ? `Lecture ${lecture.number}: ${lecture.title} | Precision Dental`
+      ? `Lecture ${String(lecture.number).padStart(2, '0')}: ${lecture.title} | Precision Dental`
       : 'Orthodontics | Precision Dental';
   }, [activeTab]);
 
@@ -110,7 +110,7 @@ export default function App() {
   }, [activeTab, selectedCourseNumber]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#102563] text-slate-100 selection:bg-[#C9A24B]/40 selection:text-white overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-[#0B1F4D] text-slate-100 selection:bg-[#C9A24B]/40 selection:text-white overflow-x-hidden">
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-8">
         {activeTab === 'overview' && createLectureDirectory(
@@ -160,36 +160,26 @@ export default function App() {
         )}
       </main>
 
-      {/* Institutional Brand Footer */}
-      <footer className="mt-16 bg-[#071330]/95 backdrop-blur-xl text-white border-t border-[#C9A24B]/30">
+      {/* Global Curriculum Footer */}
+      <footer className="mt-16 bg-[#071433]/95 backdrop-blur-xl text-white border-t border-[#C9A24B]/30">
         <div className="h-1 bg-linear-to-r from-[#1B3A8C] via-[#C9A24B] to-[#1B3A8C]" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <BrandLogo size="md" inverted={true} />
 
-            <div className="flex flex-col items-center md:items-end text-center md:text-right gap-1 text-xs text-slate-300">
+            <div className="flex flex-col items-center md:items-end text-center md:text-right gap-1 text-xs text-[#E6E8EC]">
               <span className="font-bold text-white">
-                Department of Orthodontics · Precision Dental Academy
+                Precision Dental — 5th-Year Curriculum • Orthodontics (29 Lectures)
               </span>
-              <span>Unified 29-lecture curriculum</span>
-              <span className="font-arabic text-[#DFC17B] text-sm mt-0.5">
-                دقة الأسنان · تعليم تفاعلي ثلاثي الأبعاد
+              <span className="max-w-xl leading-relaxed">
+                For educational purposes only. Clinical decisions require professional assessment and current clinical guidance.
               </span>
             </div>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
-            <p>
-              © 2026 Precision Dental Orthodontics Academy. All educational rights reserved.
-            </p>
-            <div className="flex items-center gap-4">
-              <span>WCAG AA Accessible</span>
-              <span>·</span>
-              <span>WebGL 3D Accelerated</span>
-              <span>·</span>
-              <span>Fully Responsive (Tablet & Desktop)</span>
-            </div>
+          <div className="mt-8 pt-6 border-t border-white/10 text-center text-[11px] text-slate-400">
+            <p>Precision Dental • 5th-Year Dental Curriculum</p>
           </div>
         </div>
       </footer>

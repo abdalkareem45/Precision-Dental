@@ -22,6 +22,9 @@ export function SandboxShell({
   headerRight,
   children,
 }: SandboxShellProps) {
+  const clinicalTitle = title.replace(/\b(?:2D|3D)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+  const clinicalInstruction = instruction.replace(/\b(?:2D|3D)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+
   return (
     <section
       id={id}
@@ -31,14 +34,14 @@ export function SandboxShell({
       <div className="px-5 py-4 sm:px-6 border-b border-[#E6E8EC] flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-wide text-[#8A691B] mb-1">
-            {kind}
+            {kind === '3D Sandbox' ? 'CLINICAL MODEL' : 'CLINICAL LAB'}
             <span aria-hidden="true" className="mx-1.5 text-[#CBD5E1]">
               ·
             </span>
-            <span className="text-[#475569] font-medium">{instruction}</span>
+            <span className="text-[#475569] font-medium">{clinicalInstruction}</span>
           </p>
           <h3 id={`${id}-heading`} className="text-lg sm:text-xl font-bold text-[#0B1F4D] leading-snug">
-            {title}
+            {clinicalTitle}
           </h3>
         </div>
         <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">

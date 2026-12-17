@@ -6,8 +6,8 @@ export const LECTURES_GROUP_4: LectureDefinition[] = [
   // =========================================================================
   {
     id: 'lecture-26',
-    number: 26,
-    tabLabel: 'Lec 26 · Class II Div 2',
+    number: 25,
+    tabLabel: 'Lec 25 · Class II Div 2',
     title: 'Treatment of Class II Division 2 Malocclusion',
     pdfFile: 'ortho__26__0af06ba3.pdf',
     pdfHeaderNote: 'Fifth Year Lecture No. 3',
@@ -275,8 +275,8 @@ export const LECTURES_GROUP_4: LectureDefinition[] = [
   // =========================================================================
   {
     id: 'lecture-27',
-    number: 27,
-    tabLabel: 'Lec 27 · Adult & Perio',
+    number: 26,
+    tabLabel: 'Lec 26 · Adult & Perio',
     title: 'Treatment of Adult & Periodontal Orthodontic Problems',
     pdfFile: 'ortho_lec_26__27___a70ac0c0.pdf',
     pdfHeaderNote: 'Lecture 26 (Adult & Periodontal Unit)',
@@ -535,8 +535,8 @@ export const LECTURES_GROUP_4: LectureDefinition[] = [
   // =========================================================================
   {
     id: 'lecture-28',
-    number: 28,
-    tabLabel: 'Lec 28 · Orthognathic',
+    number: 27,
+    tabLabel: 'Lec 27 · Orthognathic',
     title: 'Orthognathic Surgery: Planning, Osteotomies & Timing',
     pdfFile: 'ortho__28__ebaab0e0.pdf',
     pdfHeaderNote: 'Year 5 Orthognathic Surgery Lecture',
@@ -782,8 +782,8 @@ export const LECTURES_GROUP_4: LectureDefinition[] = [
   // =========================================================================
   {
     id: 'lecture-29',
-    number: 29,
-    tabLabel: 'Lec 29 · Digital Ortho',
+    number: 28,
+    tabLabel: 'Lec 28 · Digital Ortho',
     title: 'Digital Orthodontics: IOS, Clear Aligners & CAD/CAM Brackets',
     pdfFile: 'ortho_28__29__e1e8e360.pdf',
     pdfHeaderNote: 'Lecture 28 (Digital Orthodontics)',
@@ -1000,8 +1000,8 @@ export const LECTURES_GROUP_4: LectureDefinition[] = [
   // =========================================================================
   {
     id: 'lecture-30',
-    number: 30,
-    tabLabel: 'Lec 30 · Ectopic Canine',
+    number: 29,
+    tabLabel: 'Lec 29 · Ectopic Canine',
     title: 'Aberrant Position of the Maxillary Canine: Localization & Management',
     pdfFile: 'ortho_lec_21__30__5f0d7512.pdf',
     pdfHeaderNote: 'Lecture 21 (Impacted / Ectopic Canine)',

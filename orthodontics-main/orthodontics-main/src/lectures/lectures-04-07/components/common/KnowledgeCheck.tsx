@@ -33,25 +33,22 @@ export function KnowledgeCheck({ id, lectureNumber, questions }: KnowledgeCheckP
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="bg-white border border-[#E6E8EC] rounded-xl overflow-hidden scroll-mt-24"
+      className="bg-[#0B1F4D] border border-[rgba(230,232,236,0.16)] rounded-xl overflow-hidden scroll-mt-24"
     >
-      <div className="px-5 py-4 sm:px-6 border-b border-[#E6E8EC] flex flex-wrap items-center justify-between gap-4">
+      <div className="px-5 py-4 sm:px-6 border-b border-[rgba(230,232,236,0.16)] flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-[#8A691B] mb-1">
-            Self-Assessment · Lecture {lectureNumber}
+          <p className="text-[13px] font-bold tracking-[0.1em] text-[#C9A24B] mb-1">
+            SELF-ASSESSMENT • LECTURE {String(lectureNumber).padStart(2, '0')} • {answeredCount}/{questions.length} ANSWERED
           </p>
-          <h3 id={`${id}-title`} className="text-lg sm:text-xl font-bold text-[#0B1F4D]">
-            Clinical Knowledge Check
+          <h3 id={`${id}-title`} className="text-lg sm:text-xl font-bold text-[#FAF8F3]">
+            Clinical Concept Check
           </h3>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs font-medium text-[#475569] tabular-nums">
-            {answeredCount} of {questions.length} answered
-          </span>
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0B1F4D] bg-[#FAF8F3] border border-[#E6E8EC] rounded-lg hover:border-[#1B3A8C] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-[14px] font-semibold text-[#FAF8F3] bg-[#071433] border border-[rgba(230,232,236,0.22)] rounded-lg hover:border-[#1B3A8C] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Reset Quiz</span>
@@ -66,9 +63,9 @@ export function KnowledgeCheck({ id, lectureNumber, questions }: KnowledgeCheckP
           const isCorrect = chosenId === q.correctOptionId;
 
           return (
-            <fieldset key={q.id} className="pb-6 border-b border-[#E6E8EC] last:border-b-0 last:pb-0">
-              <legend className="text-sm sm:text-base font-semibold text-[#0B1F4D] mb-3">
-                <span className="font-mono text-[#1B3A8C] mr-2">0{idx + 1}.</span>
+            <fieldset key={q.id} className="pb-6 border-b border-[rgba(230,232,236,0.16)] last:border-b-0 last:pb-0">
+              <legend className="text-sm sm:text-base font-semibold text-[#FAF8F3] mb-3">
+                <span className="font-mono text-[#C9A24B] mr-2">0{idx + 1}.</span>
                 {q.prompt}
               </legend>
 
@@ -78,13 +75,15 @@ export function KnowledgeCheck({ id, lectureNumber, questions }: KnowledgeCheckP
                   const isThisCorrect = opt.id === q.correctOptionId;
 
                   let styleClass =
-                    'bg-[#FAF8F3] border-[#E6E8EC] text-[#0B1F4D] hover:border-[#1B3A8C]';
+                    'bg-[#071433] border-[rgba(230,232,236,0.22)] text-[#FAF8F3] hover:border-[#1B3A8C]';
                   if (!submitted && isThisSelected) {
-                    styleClass = 'bg-[#1B3A8C] border-[#1B3A8C] text-white';
+                    styleClass = 'bg-[#C9A24B] border-[#C9A24B] text-[#0B1F4D] font-bold';
+                  } else if (submitted && isThisSelected && isThisCorrect) {
+                    styleClass = 'bg-[#C9A24B] border-[#C9A24B] text-[#0B1F4D] font-bold';
                   } else if (submitted && isThisCorrect) {
-                    styleClass = 'bg-emerald-50 border-emerald-600 text-emerald-950';
-                  } else if (submitted && isThisSelected && !isThisCorrect) {
-                    styleClass = 'bg-rose-50 border-rose-600 text-rose-950';
+                    styleClass = 'bg-[#071433] border-[#C9A24B] text-[#FAF8F3]';
+                  } else if (submitted && isThisSelected) {
+                    styleClass = 'bg-[#D97757] border-[#D97757] text-[#0B1F4D] font-bold';
                   }
 
                   return (
@@ -94,9 +93,9 @@ export function KnowledgeCheck({ id, lectureNumber, questions }: KnowledgeCheckP
                       disabled={submitted}
                       aria-pressed={isThisSelected}
                       onClick={() => handleSelect(q.id, opt.id)}
-                      className={`text-left px-4 py-3 rounded-lg border text-sm font-medium transition-colors flex items-start gap-2.5 cursor-pointer disabled:cursor-default ${styleClass}`}
+                      className={`text-left px-4 py-3 rounded-lg border text-[14px] font-medium transition-colors flex items-start gap-2.5 cursor-pointer disabled:cursor-default ${styleClass}`}
                     >
-                      <span className="font-mono text-xs uppercase mt-0.5 shrink-0 opacity-80">
+                      <span className="font-mono text-[13px] uppercase mt-0.5 shrink-0 text-[#C9A24B]">
                         {opt.id}.
                       </span>
                       <span className="flex-1 leading-snug">{opt.text}</span>
@@ -113,12 +112,12 @@ export function KnowledgeCheck({ id, lectureNumber, questions }: KnowledgeCheckP
 
               {submitted && (
                 <div
-                  className={`mt-3 rounded-lg p-3 text-xs sm:text-sm leading-relaxed border ${
+                  className={`mt-3 rounded-lg p-3 text-[13px] leading-relaxed border ${
                     !isAnswered
-                      ? 'bg-amber-50 border-amber-300 text-amber-950'
+                      ? 'bg-[#071433] border-[rgba(201,162,75,0.4)] text-[#FAF8F3]'
                       : isCorrect
-                        ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
-                        : 'bg-rose-50/70 border-rose-200 text-rose-950'
+                        ? 'bg-[#071433] border-[rgba(201,162,75,0.4)] text-[#FAF8F3]'
+                        : 'bg-[#071433] border-[rgba(217,119,87,0.48)] text-[#FAF8F3]'
                   }`}
                 >
                   <span className="font-bold mr-1.5">
@@ -136,16 +135,16 @@ export function KnowledgeCheck({ id, lectureNumber, questions }: KnowledgeCheckP
             <button
               type="button"
               onClick={() => setSubmitted(true)}
-              className="px-5 py-2.5 text-sm font-semibold text-white bg-[#1B3A8C] hover:bg-[#0B1F4D] rounded-lg transition-colors cursor-pointer"
+              className="px-5 py-2.5 text-[14px] font-bold text-[#0B1F4D] bg-[#C9A24B] hover:bg-[#D9B664] rounded-lg transition-colors cursor-pointer"
             >
               Check Answers
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-4" role="status" aria-live="polite">
-              <p className="text-sm font-bold text-[#0B1F4D] tabular-nums">
+              <p className="text-sm font-bold text-[#C9A24B] tabular-nums">
                 Score: {correctCount} / {questions.length} ({percentage}%)
               </p>
-              <span className="text-xs text-[#475569]">
+              <span className="text-[13px] text-[#E6E8EC]">
                 Practice self-check only — does not establish clinical competence.
               </span>
             </div>

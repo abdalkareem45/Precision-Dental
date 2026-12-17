@@ -38,7 +38,9 @@ export const LectureView: React.FC<LectureViewProps> = ({
           <h1 className="mt-2.5 text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[#FAF8F3]">
             {lecture.title}
           </h1>
-          <p className="mt-2 text-sm text-[#E6E8EC] leading-relaxed">{lecture.summary}</p>
+          <p className="mt-2 text-sm text-[#E6E8EC] leading-relaxed">
+            {lecture.keyConcepts[0]?.summary ?? lecture.moduleLabel}
+          </p>
         </div>
 
         {/* Learning Objectives + Visual Key Concepts */}
@@ -153,11 +155,19 @@ export const LectureView: React.FC<LectureViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {lecture.sandboxes2D.map((sb, idx) => (
-            <Sandbox2DContainer key={sb.id} config={sb} index={idx} />
-          ))}
+          {lecture.sandboxes2D
+            .filter((sb) => sb.kind !== 'quiz')
+            .map((sb, idx) => (
+              <Sandbox2DContainer key={sb.id} config={sb} index={idx} lectureNumber={lecture.number} />
+            ))}
         </div>
       </section>
+
+      {lecture.sandboxes2D
+        .filter((sb) => sb.kind === 'quiz')
+        .map((quiz) => (
+          <Sandbox2DContainer key={quiz.id} config={quiz} index={0} lectureNumber={lecture.number} />
+        ))}
 
       <footer className="mx-auto w-full max-w-[1200px] border-t border-[#E6E8EC]/16 bg-[#0B1F4D] p-4 flex flex-wrap items-center justify-between gap-3">
           {prevLecture ? (

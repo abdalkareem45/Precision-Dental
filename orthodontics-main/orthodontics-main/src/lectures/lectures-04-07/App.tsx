@@ -1,6 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { LECTURES_META } from './data/lecturesMeta';
-import { LECTURE_ASSETS } from './data/assets';
 import type { LectureId } from './types/lecture';
 import './content.css';
 
@@ -26,7 +25,7 @@ function LectureContent({ lectureId }: OrthodonticsLectureContentProps) {
   const rootRef = useRef<HTMLElement>(null);
   const pendingJumpRef = useRef<string | null>(null);
   const titleId = `lec${activeLecture.number}-title`;
-  const summaryId = `lec${activeLecture.number}-summary`;
+  const lectureLabel = String(activeLecture.number).padStart(2, '0');
 
   const scrollToSection = useCallback((sectionId: string) => {
     const section = rootRef.current?.querySelector<HTMLElement>(`#${sectionId}`);
@@ -51,60 +50,48 @@ function LectureContent({ lectureId }: OrthodonticsLectureContentProps) {
     <article
       ref={rootRef}
       aria-labelledby={titleId}
-      className="ortho-04-07 w-full max-w-305 mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 bg-[#FAF8F3] text-[#0B1F4D]"
+      className="ortho-04-07 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 bg-[#0B1F4D] text-[#FAF8F3]"
     >
-      <section aria-labelledby={titleId} className="bg-white border border-[#E6E8EC] rounded-xl p-5 sm:p-7">
+      <section aria-labelledby={titleId} className="bg-[#0B1F4D] border border-[rgba(230,232,236,0.16)] rounded-xl p-5 sm:p-7">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <p className="text-xs font-semibold text-[#8A691B]">
-              <span>{activeLecture.sourceLabel}</span>
-              <span aria-hidden="true" className="mx-2 text-[#CBD5E1]">·</span>
-              <span className="text-[#1B3A8C]">1 3D Sandbox + 4 2D Sandboxes</span>
-            </p>
-            <h2 id={titleId} className="text-2xl sm:text-3xl font-extrabold text-[#0B1F4D] tracking-tight text-balance">
-              Lecture {activeLecture.number}: {activeLecture.title}
+            <p className="m-0 text-xs font-bold tracking-[0.12em] text-[#C9A24B]">5TH-YEAR CURRICULUM • ORTHODONTICS • LECTURE {lectureLabel}</p>
+            <h2 id={titleId} className="text-2xl sm:text-3xl font-extrabold text-[#FAF8F3] tracking-tight text-balance">
+              {activeLecture.title}
             </h2>
-            <p className="text-sm sm:text-base text-[#334155] leading-relaxed">{activeLecture.subtitle}</p>
-            <a
-              href={LECTURE_ASSETS.pdfs[lectureId]}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex text-sm font-semibold text-[#1B3A8C] underline underline-offset-4"
-            >
-              Lecture {activeLecture.number} source notes (PDF, opens in a new tab)
-            </a>
+            <p className="text-sm sm:text-base text-[#E6E8EC] leading-relaxed">{activeLecture.subtitle}</p>
           </div>
-          <div className="lg:w-107.5 bg-[#FAF8F3] border border-[#E6E8EC] rounded-xl p-4">
-            <h3 className="text-xs font-bold text-[#0B1F4D] tracking-wide mb-2.5">Learning Objectives</h3>
+          <details className="w-full lg:max-w-[380px] bg-[#071433] border border-[rgba(230,232,236,0.16)] rounded-xl p-4">
+            <summary className="cursor-pointer text-sm font-bold text-[#C9A24B]">Learning Objectives v</summary>
             <ul className="space-y-2">
               {activeLecture.objectives.map((objective, index) => (
-                <li key={objective} className="flex items-start gap-2.5 text-xs text-[#334155] leading-relaxed">
-                  <span className="font-mono font-bold text-[#1B3A8C] shrink-0">0{index + 1}.</span>
+                <li key={objective} className="flex items-start gap-2.5 text-sm text-[#E6E8EC] leading-relaxed">
+                  <span className="font-mono font-bold text-[#C9A24B] shrink-0">{String(index + 1).padStart(2, '0')}.</span>
                   <span>{objective}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         </div>
-        <nav aria-label={`Lecture ${activeLecture.number} module navigation`} className="mt-6 pt-4 border-t border-[#E6E8EC] flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-[#64748B] mr-1">Jump to module:</span>
+        <nav aria-label={`Lecture ${lectureLabel} module navigation`} className="mt-6 pt-4 border-t border-[#E6E8EC] flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-[#E6E8EC] mr-1">Jump to module:</span>
           {activeLecture.sandboxes.map((sandbox) => (
             <button
               key={sandbox.id}
               type="button"
               onClick={() => scrollToSection(sandbox.id)}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#FAF8F3] border border-[#E6E8EC] text-[#0B1F4D] hover:border-[#1B3A8C] hover:text-[#1B3A8C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-w-0 max-w-full px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#071433] border border-[rgba(230,232,236,0.22)] text-[#FAF8F3] hover:border-[#1B3A8C] hover:bg-[#1B3A8C] transition-colors cursor-pointer"
             >
-              <span className="text-[#8A691B] mr-1.5">{sandbox.kind === '3D Sandbox' ? '3D' : sandbox.kind === '2D Sandbox' ? '2D' : 'Quiz'}</span>
-              {sandbox.label}
+              <span className="text-[#C9A24B] mr-1.5">{sandbox.kind === '3D Sandbox' ? 'CLINICAL MODEL' : sandbox.kind === '2D Sandbox' ? 'CLINICAL LAB' : 'SELF-ASSESSMENT'}</span>
+              {sandbox.kind === 'Knowledge Check' ? 'Clinical Concept Check' : sandbox.label.replace(/\b(?:2D|3D)\b/gi, '').replace(/\s{2,}/g, ' ').trim()}
             </button>
           ))}
         </nav>
       </section>
 
       <Suspense fallback={
-        <div role="status" className="bg-white border border-[#E6E8EC] rounded-xl p-8 text-center text-sm font-medium text-[#475569]">
-          Loading interactive 3D and 2D sandboxes for Lecture {activeLecture.number}…
+        <div role="status" className="bg-[#071433] border border-[rgba(230,232,236,0.16)] rounded-xl p-8 text-center text-sm font-medium text-[#E6E8EC]">
+          Loading clinical topics and case labs for Lecture {lectureLabel}…
         </div>
       }>
         <ReadyContent onReady={onReady}>
@@ -112,23 +99,6 @@ function LectureContent({ lectureId }: OrthodonticsLectureContentProps) {
         </ReadyContent>
       </Suspense>
 
-      <section aria-labelledby={summaryId} className="bg-white border border-[#E6E8EC] rounded-xl p-5 sm:p-6 space-y-4">
-        <h3 id={summaryId} className="text-base sm:text-lg font-bold text-[#0B1F4D]">
-          Lecture {activeLecture.number} Summary &amp; Clinical Scope
-        </h3>
-        <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {activeLecture.summaryPoints.map((point, index) => (
-            <li key={point} className="p-3.5 rounded-lg bg-[#FAF8F3] border border-[#E6E8EC] text-xs sm:text-sm text-[#334155] leading-relaxed flex items-start gap-2.5">
-              <span className="font-mono font-bold text-[#C9A24B] shrink-0">0{index + 1}</span>
-              <span>{point}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="text-xs text-[#475569] leading-relaxed pt-2 border-t border-[#E6E8EC]">
-          <strong className="text-[#0B1F4D]">Educational Use &amp; Limitations:</strong>{' '}
-          {activeLecture.limitationsNote}
-        </p>
-      </section>
     </article>
   );
 }

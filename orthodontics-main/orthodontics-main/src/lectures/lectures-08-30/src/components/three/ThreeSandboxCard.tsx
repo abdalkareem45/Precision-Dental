@@ -103,7 +103,7 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.style.display = 'block';
-    canvas.setAttribute('aria-label', `${config.title} interactive 3D simulation`);
+    canvas.setAttribute('aria-label', `Clinical anatomy model: ${clinicalTitle || 'interactive model'}`);
     container.innerHTML = '';
     container.appendChild(canvas);
 
@@ -364,7 +364,7 @@ export const ThreeSandboxCard: React.FC<ThreeSandboxCardProps> = ({
               onClick={() => setDockOpen((o) => !o)}
               className="p-1.5 rounded text-[#0B1F4D] dark:text-[#FAF8F3] hover:bg-[#1B3A8C]/10 cursor-pointer shrink-0"
               aria-expanded={dockOpen}
-              aria-label={dockOpen ? 'Collapse 3D controls' : 'Expand 3D controls'}
+               aria-label={dockOpen ? 'Collapse interactive controls' : 'Expand interactive controls'}
             >
               {dockOpen ? (
                 <ChevronDown className="w-4 h-4" />
