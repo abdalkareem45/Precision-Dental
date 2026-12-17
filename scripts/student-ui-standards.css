@@ -833,8 +833,8 @@ body[data-pd-subject="orthodontics"] #root .model-card-controls {
   }
 }
 
-#root .pd-app[data-pd-subject="preventive-dentistry"] main button:not(:disabled):not([data-pd-primary-action]):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]):not([aria-expanded="true"]):not([aria-current="page"]):not([aria-current="step"]):not([data-selected="true"]):not([data-state="active"]):not([data-state="open"]):not(.active):not(.is-active):not(.selected):not(.is-selected):not([class*="bg-[#C9A24B"]):not([class*="bg-gold"]) {
-  border: 1px solid rgba(230, 232, 236, 0.22) !important;
+#root .pd-app[data-pd-subject="preventive-dentistry"] main button:not(:disabled):not(:hover):not(:focus-visible):not([data-pd-primary-action]):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]):not([aria-expanded="true"]):not([aria-current="page"]):not([aria-current="step"]):not([data-selected="true"]):not([data-state="active"]):not([data-state="open"]):not(.active):not(.is-active):not(.selected):not(.is-selected):not([class*="bg-[#C9A24B"]):not([class*="bg-gold"]) {
+  border-color: rgba(230, 232, 236, 0.22) !important;
   background-color: #071433 !important;
   color: #FAF8F3 !important;
   font-size: max(13px, 0.8125rem) !important;
