@@ -145,9 +145,9 @@ export const Lec1Exam: React.FC = () => {
       {/* Tab 2: Extraoral & Physical Signs */}
       {true && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {/* Hands Diagnostic Explorer */}
-            <div className="bg-white rounded-2xl p-5 border border-[#C9A24B]/30 shadow-sm md:col-span-2">
+            <div className="bg-white rounded-2xl p-5 border border-[#C9A24B]/30 shadow-sm md:col-span-8">
               <h3 className="text-base font-extrabold text-[#0B1F4D] mb-2 flex items-center gap-2">
                 <Stethoscope className="w-5 h-5 text-[#1B3A8C]" />
                 Interactive Hand &amp; Finger Signs (Lec 1 Page 5):
@@ -209,7 +209,7 @@ export const Lec1Exam: React.FC = () => {
             </div>
 
             {/* Lip Competency Tool */}
-            <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm flex flex-col justify-between md:col-span-4">
               <div>
                 <h3 className="text-sm font-extrabold text-[#0B1F4D] mb-2">
                   Lip Competence Evaluation (Lec 1 p.6)

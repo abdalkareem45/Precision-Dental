@@ -24,7 +24,15 @@ async function visibleGridColumns(page) {
         if (rect.width <= 0 || rect.height <= 0) return null;
         const cards = [...grid.children].map(child => child.getBoundingClientRect()).filter(card => card.width > 0 && card.height > 0);
         const rows = new Set(cards.map(card => Math.round(card.top)));
-        return { display: style.display, columns: rows.size ? Math.ceil(cards.length / rows.size) : 0 };
+        return {
+          display: style.display,
+          columns: rows.size ? Math.ceil(cards.length / rows.size) : 0,
+          className: grid.className,
+          layout: grid.dataset.pdGridLayout ?? null,
+          childCount: cards.length,
+          template: style.gridTemplateColumns,
+          preview: grid.innerText.trim().slice(0, 80),
+        };
       }).filter(Boolean));
   });
 }
