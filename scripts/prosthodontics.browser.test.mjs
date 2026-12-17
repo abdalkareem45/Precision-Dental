@@ -208,7 +208,7 @@ async function twoD(page, lecture, data, fresh = true) {
   const stage = scene(page, 3);
   const panel = stage.locator(':scope > div').filter({ has: page.getByRole('heading', { name: 'Explore Landmarks, Prosthesis Designs, Workflows & Diagnostics', exact: true }) });
   const anatomyTab = panel.getByRole('button', { name: new RegExp(`^${escape(tabs[0])}`) });
-  await waitForStableBox(page, anatomyTab);
+  await anatomyTab.waitFor({ state: 'visible' });
   await anatomyTab.click();
   const anatomy = lecture.sandbox2DAnatomy;
   const diagram = panel.getByRole('img', { name: anatomy.title, exact: true });
