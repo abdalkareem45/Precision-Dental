@@ -61,7 +61,7 @@ test('standalone Periodontics mechanics page uses local production styles', { ti
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'warning') errors.push(message.text()); });
   try {
-    await page.goto(`${server.origin}${previewPrefix}perio-1-2-3-4-5-6-7-8--main/periodontics-mechanics.html`);
+    await page.goto(`${server.origin}${previewPrefix}perio-1-2-3-4-5-6-7-8--main/periodontics-mechanics.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: /Periodontics by Kareem/ }).waitFor();
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(6, 10, 18)');
     assert.deepEqual(errors, []);
@@ -153,7 +153,7 @@ test('Oral Surgery exposes its foundations and seven studio modules in the 22-le
   assert.ok(module, 'Oral Surgery must remain in the subject map');
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(`${server.origin}${previewPrefix}${module.directory}/index.html`);
+    await page.goto(`${server.origin}${previewPrefix}${module.directory}/index.html`, { waitUntil: 'domcontentloaded' });
     await page.locator('#precision-dental-lecture-shell').waitFor();
     assert.equal(await page.locator('[data-subject-lecture-card]').count(), 22);
     assert.match(await page.locator('[data-pd-position]').innerText(), /22 lectures/);
