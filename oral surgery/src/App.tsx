@@ -1,4 +1,4 @@
-import { createElement, lazy, Suspense, useEffect, useState } from 'react';
+import { createElement, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import LegacyApp from './LegacyApp';
 import { LECTURES_META as INTERACTIVE_LECTURES } from './data/lecturesMeta';
 import { LECTURES_DATA as ORAL_SURGERY_LECTURES } from './oral-surgery-10-16/data/lecturesData';
@@ -20,31 +20,33 @@ function initialCollection(): Collection {
   return /^#lecture-[1-7]$/.test(hash) ? 'studio' : 'foundations';
 }
 
-const shellLectures = [
-  { id: 'oral-surgery-1', target: 'foundation-1', href: '#foundation-1', number: 1, title: 'Facial Fractures & ATLS' },
-  { id: 'oral-surgery-2', target: 'foundation-2', href: '#foundation-2', number: 2, title: 'Fractures of the Mandible' },
-  ...INTERACTIVE_LECTURES.map((lecture, index) => ({
-    id: `oral-surgery-${index + 3}`,
-    target: `studio-${lecture.id}`,
-    href: `#lecture-${index + 1}`,
-    number: index + 3,
-    title: lecture.title,
-  })),
-  ...ORAL_SURGERY_LECTURES.map(lecture => ({
-    id: `oral-surgery-${lecture.number}`,
-    target: lecture.id,
-    href: `#lecture-${lecture.number}`,
-    number: lecture.number,
-    title: lecture.title,
-  })),
-  ...OMFS_LECTURES.map(lecture => ({
-    id: `oral-surgery-${lecture.number}`,
-    target: lecture.id,
-    href: `#lecture-${lecture.number}`,
-    number: lecture.number,
-    title: lecture.title,
-  })),
-].sort((a, b) => a.number - b.number);
+function buildShellLectures() {
+  return [
+    { id: 'oral-surgery-1', target: 'foundation-1', href: '#foundation-1', number: 1, title: 'Facial Fractures & ATLS' },
+    { id: 'oral-surgery-2', target: 'foundation-2', href: '#foundation-2', number: 2, title: 'Fractures of the Mandible' },
+    ...INTERACTIVE_LECTURES.map((lecture, index) => ({
+      id: `oral-surgery-${index + 3}`,
+      target: `studio-${lecture.id}`,
+      href: `#lecture-${index + 1}`,
+      number: index + 3,
+      title: lecture.title,
+    })),
+    ...ORAL_SURGERY_LECTURES.map(lecture => ({
+      id: `oral-surgery-${lecture.number}`,
+      target: lecture.id,
+      href: `#lecture-${lecture.number}`,
+      number: lecture.number,
+      title: lecture.title,
+    })),
+    ...OMFS_LECTURES.map(lecture => ({
+      id: `oral-surgery-${lecture.number}`,
+      target: lecture.id,
+      href: `#lecture-${lecture.number}`,
+      number: lecture.number,
+      title: lecture.title,
+    })),
+  ].sort((a, b) => a.number - b.number);
+}
 
 function initialGlobalLecture() {
   const foundation = window.location.hash.match(/^#foundation-([12])$/)?.[1];
@@ -56,6 +58,7 @@ function initialGlobalLecture() {
 }
 
 export default function App() {
+  const shellLectures = useMemo(buildShellLectures, []);
   const [collection, setCollection] = useState<Collection>(initialCollection);
   const [activeLectureNumber, setActiveLectureNumber] = useState(initialGlobalLecture);
   const [foundationLecture, setFoundationLecture] = useState(() => initialGlobalLecture() === 2 ? 'lec2' : 'lec1');
