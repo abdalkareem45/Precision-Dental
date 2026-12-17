@@ -130,6 +130,16 @@ test('each subject has a branded landing page linking to its production app', as
   }
 });
 
+test('Preventive Dentistry source and production titles use clinical curriculum terminology', async () => {
+  const expectedTitle = '<title>Preventive Dentistry — 5th-Year Curriculum | Precision Dental</title>';
+  const sourceHtml = await readFile(path.join(root, 'prevention-1-9--main/prevention-1-9--main/index.html'), 'utf8');
+  const productionHtml = await readFile(path.join(root, '_site/prevention-main/index.html'), 'utf8');
+  for (const html of [sourceHtml, productionHtml]) {
+    assert.ok(html.includes(expectedTitle));
+    assert.doesNotMatch(html, /<title>[^<]*\b(?:2D|3D)\b[^<]*<\/title>/i);
+  }
+});
+
 test('production artifact contains every module and no source/dependency archives', async () => {
   const site = path.join(root, '_site');
   assert.ok(existsSync(path.join(site, '.nojekyll')), 'Run the complete build first');

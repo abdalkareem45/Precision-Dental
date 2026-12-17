@@ -85,7 +85,17 @@ jobs:
 
       # Software-rendered WebGL suites share the runner CPU; keep each browser file serialized.
       - name: Test Endodontics lecture workspace
-        run: node --test --test-concurrency=1 scripts/endodontics.browser.test.mjs
+        run: |
+          set +e
+          node --test --test-concurrency=1 scripts/endodontics.browser.test.mjs 2>&1 | tee "$RUNNER_TEMP/endo-workspace-test.log"
+          test_status=${PIPESTATUS[0]}
+          if [ "$test_status" -ne 0 ]; then
+            echo '### Endodontics lecture workspace failure' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 "$RUNNER_TEMP/endo-workspace-test.log" >> "$GITHUB_STEP_SUMMARY"
+            diagnostic=$(tail -n 120 "$RUNNER_TEMP/endo-workspace-test.log" | tr '\r\n' '  ' | sed 's/%/%25/g; s/::/%3A%3A/g')
+            echo "::error file=scripts/endodontics.browser.test.mjs,line=1,title=Endodontics lecture browser test failure::$diagnostic"
+          fi
+          exit "$test_status"
       - name: Test Endodontics additional lectures
         run: node --test --test-concurrency=1 scripts/endodontics-additional.browser.test.mjs
       - name: Test Endodontics interactive curriculum
@@ -113,7 +123,17 @@ jobs:
           fi
           exit "$test_status"
       - name: Test Oral Surgery and specialty studios
-        run: node --test --test-concurrency=1 scripts/oral-surgery-studios.browser.test.mjs scripts/orthodontics.browser.test.mjs scripts/orthodontics-studio.browser.test.mjs scripts/crown.browser.test.mjs scripts/prosthodontics.browser.test.mjs
+        run: |
+          set +e
+          node --test --test-concurrency=1 scripts/oral-surgery-studios.browser.test.mjs scripts/orthodontics.browser.test.mjs scripts/orthodontics-studio.browser.test.mjs scripts/crown.browser.test.mjs scripts/prosthodontics.browser.test.mjs 2>&1 | tee "$RUNNER_TEMP/specialty-studios-test.log"
+          test_status=${PIPESTATUS[0]}
+          if [ "$test_status" -ne 0 ]; then
+            echo '### Oral Surgery and specialty studios failure' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 "$RUNNER_TEMP/specialty-studios-test.log" >> "$GITHUB_STEP_SUMMARY"
+            diagnostic=$(tail -n 120 "$RUNNER_TEMP/specialty-studios-test.log" | tr '\r\n' '  ' | sed 's/%/%25/g; s/::/%3A%3A/g')
+            echo "::error file=scripts/oral-surgery-studios.browser.test.mjs,line=1,title=Specialty studio browser test failure::$diagnostic"
+          fi
+          exit "$test_status"
       - name: Test Oral Medicine navigation
         run: node scripts/run-browser-test.mjs scripts/oral-medicine.browser.test.mjs
       - name: Test Periodontics navigation
