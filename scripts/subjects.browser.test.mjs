@@ -78,7 +78,7 @@ for (const module of visibleModules) {
     const startupDiagnostics = [];
     page.on('pageerror', error => {
       errors.push(error.message);
-      startupDiagnostics.push(`page error: ${error.message}`);
+      startupDiagnostics.push(`page error: ${error.stack ?? error.message}`);
     });
     page.on('console', message => {
       if (message.type() === 'warning') warnings.push(message.text());
