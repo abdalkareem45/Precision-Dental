@@ -96,11 +96,31 @@ async function selectPosition(page, number) {
   await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
 }
 
+async function waitForStableBox(page, locator) {
+  await page.waitForFunction(element => new Promise(resolve => {
+    let previous = element.getBoundingClientRect();
+    let stableFrames = 0;
+    let frames = 0;
+    const sample = () => {
+      if (!element.isConnected) return resolve(false);
+      const current = element.getBoundingClientRect();
+      const stable = ['x', 'y', 'width', 'height'].every(key => Math.abs(current[key] - previous[key]) < 0.25);
+      stableFrames = stable ? stableFrames + 1 : 0;
+      previous = current;
+      if (stableFrames >= 3) return resolve(true);
+      if (++frames >= 180) return resolve(false);
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  }), await locator.elementHandle(), { timeout: 5_000 });
+}
+
 async function jump(page, label, number) {
   const trigger = button(root(page).getByRole('navigation', { name: 'Within this lecture', exact: true }), label);
   await trigger.click();
   assert.equal(await trigger.getAttribute('aria-current'), 'step');
   const target = scene(page, number);
+  await waitForStableBox(page, target);
   assert.ok(await target.evaluate(element => {
     const box = element.getBoundingClientRect();
     return box.top < innerHeight && box.bottom > 0;
@@ -187,7 +207,9 @@ async function threeD(page, lecture, data) {
 async function twoD(page, lecture, data, fresh = true) {
   const stage = scene(page, 3);
   const panel = stage.locator(':scope > div').filter({ has: page.getByRole('heading', { name: 'Explore Landmarks, Prosthesis Designs, Workflows & Diagnostics', exact: true }) });
-  await panel.getByRole('button', { name: new RegExp(`^${escape(tabs[0])}`) }).click();
+  const anatomyTab = panel.getByRole('button', { name: new RegExp(`^${escape(tabs[0])}`) });
+  await waitForStableBox(page, anatomyTab);
+  await anatomyTab.click();
   const anatomy = lecture.sandbox2DAnatomy;
   const diagram = panel.getByRole('img', { name: anatomy.title, exact: true });
   for (const [index, hotspot] of anatomy.hotspots.slice(0, 2).entries()) {
