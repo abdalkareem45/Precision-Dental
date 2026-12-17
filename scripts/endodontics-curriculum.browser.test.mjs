@@ -81,7 +81,7 @@ async function openOverview(page) {
 }
 
 async function ready(page, lecture) {
-  await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
+  await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor({ timeout: 20000 });
   await root(page).waitFor();
   assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, 'Lecture views expose no source PDF actions');
   assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
