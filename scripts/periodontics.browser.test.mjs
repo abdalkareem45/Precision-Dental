@@ -161,6 +161,23 @@ test('Periodontics preserves its 23-lecture curriculum and deployed source files
   });
 });
 
+test('Periodontics directory presents the complete clinical curriculum and overview card', { timeout: 45_000 }, async () => {
+  await withPeriodonticsPage(async page => {
+    const directory = page.locator('[data-subject-lecture-directory="Periodontics"]');
+    await directory.waitFor();
+
+    assert.equal(await directory.locator('[data-subject-lecture-card]').count(), 23);
+    assert.equal(await directory.locator('[data-subject-curriculum-overview]').count(), 1);
+    assert.match(
+      await directory.innerText(),
+      /All 23 lectures organized for periodontal diagnosis, non-surgical and surgical therapy, mucogingival procedures, and implant maintenance\./,
+    );
+
+    const badges = await directory.locator('[data-lecture-badge]').allTextContents();
+    assert.deepEqual(badges, Array.from({ length: 23 }, (_, index) => `LECTURE ${String(index + 1).padStart(2, '0')}`));
+  });
+});
+
 test('Periodontics preserves deployed interactive lecture sources without PDF controls', { timeout: 180_000 }, async () => {
   await withPeriodonticsPage(async page => {
     async function chooseLecture(number) {

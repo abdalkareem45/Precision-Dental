@@ -50,8 +50,10 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
           ? 'All 22 lectures organized for surgical anatomy, maxillofacial trauma, pathology, and exam review.'
         : subject === 'Orthodontics'
           ? 'All 29 lectures organized for craniofacial growth, cephalometrics, biomechanics, and clinical treatment planning.'
-          : subject === 'Pediatric Dentistry'
+      : subject === 'Pediatric Dentistry'
             ? 'All 22 lectures organized for child behavior management, dental trauma, pulp therapy, and preventive care.'
+        : subject === 'Periodontics'
+          ? 'All 23 lectures organized for periodontal diagnosis, non-surgical and surgical therapy, mucogingival procedures, and implant maintenance.'
         : `Choose one of ${lectures.length} lectures to open its clinical learning materials.`),
   ),
   element('div', { style: gridStyle }, lectures.map((lecture, index) => {
@@ -94,6 +96,13 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
       element('path', { d: 'M4 7c0 7 3.6 12 8 12s8-5 8-12' }),
       element('path', { d: 'M6 8.5h12M6.5 11.5h11M7.5 14.5h9' }),
       element('path', { d: 'M8 8.5v3m4-3v3m4-3v3' }))) : null,
+    subject === 'Periodontics' ? element('span', {
+      style: { display: 'grid', width: '30px', height: '30px', marginLeft: 'auto', placeItems: 'center', border: '1px solid rgba(201, 162, 75, 0.35)', borderRadius: '8px', background: 'rgba(201, 162, 75, 0.12)', color: '#C9A24B' },
+      'data-periodontics-icon': '',
+      'aria-hidden': 'true',
+    }, element('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      element('path', { d: 'M7.5 3.5c-2.2 0-3.5 1.8-3.5 4.6 0 3.7 2.4 6.4 3.2 10.6.3 1.2.9 1.8 1.5 1.8s1.2-1.6 1.8-4.1c.3-1.2.7-1.8 1.5-1.8s1.2.6 1.5 1.8c.6 2.5 1.2 4.1 1.8 4.1s1.2-.6 1.5-1.8c.8-4.2 3.2-6.9 3.2-10.6 0-2.8-1.3-4.6-3.5-4.6-1.5 0-2.5.8-4 1.1-1.5-.3-2.5-1.1-4-1.1Z' }),
+      element('path', { d: 'M5.5 10c3.5 2 9.5 2 13 0' }))) : null,
     element('h2', {
       style: { margin: '10px 0 0', color: '#FAF8F3', fontSize: '18px', fontWeight: 700, lineHeight: 1.35 },
       'data-lecture-title': '',
@@ -106,7 +115,7 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
       style: { marginTop: 'auto', color: '#C9A24B', fontSize: '13px', fontWeight: 700 },
       'data-lecture-open': '',
     }, lecture.unavailable ? 'Module In Preparation' : 'Open lecture →'));
-  }).concat(['Endodontics', 'Oral & Maxillofacial Surgery', 'Orthodontics', 'Pediatric Dentistry'].includes(subject) ? [element('a', {
+  }).concat(['Endodontics', 'Oral & Maxillofacial Surgery', 'Orthodontics', 'Pediatric Dentistry', 'Periodontics'].includes(subject) ? [element('a', {
     key: 'curriculum-overview',
     href: '../index.html',
     style: cardStyle,
