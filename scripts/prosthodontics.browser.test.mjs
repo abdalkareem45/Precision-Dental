@@ -96,10 +96,40 @@ async function selectPosition(page, number) {
   await page.locator('[data-pd-lecture-grid] > button').nth(number - 1).click();
 }
 
+async function waitForScrollSettled(page) {
+  await page.evaluate(() => new Promise(resolve => {
+    let timer;
+    let settled = false;
+    const cleanup = () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('scroll', scheduleFallback);
+      window.removeEventListener('scroll', scheduleFallback);
+      document.removeEventListener('scrollend', finish);
+      window.removeEventListener('scrollend', finish);
+    };
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve();
+    };
+    function scheduleFallback() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(finish, 120);
+    }
+    document.addEventListener('scroll', scheduleFallback, { passive: true });
+    window.addEventListener('scroll', scheduleFallback, { passive: true });
+    document.addEventListener('scrollend', finish, { once: true });
+    window.addEventListener('scrollend', finish, { once: true });
+    scheduleFallback();
+  }));
+}
+
 async function jump(page, label, number) {
   const trigger = button(root(page).getByRole('navigation', { name: 'Within this lecture', exact: true }), label);
   await trigger.click();
   assert.equal(await trigger.getAttribute('aria-current'), 'step');
+  await waitForScrollSettled(page);
   const target = scene(page, number);
   assert.ok(await target.evaluate(element => {
     const box = element.getBoundingClientRect();

@@ -54,7 +54,7 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
     setActiveScene(scene);
     dispatch({ type: 'visit', lectureId, scene });
     document.getElementById('prostho-studio-' + scene)?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start',
     });
   }, [lectureId, dispatch]);
   const markSandboxCompleted = useCallback((sandboxId: string) => {
