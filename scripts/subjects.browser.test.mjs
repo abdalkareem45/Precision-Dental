@@ -21,7 +21,7 @@ after(async () => {
 test('homepage and subject entries are responsive, searchable, and keep the fixed dark brand palette', { timeout: 45_000 }, async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(`${server.origin}${previewPrefix}index.html`);
+    await page.goto(`${server.origin}${previewPrefix}index.html`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('#subjects-grid > .subject-card').count(), 10);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 31, 77)');
@@ -42,12 +42,12 @@ test('homepage and subject entries are responsive, searchable, and keep the fixe
     await page.locator('#subjects-grid').waitFor();
     assert.equal(new URL(page.url()).pathname.endsWith('/index.html'), true);
 
-    await page.goto(`${server.origin}${previewPrefix}endodontics/`);
+    await page.goto(`${server.origin}${previewPrefix}endodontics/`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link', { name: 'Endodontics' }).getAttribute('aria-current'), 'page');
 
     assert.equal(await page.getByRole('button', { name: /switch to .* theme/i }).count(), 0);
     assert.equal(await page.locator('.subject-next').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(11, 31, 77)');
-    await page.goto(`${server.origin}${previewPrefix}index.html`);
+    await page.goto(`${server.origin}${previewPrefix}index.html`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
     assert.equal(await page.evaluate(() => localStorage.getItem('precision-dental-theme')), null);
   } finally {
