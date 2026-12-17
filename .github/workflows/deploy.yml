@@ -62,7 +62,18 @@ jobs:
       - name: Verify imported Orthodontics content
         run: node --test orthodontics-main/orthodontics-main/src/lectures/lectures-04-07/content.test.mjs
       - name: Install test browser
-        run: node scripts/node_modules/playwright/cli.js install --with-deps chromium
+        run: |
+          for attempt in 1 2 3; do
+            if node scripts/node_modules/playwright/cli.js install --with-deps chromium; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Playwright Chromium installation failed after $attempt attempts." >&2
+              exit 1
+            fi
+            echo "Playwright Chromium installation failed on attempt $attempt; retrying in 15 seconds." >&2
+            sleep 15
+          done
       - name: Verify Endodontics curriculum content, progress, and scene resources
         run: node endo-1-main/src/lectures/curriculum/tests/run.mjs
       - name: Verify Crown content, progress, and scene resources
