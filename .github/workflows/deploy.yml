@@ -90,7 +90,17 @@ jobs:
           fi
           exit "$test_status"
       - name: Test homepage and subject entries
-        run: node --test --test-concurrency=1 scripts/subjects.browser.test.mjs
+        run: |
+          set +e
+          node --test --test-concurrency=1 scripts/subjects.browser.test.mjs 2>&1 | tee "$RUNNER_TEMP/subjects-test.log"
+          test_status=${PIPESTATUS[0]}
+          if [ "$test_status" -ne 0 ]; then
+            echo '### Homepage and subject browser test failure' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 "$RUNNER_TEMP/subjects-test.log" >> "$GITHUB_STEP_SUMMARY"
+            diagnostic=$(tail -n 120 "$RUNNER_TEMP/subjects-test.log" | tr '\r\n' '  ' | sed 's/%/%25/g; s/::/%3A%3A/g')
+            echo "::error file=scripts/subjects.browser.test.mjs,line=1,title=Subject browser test failure::$diagnostic"
+          fi
+          exit "$test_status"
       - name: Test Oral Surgery and specialty studios
         run: node --test --test-concurrency=1 scripts/oral-surgery-studios.browser.test.mjs scripts/orthodontics.browser.test.mjs scripts/orthodontics-studio.browser.test.mjs scripts/crown.browser.test.mjs scripts/prosthodontics.browser.test.mjs
       - name: Test Oral Medicine navigation
