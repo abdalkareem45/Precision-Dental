@@ -207,7 +207,11 @@ const ALL_MED_COMP_QUESTIONS: QuizItem[] = [
   }
 ];
 
-export const MedCompQuizModule: React.FC = () => {
+interface MedCompQuizModuleProps {
+  curriculumNumber: number;
+}
+
+export const MedCompQuizModule: React.FC<MedCompQuizModuleProps> = ({ curriculumNumber }) => {
   const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: number }>({});
   const [showResults, setShowResults] = useState<boolean>(false);
   const [filterPart, setFilterPart] = useState<'all' | 'part2' | 'part1'>('all');
@@ -255,17 +259,16 @@ export const MedCompQuizModule: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase tracking-wider">
-              Board Self-Assessment
-            </span>
-            <span className="text-xs text-slate-400">Dr. Maha Shukri (Parts I &amp; II)</span>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#C9A24B]">
+              SELF-ASSESSMENT • LECTURE {String(curriculumNumber).padStart(2, '0')} • {answeredCount}/{filteredQuestions.length} ANSWERED
+            </p>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-            <HelpCircle className="w-6 h-6 text-purple-400" />
-            Medically Compromised Periodontal Mastery Quiz
+            <HelpCircle className="w-6 h-6 text-[#C9A24B]" />
+            Clinical Concept Check
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 mt-1">
-            Comprehensive testing across diabetes, pregnancy, steroid doubling rule, in-chair seizures, bleeding disorders, and cardiovascular guidelines.
+            Review medically relevant considerations for periodontal care, including diabetes, pregnancy, bleeding disorders, and cardiovascular conditions.
           </p>
         </div>
 
@@ -273,19 +276,25 @@ export const MedCompQuizModule: React.FC = () => {
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-700/80 text-xs">
             <button
+              type="button"
               onClick={() => { setFilterPart('all'); setShowResults(false); }}
+              aria-pressed={filterPart === 'all'}
               className={`px-2.5 py-1 rounded-lg font-bold transition ${filterPart === 'all' ? 'bg-[#C9A24B] text-slate-950' : 'text-slate-300'}`}
             >
               All ({ALL_MED_COMP_QUESTIONS.length})
             </button>
             <button
+              type="button"
               onClick={() => { setFilterPart('part2'); setShowResults(false); }}
+              aria-pressed={filterPart === 'part2'}
               className={`px-2.5 py-1 rounded-lg font-bold transition ${filterPart === 'part2' ? 'bg-blue-600 text-white' : 'text-slate-300'}`}
             >
               Part II Focus (10)
             </button>
             <button
+              type="button"
               onClick={() => { setFilterPart('part1'); setShowResults(false); }}
+              aria-pressed={filterPart === 'part1'}
               className={`px-2.5 py-1 rounded-lg font-bold transition ${filterPart === 'part1' ? 'bg-rose-600 text-white' : 'text-slate-300'}`}
             >
               Part I (4)
@@ -294,7 +303,9 @@ export const MedCompQuizModule: React.FC = () => {
 
           {!showResults ? (
             <button
+              type="button"
               onClick={handleCalculateScore}
+              data-pd-primary-action
               disabled={answeredCount === 0}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
                 answeredCount === filteredQuestions.length
@@ -309,7 +320,9 @@ export const MedCompQuizModule: React.FC = () => {
             </button>
           ) : (
             <button
+              type="button"
               onClick={handleResetQuiz}
+              aria-label="Reset Quiz"
               className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex items-center gap-2 border border-slate-700"
             >
               <RotateCcw className="w-4 h-4" />
@@ -415,7 +428,9 @@ export const MedCompQuizModule: React.FC = () => {
                   return (
                     <button
                       key={oIdx}
+                      type="button"
                       onClick={() => handleSelectOption(q.id, oIdx)}
+                      aria-pressed={isSelected}
                       disabled={showResults}
                       className={`p-3 rounded-lg border text-left text-xs transition-all flex items-start gap-2 ${btnStyle}`}
                     >
@@ -433,7 +448,7 @@ export const MedCompQuizModule: React.FC = () => {
                 <div className="mt-3.5 p-3 rounded-lg bg-slate-950/80 border border-slate-800 text-xs text-slate-300 space-y-1">
                   <div className="font-bold text-[#C9A24B] flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5" />
-                    Clinical Lecture Rationale (Dr. Maha Shukri / Newman &amp; Carranza):
+                    Clinical Rationale (core references):
                   </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
                     {q.explanation}
@@ -444,6 +459,9 @@ export const MedCompQuizModule: React.FC = () => {
           );
         })}
       </div>
+      <p className="text-xs leading-relaxed text-[#E6E8EC]">
+        Quiz results support self-study review and do not establish clinical competence.
+      </p>
     </div>
   );
 };

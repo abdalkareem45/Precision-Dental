@@ -372,7 +372,33 @@ function hideLegacyUi() {
     endodontics: [[/3D Interactive Simulation Stage/gi, 'Root Canal Anatomy & Working Length'], [/2D Interactive Studio/gi, 'Rotary & Hand File Protocol'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Obturation Technique'], [/\b3D Model\b/gi, 'Root Canal Anatomy & Working Length'], [/\b2D Studios?\b/gi, 'Rotary & Hand File Protocol'], [/\b3D Labs\b/gi, 'Root Canal Anatomy & Working Length'], [/\bCases\s*&\s*Quiz\b/gi, 'Clinical Case Assessment'], [/Clinical Case Simulator/gi, 'Clinical Case Quiz']],
     'oral-surgery': [[/Spatial Anatomical Simulation/gi, 'Anatomical Fracture & Flap Model'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Radiographic & Pathology Guide'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Surgical Procedure Steps'], [/Clinical Case Quiz/gi, 'Surgical Board Quiz']],
     'oral-medicine': [[/3D.{0,20}Anatomy.{0,20}Sandbox(?:es)?/gi, 'Clinical Lesion & Differential Classifier'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Cranial Nerve & Lymph Node Exam'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Diagnostic Biopsy & Lab Guide'], [/Self-Assessment Quiz/gi, 'Clinical Case Check']],
-    periodontics: [[/Interactive 2D\s*&\s*3D Visualizers?/gi, 'Clinical Exercise Modules'], [/3D.{0,18}Defect Simulator/gi, 'Periodontal Defect Anatomy'], [/3D Tissue Cross-Section/gi, 'Periodontal Tissue Anatomy'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Periodontal Defect Anatomy'], [/2D.{0,20}(?:Sandbox(?:es)?|Simulator)/gi, 'Clinical Probing & Furcation Guide'], [/Surgical Flap Procedure/gi, 'Surgical Flap Procedure']],
+    periodontics: [
+      [/UNIVERSITY OF BAGHDAD\s*•\s*DEPARTMENT OF PERIODONTOLOGY/gi, ''],
+      [/University of Baghdad\s*•\s*Dept(?:artment)?\s+of\s+Periodontics/gi, ''],
+      [/PROF\.?\s*DR\.?\s*MAHA SHUKRI\s*•\s*5TH STAGE/gi, ''],
+      [/Done By Dr\.?\s*Alaa Omran\s*\(\d+(?:st|nd|rd|th) Class\)/gi, '5th-Year Curriculum'],
+      [/Official University of Baghdad Board-Level Questions covering Dr\.?\s*Maha Shukri[’']s Lecture Notes\.?/gi, 'Clinical self-assessment questions on furcation anatomy and diagnosis.'],
+      [/According to (?:Prof\.?\s*)?Dr\.?\s+Maha Shukri[’']s\s+(?:guidelines?|lecture)/gi, 'Based on current clinical guidance'],
+      [/د\.?\s*مها\s*شكري(?:\s*\(Dr\.?\s*Maha Shukri\))?/gi, ''],
+      [/Interactive 2D\s*&\s*3D Visualizers?/gi, 'Clinical Case & Diagnostic Labs'],
+      [/\b(?:01\.?\s*)?Interactive 3D Clinical Studio\b/gi, 'Clinical Anatomy & Periodontal Models'],
+      [/\bInteractive 3D Tissue Cross-Section\b/gi, 'Clinical Anatomy & Periodontal Models'],
+      [/\bInteractive 3D.{0,18}Defect Simulator\b/gi, 'Clinical Anatomy & Periodontal Models'],
+      [/\bInteractive 3D Tissue Anatomy(?:\s*&\s*Destruction)? Lab\b/gi, 'Clinical Anatomy & Periodontal Models'],
+      [/\b(?:01\.?\s*)?Interactive Visuali[sz]ations?\s*&\s*(?:Clinical Labs?|Demos)(?:\s*\[\d+\])?/gi, 'Clinical Case & Diagnostic Labs'],
+      [/\b(?:01\.?\s*)?Interactive Clinical Labs?\b/gi, 'Clinical Case & Diagnostic Labs'],
+      [/\bInteractive Clinical Visuali[sz]ations?\s*&\s*Demos\b/gi, 'Clinical Case & Diagnostic Labs'],
+      [/\bInteractive Visual\s*&\s*Demos\b/gi, 'Clinical Case & Diagnostic Labs'],
+      [/\b(?:02\.?\s*)?Interactive Visuals?,?\s*Calculators?\s*&\s*Assessments?\b/gi, 'Clinical Case & Diagnostic Labs'],
+      [/\b(?:2D|3D)\s+Models?\b/gi, 'CLINICAL MODEL'],
+      [/\b(?:2D|3D)\s+(?:Interactive\s+)?Labs?\b/gi, 'CLINICAL LAB'],
+      [/\b(?:3D\s+)?Structural Guide(?:\s*&\s*Anatomical Summary)?\b/gi, 'Structural Guide & Anatomical Summary'],
+      [/Interactive 3D Guide/gi, 'Structural Guide & Anatomical Summary'],
+      [/Furcation Mastery Examination|Medically Compromised Periodontal Mastery Quiz|Interactive Knowledge Check|Clinical Knowledge Check|Knowledge Check(?: Quiz)?|(?:Mastery|Board) (?:Quiz|Examination)|Self-Assessment:\s*[^\n]*/gi, 'Clinical Concept Check'],
+      [/According to (?:Prof\.?\s*)?Dr\.?\s+Maha Shukri(?:['’]s)?\s+(?:guidelines?|lecture)/gi, 'Based on current clinical guidance'],
+      [/Dr\.?\s+Alaa Omran/gi, ''],
+      [/Surgical Flap Procedure/gi, 'Surgical Flap Procedure'],
+    ],
     'pediatric-dentistry': [[/3D.{0,20}Sandbox(?:es)?/gi, 'Trauma Management Protocol'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Pediatric Clinical Examination'], [/Clinical Case Simulator/gi, 'Clinical Grand Rounds Quiz'], [/Local Anesthesia Calculator/gi, 'Weight-Based Sedation & LA Calculator']],
     orthodontics: [[/3D Virtual Lab/gi, 'Biomechanical Force Simulator'], [/3D.{0,20}Sandbox(?:es)?/gi, 'Biomechanical Force Simulator'], [/2D.{0,20}Sandbox(?:es)?/gi, 'Cephalometric Tracing & Landmark Explorer'], [/Orthopantomogram.{0,20}Lab/gi, 'Radiographic & OPG Analysis'], [/Clinical Case Simulator/gi, 'Clinical Case Assessment']],
   }[currentConfig.subjectKey] ?? [];
@@ -380,10 +406,22 @@ function hideLegacyUi() {
   const normalizeCopy = value => {
     let text = value;
     for (const [pattern, replacement] of labelReplacements) text = text.replace(pattern, replacement);
+    if (currentConfig.subjectKey === 'periodontics') {
+      const activeLecture = currentConfig.lectures.find(lecture =>
+        lecture.id === currentActiveKey || `#lecture-${lecture.number}` === window.location.hash
+      );
+      const lectureNumber = activeLecture?.number;
+      if (lectureNumber) {
+        text = text.replace(/\bLecture\s+\d+\s+of\s+8\b/gi, `Lecture ${String(lectureNumber).padStart(2, '0')} of 23`);
+      }
+    }
     return text
       .replace(/\b3D\s+Clinical\s+Models\b/gi, 'Clinical topics & cases')
       .replace(/\b3D\s+models?\b/gi, 'Clinical topics & cases')
       .replace(/\bpp\.\s*\d+(?:\s*[–—-]\s*\d+)?\b/gi, '')
+      .replace(/\bPDF\s+Page\s+\d+\s+states?:\s*/gi, '')
+      .replace(/\bPage\s+\d+\s+(?:explicitly\s+)?states?:\s*/gi, '')
+      .replace(/\b(?:Lecture\s+(?:Part\s+(?:I|II)|\d+)[, ]+)?pages?\s+\d+(?:\s*(?:[-–&]|and)\s*\d+)?\s*:\s*/gi, '')
       .replace(/\b(?:Lecture\s+)?Source\s+Materials?\b/gi, 'Clinical case studies & core references')
       .replace(/\b(?:2D|3D(?!-Master))\s+Interactive\s+(?:Sandbox|Lab)\s+(\d+(?:\.\d+)?)\b/gi, (_, number) => `LAB ${number} • CLINICAL TOPIC EXPLORER`)
       .replace(/\b(?:2D|3D(?!-Master))\s+(?:Interactive\s+)?(?:Sandboxes?|Labs?|Models?|Studios?|Visualizers?|Simulators?)\b/gi, 'Clinical case labs')
@@ -416,6 +454,24 @@ function hideLegacyUi() {
     });
   };
 
+  const normalizePeriodonticsSectionSubtitles = root => {
+    if (!root || currentConfig.subjectKey !== 'periodontics') return;
+    const descriptions = new Map([
+      ['clinical anatomy & periodontal models', 'Examine periodontal tissues, defect morphologies, surgical techniques, and peri-implant structures.'],
+      ['clinical case & diagnostic labs', 'Explore staging and grading builders, diagnostic matrices, risk calculators, and clinical scenarios.'],
+    ]);
+    root.querySelectorAll('h2,h3,h4').forEach(heading => {
+      const key = heading.textContent.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+      const description = descriptions.get(key);
+      if (!description || heading.nextElementSibling?.hasAttribute('data-pd-section-subtitle')) return;
+      const subtitle = root.ownerDocument.createElement('p');
+      subtitle.className = 'pd-periodontics-section-subtitle';
+      subtitle.dataset.pdSectionSubtitle = key;
+      subtitle.textContent = description;
+      heading.insertAdjacentElement('afterend', subtitle);
+    });
+  };
+
   const hideSourceControls = root => {
     root.querySelectorAll('[data-lecturer],[data-lecturer-name],[class~="lecturer"],[class~="instructor"],[class~="faculty-name"]').forEach(element => {
       element.classList.add('pd-shell-hidden');
@@ -431,7 +487,7 @@ function hideLegacyUi() {
       const href = element.getAttribute('href') ?? '';
       const label = `${element.textContent} ${element.getAttribute('aria-label') ?? ''} ${element.getAttribute('title') ?? ''}`;
       const pdfIcon = !element.textContent.trim() && Boolean(element.querySelector('svg')) && /\bpdf\b/i.test(label);
-      if (/\.pdf(?:$|[?#])/i.test(href) || /(?:source|view|download|open)\s+(?:lecture\s+)?pdf\b|\bpdf\s+(?:source|download|icon)\b|mark\s+as\s+studied|open\s+progress\s+dashboard/i.test(label) || pdfIcon) {
+      if (/\.pdf(?:$|[?#])/i.test(href) || /(?:source|view|download|open)\s+(?:lecture\s+)?pdf\b|\bpdf\s+(?:source|download|icon)\b|mark\s+as\s+studied|open\s+progress\s+dashboard/i.test(label) || pdfIcon || (currentConfig.subjectKey === 'periodontics' && /take\s+ward\s+quiz/i.test(label))) {
         element.classList.add('pd-shell-hidden');
       }
     });
@@ -440,6 +496,16 @@ function hideLegacyUi() {
         element.classList.add('pd-shell-hidden');
       }
     });
+    if (currentConfig.subjectKey === 'periodontics') {
+      root.querySelectorAll('[data-role="educational-scope"],[class*="educational-scope" i],[class*="references-limitations" i]').forEach(element => {
+        element.classList.add('pd-shell-hidden');
+      });
+      root.querySelectorAll('h2,h3,h4').forEach(heading => {
+        if (!/^(?:educational scope notice|source\s*&\s*references|references\s*&\s*educational limitations)$/i.test(heading.textContent.trim())) return;
+        const card = heading.closest('aside,article') ?? heading.parentElement;
+        if (card && !card.closest(`#${SHELL_ID}`)) card.classList.add('pd-shell-hidden');
+      });
+    }
     root.querySelectorAll('footer').forEach(element => {
       if (element.closest(`#${SHELL_ID},.pd-shell-global-footer,[role="dialog"]`) || element.querySelector('button')) return;
       element.classList.add('pd-shell-hidden');
@@ -465,6 +531,7 @@ function hideLegacyUi() {
   }
   hideSourceControls(document);
   normalizeLabels(document.body);
+  normalizePeriodonticsSectionSubtitles(document.body);
   normalizeBentoGrids(document.getElementById('root'));
 
   for (const frame of document.querySelectorAll('iframe')) {
@@ -559,7 +626,7 @@ export function mountLectureShell(config) {
   document.querySelector('[data-pd-runtime-footer]')?.remove();
   const globalFooter = document.createElement('footer');
   globalFooter.className = 'pd-shell-global-footer';
-  globalFooter.innerHTML = `<a class="pd-shell-global-brand" href="${config.allSubjectsHref || siteHomeHref}"><svg class="pd-shell-global-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M27 22C20 22 15 29 15 39c0 12 7 22 10 36 2 8 6 12 10 12s7-7 10-16c2-6 8-6 10 0 3 9 6 16 10 16s8-4 10-12c3-14 10-24 10-36 0-10-6-17-14-17s-14 4-21 4-15-4-23-4Z" fill="#0B1F4D" stroke="#C9A24B" stroke-width="4.5" stroke-linejoin="round"/><path d="M30 29c-6 0-9 5-9 12 0 9 6 18 8 30 1.5 6 4 9 6 9s4-6 7-13c2.5-7 13.5-7 16 0 2.5 7 4.5 13 7 13s4.5-3 6-9c2-12 8-21 8-30 0-7-4-12-9-12-7 0-13 4-20 4s-14-4-20-4Z" fill="#1B3A8C"/><path d="M12 63c16 2 40-8 60-35l-8-3 20-10-4 22-5-6C55 58 29 72 12 63Z" fill="#C9A24B" stroke="#C9A24B" stroke-width="2.4" stroke-linejoin="round"/><circle cx="88" cy="12" r="5" fill="#C9A24B"/></svg><span class="pd-shell-global-brand-copy"><span class="pd-shell-global-brand-name">PRECISION DENTAL</span><span class="pd-shell-global-arabic" lang="ar" dir="rtl">دقة الأسنان</span></span></a><p class="pd-shell-global-disclaimer">For educational purposes only. Clinical decisions require professional assessment and current clinical guidance.</p><nav class="pd-shell-global-links" aria-label="Footer"><a href="${config.allSubjectsHref || siteHomeHref}">Home</a><a href="${config.feedbackHref || `${siteHomeHref}#feedback`}">Feedback &amp; contact</a></nav><p class="pd-shell-global-tagline">5th-Year Dental Curriculum • All 9 Subjects</p>`;
+  globalFooter.innerHTML = `<a class="pd-shell-global-brand" href="${config.allSubjectsHref || siteHomeHref}"><svg class="pd-shell-global-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M27 22C20 22 15 29 15 39c0 12 7 22 10 36 2 8 6 12 10 12s7-7 10-16c2-6 8-6 10 0 3 9 6 16 10 16s8-4 10-12c3-14 10-24 10-36 0-10-6-17-14-17s-14 4-21 4-15-4-23-4Z" fill="#0B1F4D" stroke="#C9A24B" stroke-width="4.5" stroke-linejoin="round"/><path d="M30 29c-6 0-9 5-9 12 0 9 6 18 8 30 1.5 6 4 9 6 9s4-6 7-13c2.5-7 13.5-7 16 0 2.5 7 4.5 13 7 13s4.5-3 6-9c2-12 8-21 8-30 0-7-4-12-9-12-7 0-13 4-20 4s-14-4-20-4Z" fill="#1B3A8C"/><path d="M12 63c16 2 40-8 60-35l-8-3 20-10-4 22-5-6C55 58 29 72 12 63Z" fill="#C9A24B" stroke="#C9A24B" stroke-width="2.4" stroke-linejoin="round"/><circle cx="88" cy="12" r="5" fill="#C9A24B"/></svg><span class="pd-shell-global-brand-copy"><span class="pd-shell-global-brand-name">PRECISION DENTAL</span><span class="pd-shell-global-arabic" lang="ar" dir="rtl">دقة الأسنان</span></span></a><p class="pd-shell-global-disclaimer">For educational purposes only. Clinical decisions require professional assessment and current clinical guidance.</p><nav class="pd-shell-global-links" aria-label="Footer"><a href="${config.allSubjectsHref || siteHomeHref}">Home</a><a href="${config.feedbackHref || `${siteHomeHref}#feedback`}">Feedback &amp; contact</a></nav><p class="pd-shell-global-tagline">Precision Dental — 5th-Year Curriculum • ${config.subject} (${config.count ?? config.lectures.length} Lectures)</p>`;
   document.body.append(globalFooter);
   const allLecturesLink = shell.querySelector('[data-pd-all-lectures]');
   allLecturesLink.href = `${window.location.pathname}${window.location.search}`;

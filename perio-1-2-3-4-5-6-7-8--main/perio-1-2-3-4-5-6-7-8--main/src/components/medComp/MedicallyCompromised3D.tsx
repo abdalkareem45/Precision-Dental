@@ -91,7 +91,7 @@ export const MedicallyCompromised3D: React.FC<MedicallyCompromised3DProps> = ({
     // 1. Scene
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0x071126);
+    scene.background = null;
 
     // 2. Camera
     const camera = new THREE.PerspectiveCamera(
@@ -108,8 +108,9 @@ export const MedicallyCompromised3D: React.FC<MedicallyCompromised3DProps> = ({
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
-      alpha: true
+      alpha: true,
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -820,7 +821,7 @@ export const MedicallyCompromised3D: React.FC<MedicallyCompromised3DProps> = ({
       </div>
 
       {/* 3D Viewport */}
-      <div className="relative w-full overflow-hidden bg-radial from-[#0d1d3f] via-[#091530] to-[#050b1a]" style={{ height }}>
+      <div data-pd-viewer-stage className="relative w-full overflow-hidden bg-radial from-[#0d1d3f] via-[#091530] to-[#050b1a]" style={{ height }}>
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
         {/* Clinical Callout top-left */}

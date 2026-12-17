@@ -33,26 +33,18 @@ export const FurcationMaster: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Academic Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0c1e4a] via-[#091536] to-[#060c1d] border border-cyan-500/30 p-6 sm:p-8 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl bg-[#0B1F4D] border border-[#E6E8EC]/20 p-6 sm:p-8 shadow-2xl">
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#C9A24B]/10 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-black bg-[#C9A24B] text-slate-950 uppercase tracking-wider shadow-md">
-                Lecture 2 of 8
-              </span>
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-600/30 text-blue-300 border border-blue-500/30">
-                د. مها شكري (Dr. Maha Shukri)
-              </span>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-                University of Baghdad • Dept of Periodontics
-              </span>
-            </div>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#C9A24B]">
+              5TH-YEAR CURRICULUM • PERIODONTICS • LECTURE 02
+            </p>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
-              Lecture 2: Furcation Involvement <span className="text-cyan-400">— Part I Anatomy, Probing &amp; Diagnosis</span>
+              Furcation Involvement <span className="text-[#C9A24B]">— Part I Anatomy, Probing &amp; Diagnosis</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
@@ -88,7 +80,8 @@ export const FurcationMaster: React.FC = () => {
         {/* Sub-Navigation Tabs */}
         <div className="relative z-10 flex items-center gap-1.5 overflow-x-auto pt-6 mt-6 border-t border-slate-800/80 scrollbar-thin">
           <button
-            onClick={() => setActiveSubTab('3d_viewer')}
+            onClick={() => { setActiveSubTab('3d_viewer'); document.getElementById('furcation-anatomy')?.scrollIntoView({ behavior: 'smooth' }); }}
+            aria-current={activeSubTab === '3d_viewer' ? 'location' : undefined}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
               activeSubTab === '3d_viewer'
                 ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
@@ -96,11 +89,12 @@ export const FurcationMaster: React.FC = () => {
             }`}
           >
             <Boxes className="w-4 h-4 text-cyan-300" />
-            <span>3D Interactive Simulator</span>
+            <span>Clinical Anatomy &amp; Periodontal Models</span>
           </button>
 
           <button
-            onClick={() => setActiveSubTab('2d_calculators')}
+            onClick={() => { setActiveSubTab('2d_calculators'); document.getElementById('furcation-diagnostics')?.scrollIntoView({ behavior: 'smooth' }); }}
+            aria-current={activeSubTab === '2d_calculators' ? 'location' : undefined}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
               activeSubTab === '2d_calculators'
                 ? 'bg-[#C9A24B] text-slate-950 shadow-lg shadow-[#C9A24B]/30'
@@ -108,11 +102,12 @@ export const FurcationMaster: React.FC = () => {
             }`}
           >
             <Compass className="w-4 h-4 text-[#C9A24B]" />
-            <span>2D Anatomy &amp; Calipers</span>
+            <span>Clinical Case &amp; Diagnostic Labs</span>
           </button>
 
           <button
-            onClick={() => setActiveSubTab('clinical_cases')}
+            onClick={() => { setActiveSubTab('clinical_cases'); document.getElementById('furcation-diagnostics')?.scrollIntoView({ behavior: 'smooth' }); }}
+            aria-current={activeSubTab === 'clinical_cases' ? 'location' : undefined}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
               activeSubTab === 'clinical_cases'
                 ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/30'
@@ -120,11 +115,12 @@ export const FurcationMaster: React.FC = () => {
             }`}
           >
             <UserCheck className="w-4 h-4" />
-            <span>Virtual Patient Cases (4)</span>
+            <span>Clinical Scenario Labs (4)</span>
           </button>
 
           <button
-            onClick={() => setActiveSubTab('board_quiz')}
+            onClick={() => { setActiveSubTab('board_quiz'); document.getElementById('furcation-quiz')?.scrollIntoView({ behavior: 'smooth' }); }}
+            aria-current={activeSubTab === 'board_quiz' ? 'location' : undefined}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
               activeSubTab === 'board_quiz'
                 ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30'
@@ -132,11 +128,12 @@ export const FurcationMaster: React.FC = () => {
             }`}
           >
             <HelpCircle className="w-4 h-4 text-purple-300" />
-            <span>Board Examination (12 MCQs)</span>
+            <span>Clinical Concept Check (12 questions)</span>
           </button>
 
           <button
-            onClick={() => setActiveSubTab('lecture_notes')}
+            onClick={() => { setActiveSubTab('lecture_notes'); document.getElementById('furcation-objectives')?.scrollIntoView({ behavior: 'smooth' }); }}
+            aria-current={activeSubTab === 'lecture_notes' ? 'location' : undefined}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
               activeSubTab === 'lecture_notes'
                 ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30 font-black'
@@ -144,34 +141,37 @@ export const FurcationMaster: React.FC = () => {
             }`}
           >
             <BookOpen className="w-4 h-4 text-emerald-300" />
-            <span>Full Lecture Syllabus</span>
+            <span>Learning Objectives &amp; Core References</span>
           </button>
         </div>
       </div>
 
-      {/* Sub-Tab 1: 3D Simulator */}
-      {activeSubTab === '3d_viewer' && (
+      <section id="furcation-anatomy" className="scroll-mt-32 space-y-4 rounded-3xl border border-white/10 bg-[#0B1F4D] p-5 sm:p-6">
+        <div>
+          <h2 className="text-xl font-black text-[#FAF8F3]">Clinical Anatomy &amp; Periodontal Models</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#E6E8EC]">Examine periodontal tissues, furcation morphology, and clinical probing landmarks.</p>
+        </div>
         <Furcation3DViewer />
-      )}
+      </section>
 
-      {/* Sub-Tab 2: 2D Calculators & Caliper */}
-      {activeSubTab === '2d_calculators' && (
+      <section id="furcation-diagnostics" className="scroll-mt-32 space-y-6 rounded-3xl border border-white/10 bg-[#0B1F4D] p-5 sm:p-6">
+        <div>
+          <h2 className="text-xl font-black text-[#FAF8F3]">Clinical Case &amp; Diagnostic Labs</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#E6E8EC]">Explore probing measurements, diagnostic patterns, and clinical scenarios.</p>
+        </div>
         <FurcationAnatomy2D />
-      )}
-
-      {/* Sub-Tab 3: Clinical Cases */}
-      {activeSubTab === 'clinical_cases' && (
         <FurcationCases />
-      )}
+      </section>
 
-      {/* Sub-Tab 4: Board Quiz */}
-      {activeSubTab === 'board_quiz' && (
+      <section id="furcation-quiz" className="scroll-mt-32 space-y-4 rounded-3xl border border-white/10 bg-[#0B1F4D] p-5 sm:p-6">
         <FurcationQuizModule />
-      )}
+      </section>
 
-      {/* Sub-Tab 5: Full Lecture Notes */}
-      {activeSubTab === 'lecture_notes' && (
-        <div className="bg-[#0b1736] border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl text-xs sm:text-sm text-slate-300">
+      <details id="furcation-objectives" className="scroll-mt-32 rounded-3xl border border-white/10 bg-[#071433] p-5 sm:p-6">
+        <summary className="cursor-pointer text-lg font-bold text-[#FAF8F3] focus-visible:outline-2 focus-visible:outline-[#C9A24B]">
+          Learning Objectives &amp; Core References
+        </summary>
+        <div className="mt-5 bg-[#0b1736] border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl text-xs sm:text-sm text-slate-300">
           <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
             <BookOpen className="w-7 h-7 text-[#C9A24B]" />
             <div>
@@ -179,7 +179,7 @@ export const FurcationMaster: React.FC = () => {
                 Comprehensive Syllabus: Furcation Involvement (Part I)
               </h3>
               <span className="text-xs text-[#C9A24B]">
-                Dr. Maha Shukri • College of Dentistry, University of Baghdad
+                Clinical learning objectives and supporting principles
               </span>
             </div>
           </div>
@@ -262,7 +262,7 @@ export const FurcationMaster: React.FC = () => {
             </section>
           </div>
         </div>
-      )}
+      </details>
     </div>
   );
 };

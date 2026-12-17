@@ -79,7 +79,7 @@ export const BoneLoss3DCanvas: React.FC<BoneLoss3DCanvasProps> = ({
     // Scene
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0x071433);
+    scene.background = null;
 
     // Camera - close macro framing for maximum bone loss defect visibility
     const camera = new THREE.PerspectiveCamera(
@@ -94,6 +94,7 @@ export const BoneLoss3DCanvas: React.FC<BoneLoss3DCanvasProps> = ({
 
     // Renderer with clipping plane support
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -327,7 +328,7 @@ export const BoneLoss3DCanvas: React.FC<BoneLoss3DCanvasProps> = ({
   return (
     <div className="relative w-full rounded-3xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl flex flex-col" style={{ minHeight: height }}>
       {/* 3D Canvas Mount Point */}
-      <div ref={mountRef} className="w-full flex-1 relative cursor-grab active:cursor-grabbing" style={{ minHeight: height }} />
+      <div ref={mountRef} data-pd-viewer-stage className="w-full flex-1 relative cursor-grab active:cursor-grabbing" style={{ minHeight: height }} />
 
       {/* Overlay Badge: Active Defect Information */}
       <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">

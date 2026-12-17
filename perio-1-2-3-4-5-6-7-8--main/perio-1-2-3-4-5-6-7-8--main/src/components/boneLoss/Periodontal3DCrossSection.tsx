@@ -117,7 +117,7 @@ export const Periodontal3DCrossSection: React.FC<Periodontal3DCrossSectionProps>
     // Scene
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0x071433); // Precision Dental Deep Navy dark background
+    scene.background = null;
 
     // Camera - OPTIMIZED CLOSE-UP MACRO VIEW (Directly framed on the dentogingival junction & alveolar crest)
     const camera = new THREE.PerspectiveCamera(
@@ -137,6 +137,7 @@ export const Periodontal3DCrossSection: React.FC<Periodontal3DCrossSectionProps>
       alpha: true,
       powerPreference: 'high-performance'
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -346,6 +347,7 @@ export const Periodontal3DCrossSection: React.FC<Periodontal3DCrossSectionProps>
         >
           <div
             ref={mountRef}
+            data-pd-viewer-stage
             className="w-full flex-1 cursor-grab active:cursor-grabbing"
             style={{ minHeight: height }}
           />

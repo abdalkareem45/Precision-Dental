@@ -87,7 +87,7 @@ export const CpgStepViewer3D: React.FC<CpgStepViewer3DProps> = ({
     // 1. Scene setup
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0x0a1630);
+    scene.background = null;
 
     // 2. Camera setup
     const camera = new THREE.PerspectiveCamera(
@@ -104,8 +104,9 @@ export const CpgStepViewer3D: React.FC<CpgStepViewer3DProps> = ({
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
-      alpha: true
+      alpha: true,
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -699,7 +700,7 @@ export const CpgStepViewer3D: React.FC<CpgStepViewer3DProps> = ({
       </div>
 
       {/* Main 3D Viewport with Bottom Dock */}
-      <div className="relative w-full overflow-hidden bg-radial from-[#0e214d] via-[#091530] to-[#050b1a]" style={{ height }}>
+      <div data-pd-viewer-stage className="relative w-full overflow-hidden bg-radial from-[#0e214d] via-[#091530] to-[#050b1a]" style={{ height }}>
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
         {/* Informational Callout Badge top-left */}

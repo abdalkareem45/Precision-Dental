@@ -134,7 +134,7 @@ export const ToothViewer3D: React.FC<ToothViewer3DProps> = ({
 
     // 1. Scene
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x020617); // Slate-950 medical workstation backdrop
+    scene.background = null;
     sceneRef.current = scene;
 
     // 2. Camera
@@ -147,8 +147,9 @@ export const ToothViewer3D: React.FC<ToothViewer3DProps> = ({
       canvas,
       antialias: true,
       powerPreference: 'high-performance',
-      alpha: false
+      alpha: true
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -462,6 +463,7 @@ export const ToothViewer3D: React.FC<ToothViewer3DProps> = ({
   return (
     <div
       ref={containerRef}
+      data-pd-viewer-stage
       className={`relative w-full h-full flex flex-col bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl select-none ${
         isFullscreen ? 'fixed inset-0 z-50 rounded-none' : ''
       }`}
@@ -624,6 +626,7 @@ export const ToothViewer3D: React.FC<ToothViewer3DProps> = ({
             <button
               key={preset.id}
               onClick={() => setCameraViewPreset(preset.id)}
+              aria-pressed={activePreset === preset.id}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition shrink-0 ${
                 activePreset === preset.id
                   ? 'bg-blue-600 text-white shadow-xs'
@@ -640,6 +643,7 @@ export const ToothViewer3D: React.FC<ToothViewer3DProps> = ({
           {/* Show / Hide Landmarks */}
           <button
             onClick={onToggleLandmarks}
+            aria-pressed={showLandmarks}
             className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition shadow-lg ${
               showLandmarks
                 ? 'bg-cyan-600/30 border-cyan-400 text-cyan-300 ring-1 ring-cyan-400/50'
@@ -653,6 +657,7 @@ export const ToothViewer3D: React.FC<ToothViewer3DProps> = ({
           {/* Caliper Measurement Toggle */}
           <button
             onClick={onToggleMeasurement}
+            aria-pressed={isMeasurementActive}
             className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition shadow-lg ${
               isMeasurementActive
                 ? 'bg-sky-600/30 border-sky-400 text-sky-300 ring-1 ring-sky-400/50'

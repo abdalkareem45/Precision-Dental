@@ -116,7 +116,7 @@ export const MultiToothSandbox: React.FC<MultiToothSandboxProps> = ({
     const height = container.clientHeight || 520;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x090d16);
+    scene.background = null;
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
@@ -124,6 +124,7 @@ export const MultiToothSandbox: React.FC<MultiToothSandboxProps> = ({
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -501,7 +502,7 @@ export const MultiToothSandbox: React.FC<MultiToothSandboxProps> = ({
         </div>
 
         {/* Three.js Canvas Container */}
-        <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing flex-1" />
+        <div ref={mountRef} data-pd-viewer-stage className="w-full h-full cursor-grab active:cursor-grabbing flex-1" />
 
         <div className="absolute bottom-3 right-3 pointer-events-none text-[11px] text-slate-400 bg-slate-900/70 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-slate-800">
           Rotate with mouse / touch • Scroll to zoom

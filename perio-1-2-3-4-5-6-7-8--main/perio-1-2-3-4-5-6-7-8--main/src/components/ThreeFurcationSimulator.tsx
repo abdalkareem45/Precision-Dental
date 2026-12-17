@@ -36,7 +36,7 @@ export const ThreeFurcationSimulator: React.FC = () => {
     const height = container.clientHeight || 420;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0f1d);
+    scene.background = null;
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
@@ -44,6 +44,7 @@ export const ThreeFurcationSimulator: React.FC = () => {
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -249,13 +250,13 @@ export const ThreeFurcationSimulator: React.FC = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 w-full">
-      {/* 3D Furcation Simulation (2 Columns) */}
-      <div className="lg:col-span-2 bg-slate-900 rounded-3xl border border-slate-800 p-5 shadow-2xl flex flex-col justify-between relative min-h-[460px]">
+    <div data-pd-model-layout className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)] gap-5 w-full">
+      {/* Clinical Furcation Model */}
+      <div className="min-w-0 bg-slate-900 rounded-3xl border border-slate-800 p-5 shadow-2xl flex flex-col justify-between relative min-h-[460px]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono font-bold bg-purple-950 text-purple-300 px-3 py-1 rounded-full border border-purple-800">
-              Curved Nabers Probe Simulation
+              CLINICAL MODEL • NABERS PROBE EXPLORER
             </span>
             <span className="text-xs text-slate-300 font-semibold">
               Human Mandibular 1st Molar (#46)
@@ -265,11 +266,12 @@ export const ThreeFurcationSimulator: React.FC = () => {
           <div className="flex items-center gap-2 text-xs">
             <button
               onClick={() => setShowCrossSection(!showCrossSection)}
+              aria-pressed={showCrossSection}
               className={`px-3 py-1 rounded-lg border font-semibold transition cursor-pointer ${
                 showCrossSection ? 'bg-purple-600 border-purple-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              {showCrossSection ? 'Full 3D Render' : 'Cross-Section Cutout'}
+              {showCrossSection ? 'Full Clinical View' : 'Cross-Section Cutout'}
             </button>
           </div>
         </div>
@@ -286,50 +288,52 @@ export const ThreeFurcationSimulator: React.FC = () => {
         </div>
 
         {/* Three.js Canvas */}
-        <div ref={mountRef} className="w-full h-[320px] cursor-grab active:cursor-grabbing my-auto" />
+        <div ref={mountRef} data-pd-viewer-stage className="w-full h-[320px] min-h-[380px] cursor-grab active:cursor-grabbing my-auto" />
 
-        {/* Bottom Nabers Insertion Slider */}
-        <div className="bg-slate-950/90 p-4 rounded-2xl border border-slate-800 space-y-3">
+      </div>
+
+      <aside className="min-w-0 bg-slate-900 rounded-3xl border border-slate-800 p-5 shadow-2xl flex flex-col justify-between space-y-3">
+        <div className="rounded-2xl border border-slate-800 bg-slate-950/90 p-4 space-y-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#C9A24B]">Clinical Model Goals</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-300">Adjust probe entrance and insertion depth to compare clinical findings across furcation grades.</p>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-300">Nabers Probe Insertion:</span>
+              <span className="font-semibold text-slate-300">Nabers Probe Insertion</span>
               <span className="font-mono text-purple-400 font-bold">{probeInsertionPercent}%</span>
             </div>
-
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 text-[11px]">Entrance:</span>
-              <button
-                onClick={() => setProbeEntrance('buccal')}
-                className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
-                  probeEntrance === 'buccal' ? 'bg-purple-600 border-purple-400 text-white font-bold' : 'bg-slate-900 border-slate-800 text-slate-400'
-                }`}
-              >
-                Buccal Furcation
-              </button>
-              <button
-                onClick={() => setProbeEntrance('lingual')}
-                className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
-                  probeEntrance === 'lingual' ? 'bg-purple-600 border-purple-400 text-white font-bold' : 'bg-slate-900 border-slate-800 text-slate-400'
-                }`}
-              >
-                Lingual Furcation
-              </button>
-            </div>
+            <span className="text-slate-400 text-[13px]">Entrance</span>
           </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setProbeEntrance('buccal')}
+              aria-pressed={probeEntrance === 'buccal'}
+              className={`rounded-lg border px-2.5 py-2 text-sm font-medium transition cursor-pointer ${probeEntrance === 'buccal' ? 'bg-purple-600 border-purple-400 text-white font-bold' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
+            >
+              Buccal Furcation
+            </button>
+            <button
+              type="button"
+              onClick={() => setProbeEntrance('lingual')}
+              aria-pressed={probeEntrance === 'lingual'}
+              className={`rounded-lg border px-2.5 py-2 text-sm font-medium transition cursor-pointer ${probeEntrance === 'lingual' ? 'bg-purple-600 border-purple-400 text-white font-bold' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
+            >
+              Lingual Furcation
+            </button>
+          </div>
           <input
             type="range"
             min="0"
             max="100"
             value={probeInsertionPercent}
             onChange={(e) => setProbeInsertionPercent(parseInt(e.target.value))}
+            aria-label="Nabers probe insertion depth"
             className="w-full accent-purple-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
           />
         </div>
-      </div>
 
-      {/* Glickman Grades Selector (1 Column) */}
-      <div className="bg-slate-900 rounded-3xl border border-slate-800 p-5 shadow-2xl flex flex-col justify-between space-y-3">
         <div>
           <h3 className="font-bold text-white text-sm uppercase tracking-wider border-b border-slate-800 pb-3">
             Glickman Furcation Grades (1953)
@@ -365,6 +369,7 @@ export const ThreeFurcationSimulator: React.FC = () => {
               <button
                 key={g.grade}
                 onClick={() => setFurcationGrade(g.grade as any)}
+                aria-pressed={furcationGrade === g.grade}
                 className={`w-full text-left p-3 rounded-2xl border text-xs transition flex flex-col gap-1 cursor-pointer ${
                   furcationGrade === g.grade
                     ? 'bg-purple-950/80 border-purple-500 text-white ring-1 ring-purple-500/50'
@@ -390,7 +395,7 @@ export const ThreeFurcationSimulator: React.FC = () => {
             <strong className="text-white">Maxillary Molar Rule:</strong> Maxillary molars possess 3 furcations (mesial, buccal, distal). Mesial furcation is probed from the PALATAL aspect because it is located 2/3 toward the palate.
           </span>
         </div>
-      </div>
+      </aside>
     </div>
   );
 };

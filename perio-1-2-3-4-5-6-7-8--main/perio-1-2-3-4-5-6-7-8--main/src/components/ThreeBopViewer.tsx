@@ -39,7 +39,7 @@ export const ThreeBopViewer: React.FC<ThreeBopViewerProps> = ({ tooth, onToggleS
     const height = container.clientHeight || 340;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0f1d);
+    scene.background = null;
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 50);
@@ -47,6 +47,7 @@ export const ThreeBopViewer: React.FC<ThreeBopViewerProps> = ({ tooth, onToggleS
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -288,7 +289,7 @@ export const ThreeBopViewer: React.FC<ThreeBopViewerProps> = ({ tooth, onToggleS
       </div>
 
       {/* 3D Canvas */}
-      <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing flex-1" />
+      <div ref={mountRef} data-pd-viewer-stage className="w-full h-full cursor-grab active:cursor-grabbing flex-1" />
 
       {/* Bottom Probing Sites Direct Buttons */}
       <div className="bg-slate-900/95 border-t border-slate-800 p-2.5 flex items-center justify-between gap-1 overflow-x-auto">

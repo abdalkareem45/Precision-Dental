@@ -4,10 +4,11 @@ import type { QuizQuestion } from '../types/lecture';
 
 interface KnowledgeCheckProps {
   lectureTitle: string;
+  curriculumNumber: number;
   questions: QuizQuestion[];
 }
 
-export function KnowledgeCheck({ lectureTitle, questions }: KnowledgeCheckProps) {
+export function KnowledgeCheck({ lectureTitle, curriculumNumber, questions }: KnowledgeCheckProps) {
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -39,10 +40,10 @@ export function KnowledgeCheck({ lectureTitle, questions }: KnowledgeCheckProps)
       <div className="px-5 py-4 sm:px-6 border-b border-[#E6E8EC] bg-[#0B1F4D] text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="text-xs text-[#E6C775] font-medium">
-            Self-Assessment · {lectureTitle}
+            SELF-ASSESSMENT • LECTURE {String(curriculumNumber).padStart(2, '0')} • {answeredCount}/{questions.length} ANSWERED
           </div>
           <h3 className="text-lg font-bold tracking-tight mt-0.5">
-            Interactive Knowledge Check
+            Clinical Concept Check
           </h3>
         </div>
         <div className="flex items-center gap-4 text-sm">
@@ -136,7 +137,7 @@ export function KnowledgeCheck({ lectureTitle, questions }: KnowledgeCheckProps)
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <p className="text-xs text-[#52607A]">
-            Educational self-check only; quiz scores do not establish clinical competence.
+            Quiz results support self-study review and do not establish clinical competence.
           </p>
           <div className="flex items-center gap-3">
             <button
@@ -150,6 +151,7 @@ export function KnowledgeCheck({ lectureTitle, questions }: KnowledgeCheckProps)
             <button
               type="button"
               onClick={handleSubmit}
+              data-pd-primary-action
               disabled={submitted}
               className="px-5 py-2 rounded-lg bg-[#1B3A8C] text-white text-sm font-semibold hover:bg-[#0B1F4D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B]"
             >

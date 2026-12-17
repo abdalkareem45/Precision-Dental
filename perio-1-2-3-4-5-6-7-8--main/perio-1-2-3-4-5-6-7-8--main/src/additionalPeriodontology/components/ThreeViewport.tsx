@@ -109,12 +109,14 @@ export function ThreeViewport({
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
+        alpha: true,
       });
     } catch {
       setWebglError('WebGL rendering is unavailable on this browser context.');
       return;
     }
 
+    renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -136,9 +138,9 @@ export function ThreeViewport({
     renderer.domElement.setAttribute('aria-label', `${title} interactive 3D viewport`);
 
     const scene = new THREE.Scene();
-    const bgHex = 0x0b1f4d;
-    scene.background = new THREE.Color(bgHex);
-    scene.fog = new THREE.FogExp2(bgHex, 0.032);
+    const fogHex = 0x0b1f4d;
+    scene.background = null;
+    scene.fog = new THREE.FogExp2(fogHex, 0.032);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
@@ -416,26 +418,27 @@ export function ThreeViewport({
   };
 
   return (
-    <div className="space-y-3">
+    <div data-pd-model-layout className="grid items-start gap-4">
       <div
-        className={`relative w-full ${heightClassName} rounded-xl overflow-hidden border border-[#1B3A8C]/25 bg-[#0B1F4D] select-none`}
+        data-pd-viewer-stage
+        className={`relative w-full ${heightClassName} min-h-[380px] rounded-xl overflow-hidden border border-white/15 select-none`}
       >
         {/* Dedicated empty WebGL mount container */}
-        <div ref={mountRef} className="w-full h-full" />
+        <div ref={mountRef} className="absolute inset-0 h-full w-full" />
 
         {/* Fallback if WebGL unavailable */}
         {webglError && (
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#0B1F4D] text-white">
-            <p className="text-sm font-semibold text-[#E6C775] mb-2">3D Viewport Fallback</p>
+            <p className="text-sm font-semibold text-[#C9A24B] mb-2">Clinical Model Viewer Fallback</p>
             <p className="text-sm text-[#E6E8EC] max-w-md mb-4">{webglError}</p>
-            <p className="text-xs text-[#CBD5E1] max-w-lg leading-relaxed">{ariaDescription}</p>
+            <p className="text-[13px] text-[#E6E8EC] max-w-lg leading-relaxed">{ariaDescription}</p>
           </div>
         )}
 
         {/* Top-left compact non-obstructing title & readout */}
         <div className="absolute top-3 left-3 z-10 pointer-events-none max-w-[calc(100%-9.5rem)]">
           <div className="inline-block max-w-full rounded-lg bg-[#0B1F4D]/92 border border-[#C9A24B]/35 px-3 py-1.5 text-white">
-            <div className="text-[11px] font-medium text-[#E6C775] truncate">{title}</div>
+            <div className="text-[13px] font-medium text-[#C9A24B] truncate">{title}</div>
             {statusReadout && (
               <div className="text-xs font-mono tabular-nums text-[#E6E8EC] truncate mt-0.5">
                 {statusReadout}
@@ -459,7 +462,7 @@ export function ThreeViewport({
           <button
             type="button"
             onClick={handleResetView}
-            aria-label="Reset 3D camera"
+            aria-label="Reset clinical model camera"
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B1F4D]/92 border border-white/15 text-xs font-medium text-[#FAF8F3] hover:border-[#C9A24B] transition-colors min-h-[34px] focus-visible:outline-2 focus-visible:outline-[#C9A24B]"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#E6C775]" />
@@ -471,7 +474,7 @@ export function ThreeViewport({
         {showTextAlt && (
           <div className="absolute top-14 right-3 z-20 w-[min(20rem,calc(100%-1.5rem))] rounded-lg bg-[#0B1F4D]/95 border border-[#C9A24B]/45 p-3.5 text-xs text-[#FAF8F3] leading-relaxed shadow-lg">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="font-semibold text-[#E6C775]">3D Model Structure &amp; Controls</span>
+              <span className="font-semibold text-[#C9A24B]">Structural Guide &amp; Anatomical Summary</span>
               <button
                 type="button"
                 onClick={() => setShowTextAlt(false)}
@@ -487,35 +490,30 @@ export function ThreeViewport({
           </div>
         )}
 
-        {/* Collapsible Bottom Control Dock (Zero Center Viewport Occlusion) */}
-        <div
-          className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(900px,calc(100%-1.5rem))] flex flex-col items-center"
-        >
+      </div>
+
+      <aside className="min-w-0 rounded-xl border border-white/15 bg-[#071433] p-4 text-[#FAF8F3]">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#C9A24B]">
+          Clinical Model Goals
+        </p>
+        <p className="mt-2 text-[13px] leading-relaxed text-[#E6E8EC]">{ariaDescription}</p>
+        <div className="mt-4 border-t border-white/10 pt-3">
           <button
             type="button"
             onClick={() => setDockOpen((v) => !v)}
             aria-expanded={dockOpen}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg bg-[#0B1F4D]/95 border border-b-0 border-[#C9A24B]/40 text-[11px] font-semibold text-[#E6C775] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#C9A24B]"
+            className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg border border-white/15 bg-[#0B1F4D] px-3 py-2 text-left text-sm font-semibold text-[#FAF8F3] hover:border-[#C9A24B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B]"
           >
-            {dockOpen ? (
-              <>
-                <ChevronDown className="w-3.5 h-3.5" />
-                Hide Controls
-              </>
-            ) : (
-              <>
-                <ChevronUp className="w-3.5 h-3.5" />
-                Show Controls
-              </>
-            )}
+            <span className="inline-flex items-center gap-2">Interactive Controls</span>
+            {dockOpen ? <ChevronDown className="h-4 w-4 text-[#C9A24B]" /> : <ChevronUp className="h-4 w-4 text-[#C9A24B]" />}
           </button>
 
           {dockOpen && (
-            <div className="w-full max-h-[210px] sm:max-h-[240px] overflow-y-auto pd-scroll-thin rounded-xl bg-[#0B1F4D]/95 border border-[#C9A24B]/35 p-3 text-white shadow-lg space-y-2.5">
+            <div className="mt-3 max-h-[min(70vh,680px)] overflow-y-auto pd-scroll-thin rounded-xl border border-white/10 bg-[#071433] p-3 text-[#FAF8F3] shadow-lg space-y-3">
               {cameraPresets.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] font-medium text-[#CBD5E1] mr-1">Camera:</span>
+                    <span className="text-[13px] font-medium text-[#E6E8EC] mr-1">View:</span>
                     {cameraPresets.map((preset) => {
                       const active = activePreset === preset.id;
                       return (
@@ -523,6 +521,7 @@ export function ThreeViewport({
                           key={preset.id}
                           type="button"
                           onClick={() => handleSelectPreset(preset)}
+                          aria-pressed={active}
                           className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                             active
                               ? 'bg-[#C9A24B] text-[#0B1F4D] font-semibold'
@@ -535,7 +534,7 @@ export function ThreeViewport({
                     })}
                   </div>
                   {legendItems && legendItems.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#E6E8EC]">
+                    <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#E6E8EC]">
                       {legendItems.map((item) => (
                         <span key={item.label} className="inline-flex items-center gap-1.5">
                           <span
@@ -554,13 +553,13 @@ export function ThreeViewport({
             </div>
           )}
         </div>
-      </div>
-
-      {/* Accessible description strip below canvas for screen readers & quick reference */}
-      <p className="text-xs text-[#52607A] leading-relaxed">
-        <span className="font-semibold text-[#0B1F4D]">Interactive 3D Guide: </span>
-        {ariaDescription}
-      </p>
+        <details className="mt-4 rounded-lg border border-white/10 bg-[#0B1F4D] p-3">
+          <summary className="cursor-pointer text-sm font-semibold text-[#FAF8F3] focus-visible:outline-2 focus-visible:outline-[#C9A24B]">
+            Structural Guide &amp; Anatomical Summary
+          </summary>
+          <p className="mt-2 text-[13px] leading-relaxed text-[#E6E8EC]">{ariaDescription}</p>
+        </details>
+      </aside>
     </div>
   );
 }

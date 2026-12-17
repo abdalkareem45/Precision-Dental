@@ -243,7 +243,7 @@ export const MedicallyCompromisedMaster: React.FC<MedicallyCompromisedMasterProp
 
       {/* Sub-View 4: Board Quiz */}
       {activeSubView === 'board_quiz' && (
-        <MedCompQuizModule />
+        <MedCompQuizModule curriculumNumber={currentPart === 'part1' ? 4 : 5} />
       )}
 
       {/* Sub-View 5: Full Lecture Notes */}

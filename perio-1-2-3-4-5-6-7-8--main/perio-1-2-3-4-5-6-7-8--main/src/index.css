@@ -148,3 +148,301 @@ input[type="range"].pd-slider::-moz-range-thumb {
 ::-webkit-scrollbar-thumb:hover {
   background: #C9A24B;
 }
+
+body[data-pd-subject="periodontics"] #root {
+  --periodontics-navy: #0B1F4D;
+  --periodontics-inset: #071433;
+  --periodontics-royal: #1B3A8C;
+  --periodontics-gold: #C9A24B;
+  --periodontics-ivory: #FAF8F3;
+  --periodontics-marble: #E6E8EC;
+  --periodontics-border: rgba(230, 232, 236, 0.16);
+  color: var(--periodontics-ivory);
+}
+
+body[data-pd-subject="periodontics"] #root > div {
+  width: 100%;
+}
+
+body[data-pd-subject="periodontics"] #root > div > main,
+body[data-pd-subject="periodontics"] #root > div > footer > div,
+body[data-pd-subject="periodontics"] #root article {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+body[data-pd-subject="periodontics"] #root main :where(
+  div, section, article, aside, li
+):is(
+  [class~="bg-white"],
+  [class*="bg-white/"],
+  [class*="bg-[#FFFFFF"],
+  [class*="bg-[#FAF8F3"],
+  [class*="bg-[#F5F0E6"],
+  [class*="bg-[#FEF3C7"],
+  [class*="bg-[#E0F2FE"],
+  [class*="bg-[#FBBF24"],
+  [class*="bg-[#EC4899"],
+  [class*="bg-yellow-"],
+  [class*="bg-pink-"],
+  [class*="bg-rose-"],
+  [class*="bg-cyan-"]
+),
+body[data-pd-subject="periodontics"] #root main :where(
+  div, section, article, aside, li
+)[style*="background: #fff"],
+body[data-pd-subject="periodontics"] #root main :where(
+  div, section, article, aside, li
+)[style*="background: #ffffff"],
+body[data-pd-subject="periodontics"] #root main :where(
+  div, section, article, aside, li
+)[style*="background-color: rgb(255, 255, 255)"],
+body[data-pd-subject="periodontics"] #root main :where(
+  div, section, article, aside, li
+)[style*="background-color: rgb(245, 240, 230)"],
+body[data-pd-subject="periodontics"] #root main :where(
+  div, section, article, aside, li
+)[style*="background-color: rgb(254, 243, 199)"],
+body[data-pd-subject="periodontics"] #root main :where(
+  div, section, article, aside, li
+)[style*="background-color: rgb(224, 242, 254)"] {
+  background-color: var(--periodontics-inset) !important;
+  border-color: var(--periodontics-border) !important;
+  color: var(--periodontics-ivory) !important;
+}
+
+body[data-pd-subject="periodontics"] #root main :is(
+  .diagram-canvas-box,
+  [data-pd-2d-panel]
+) {
+  min-height: 0;
+  border: 1px solid var(--periodontics-border) !important;
+  background: var(--periodontics-inset) !important;
+  color: var(--periodontics-ivory) !important;
+}
+
+body[data-pd-subject="periodontics"] #root main :where(
+  div, section, article, aside, li
+):is(
+  [class~="bg-white"],
+  [class*="bg-white/"],
+  [class*="bg-[#FFFFFF"],
+  [class*="bg-[#FAF8F3"],
+  [class*="bg-[#F5F0E6"],
+  [class*="bg-[#FEF3C7"],
+  [class*="bg-[#E0F2FE"],
+  [class*="bg-[#FBBF24"],
+  [class*="bg-[#EC4899"],
+  [class*="bg-yellow-"],
+  [class*="bg-pink-"],
+  [class*="bg-rose-"],
+  [class*="bg-cyan-"]
+) :is(p, span, li, td, th, label, strong) {
+  color: var(--periodontics-ivory) !important;
+}
+
+body[data-pd-subject="periodontics"] #root main :where(
+  div, section, article, aside, li
+):is(
+  [class~="bg-white"],
+  [class*="bg-white/"],
+  [class*="bg-[#FFFFFF"],
+  [class*="bg-[#FAF8F3"],
+  [class*="bg-[#F5F0E6"],
+  [class*="bg-[#FEF3C7"],
+  [class*="bg-[#E0F2FE"],
+  [class*="bg-[#FBBF24"],
+  [class*="bg-[#EC4899"],
+  [class*="bg-yellow-"],
+  [class*="bg-pink-"],
+  [class*="bg-rose-"],
+  [class*="bg-cyan-"]
+) :is(h1, h2, h3, h4) {
+  color: var(--periodontics-gold) !important;
+}
+
+body[data-pd-subject="periodontics"] #root main :where(
+  p, span, li, td, th, label, small
+) {
+  font-size: max(13px, 0.8125rem) !important;
+  line-height: 1.45;
+}
+
+body[data-pd-subject="periodontics"] #root main [class*="text-[#0B1F4D"],
+body[data-pd-subject="periodontics"] #root main [class*="text-[#071433"],
+body[data-pd-subject="periodontics"] #root main [class*="text-[#1E293B"],
+body[data-pd-subject="periodontics"] #root main [class*="text-[#334155"],
+body[data-pd-subject="periodontics"] #root main [class*="text-slate-900"],
+body[data-pd-subject="periodontics"] #root main [class*="text-gray-900"] {
+  color: var(--periodontics-ivory) !important;
+}
+
+body[data-pd-subject="periodontics"] #root main [data-measurement],
+body[data-pd-subject="periodontics"] #root main [data-clinical-threshold],
+body[data-pd-subject="periodontics"] #root main [class*="text-amber-"],
+body[data-pd-subject="periodontics"] #root main [class*="text-yellow-"] {
+  color: var(--periodontics-gold) !important;
+}
+
+body[data-pd-subject="periodontics"] #root main button,
+body[data-pd-subject="periodontics"] #root main [role="button"] {
+  min-height: 40px;
+  background-color: var(--periodontics-inset) !important;
+  border: 1px solid rgba(230, 232, 236, 0.22) !important;
+  color: var(--periodontics-ivory) !important;
+  font-size: max(14px, 0.875rem) !important;
+  font-weight: 600;
+  opacity: 1 !important;
+  position: relative;
+}
+
+body[data-pd-subject="periodontics"] #root main button::before,
+body[data-pd-subject="periodontics"] #root main button::after,
+body[data-pd-subject="periodontics"] #root main [role="button"]::before,
+body[data-pd-subject="periodontics"] #root main [role="button"]::after {
+  display: none !important;
+}
+
+body[data-pd-subject="periodontics"] #root main button > *,
+body[data-pd-subject="periodontics"] #root main [role="button"] > * {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+body[data-pd-subject="periodontics"] #root main button:is(
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [data-active="true"],
+  [data-state="active"],
+  [data-pd-primary-action],
+  .active,
+  .selected
+),
+body[data-pd-subject="periodontics"] #root main [role="button"]:is(
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [data-active="true"],
+  [data-pd-primary-action],
+  .active,
+  .selected
+),
+body[data-pd-subject="periodontics"] #root main button[class*="bg-blue-"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-cyan-600"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-purple-"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-indigo-"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-pink-"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-rose-"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-amber-"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-yellow-"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-cyan-"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-emerald-"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-[#C9A24B"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-[#1B3A8C"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-[#FBBF24"],
+body[data-pd-subject="periodontics"] #root main button[class*="bg-[#EC4899"] {
+  background-color: var(--periodontics-gold) !important;
+  border-color: var(--periodontics-gold) !important;
+  color: var(--periodontics-navy) !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+
+body[data-pd-subject="periodontics"] #root main :is(
+  [data-pd-model-layout],
+  .model-card-body,
+  .lab-card-body
+) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr) !important;
+  gap: 24px;
+  align-items: start;
+}
+
+body[data-pd-subject="periodontics"] #root main :is(
+  [data-pd-viewer-stage],
+  .sandbox-stage,
+  .viewer-canvas-wrapper,
+  .model-container,
+  [class*="viewer"],
+  [class*="sandbox"]
+),
+body[data-pd-subject="periodontics"] #root main :is(
+  [data-pd-model-layout] .model-container
+) {
+  min-height: 380px !important;
+  border: 1px solid var(--periodontics-border) !important;
+  border-radius: 12px !important;
+  background: radial-gradient(circle at 50% 42%, #162F6B 0%, #09183B 72%, #061029 100%) !important;
+}
+
+body[data-pd-subject="periodontics"] #root main canvas {
+  display: block;
+  width: 100%;
+  min-height: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body[data-pd-subject="periodontics"] #root main svg text,
+body[data-pd-subject="periodontics"] #root main svg tspan {
+  fill: var(--periodontics-ivory) !important;
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+body[data-pd-subject="periodontics"] #root main svg :is(line, path, polyline)[stroke="#000"],
+body[data-pd-subject="periodontics"] #root main svg :is(line, path, polyline)[stroke="#000000"],
+body[data-pd-subject="periodontics"] #root main svg :is(line, path, polyline)[stroke="#0B1F4D"],
+body[data-pd-subject="periodontics"] #root main svg :is(line, path, polyline)[stroke="#1E293B"],
+body[data-pd-subject="periodontics"] #root main svg :is(line, path, polyline)[stroke="#334155"] {
+  stroke: var(--periodontics-marble) !important;
+  stroke-width: 1.5px !important;
+}
+
+body[data-pd-subject="periodontics"] #root main :is(.diagram-callout-pill, .clinical-callout-pill, .hud-pill, [data-callout]) {
+  background: rgba(7, 20, 51, 0.92) !important;
+  border: 1px solid rgba(201, 162, 75, 0.45) !important;
+  border-radius: 6px;
+  color: var(--periodontics-ivory) !important;
+  font-size: max(13px, 0.8125rem) !important;
+  padding: 4px 10px;
+}
+
+@media (max-width: 900px) {
+  body[data-pd-subject="periodontics"] #root main :is(
+    [data-pd-model-layout],
+    .model-card-body,
+    .lab-card-body
+  ) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (forced-colors: active) {
+  body[data-pd-subject="periodontics"] #root main button:focus-visible,
+  body[data-pd-subject="periodontics"] #root main [role="button"]:focus-visible {
+    outline: 2px solid ButtonText;
+    outline-offset: 3px;
+  }
+}
+
+body[data-pd-subject="periodontics"] #root main .pd-periodontics-section-subtitle {
+  margin: 0.5rem 0 1.25rem;
+  color: var(--periodontics-marble);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+body[data-pd-subject="periodontics"] .pd-shell-step[aria-current="step"] {
+  border-color: var(--periodontics-gold) !important;
+  background: var(--periodontics-gold) !important;
+  box-shadow: 0 0 0 1px rgba(201, 162, 75, 0.28);
+  color: var(--periodontics-navy) !important;
+}
+
+body[data-pd-subject="periodontics"] .pd-shell-step[aria-current="step"] .pd-shell-step-index {
+  color: var(--periodontics-navy) !important;
+}

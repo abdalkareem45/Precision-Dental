@@ -69,21 +69,21 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode; badge?: string }[] = [
-    { id: 'boneloss', label: '1. Bone Loss', icon: <Activity className="w-4 h-4 text-[#dfbe6e]" />, badge: '5th Year PDF' },
-    { id: 'furcation', label: '2. Furcation I', icon: <Compass className="w-4 h-4 text-cyan-400" />, badge: 'Dr. Maha Shukri' },
-    { id: 'cpg_guidelines', label: '3. CPG Guidelines', icon: <FileCheck2 className="w-4 h-4 text-[#38bdf8]" />, badge: 'Dr. Alaa Omran' },
-    { id: 'med_compromised_1', label: '4. Med Comp I', icon: <Heart className="w-4 h-4 text-rose-400" />, badge: 'Dr. Maha Shukri' },
-    { id: 'med_compromised_2', label: '5. Med Comp II', icon: <Pill className="w-4 h-4 text-purple-400" />, badge: 'Dr. Maha Shukri' },
+    { id: 'boneloss', label: '1. Bone Loss', icon: <Activity className="w-4 h-4 text-[#dfbe6e]" />, badge: 'Clinical topic' },
+    { id: 'furcation', label: '2. Furcation I', icon: <Compass className="w-4 h-4 text-cyan-400" />, badge: 'Periodontal anatomy' },
+    { id: 'cpg_guidelines', label: '3. CPG Guidelines', icon: <FileCheck2 className="w-4 h-4 text-[#38bdf8]" />, badge: 'Clinical guidance' },
+    { id: 'med_compromised_1', label: '4. Med Comp I', icon: <Heart className="w-4 h-4 text-rose-400" />, badge: 'Risk assessment' },
+    { id: 'med_compromised_2', label: '5. Med Comp II', icon: <Pill className="w-4 h-4 text-purple-400" />, badge: 'Systemic care' },
     { id: 'staging', label: '6. Staging Matrix', icon: <Table2 className="w-4 h-4 text-[#C9A24B]" />, badge: '2018 EFP' },
     { id: 'treatment', label: '7. Treatment Plans', icon: <GitCommit className="w-4 h-4 text-[#38bdf8]" />, badge: 'Stage IV' },
     { id: 'mechanics', label: '8. Visual Mechanics', icon: <Sparkles className="w-4 h-4 text-[#38bdf8]" />, badge: 'Biophysics' },
     { id: 'kareem_lectures', label: 'Curriculum Hub', icon: <BookOpen className="w-4 h-4 text-[#C9A24B]" />, badge: 'Master Hub' },
-    { id: 'laboratory', label: '3D Anatomy Lab', icon: <Boxes className="w-4 h-4 text-[#60a5fa]" />, badge: '32 Teeth' },
-    { id: 'sandbox', label: 'Perio Sandbox', icon: <Boxes className="w-4 h-4 text-[#9aa3b2]" /> },
+    { id: 'laboratory', label: 'Clinical Anatomy & Periodontal Models', icon: <Boxes className="w-4 h-4 text-[#60a5fa]" />, badge: '32 Teeth' },
+    { id: 'sandbox', label: 'Clinical Case Labs', icon: <Boxes className="w-4 h-4 text-[#9aa3b2]" /> },
     { id: 'diagnostics', label: 'Clinical Exam', icon: <Stethoscope className="w-4 h-4 text-rose-400" /> },
-    { id: 'quiz', label: 'Board Quiz', icon: <HelpCircle className="w-4 h-4 text-purple-400" />, badge: '20 MCQs' },
-    { id: 'cases', label: 'Board Cases', icon: <Award className="w-4 h-4 text-emerald-400" /> },
-    { id: 'dashboard', label: 'Student Quotas', icon: <GraduationCap className="w-4 h-4 text-[#dfbe6e]" />, badge: '5th Stage' }
+    { id: 'quiz', label: 'Clinical Concept Check', icon: <HelpCircle className="w-4 h-4 text-purple-400" />, badge: '20 questions' },
+    { id: 'cases', label: 'Clinical Case Studies', icon: <Award className="w-4 h-4 text-emerald-400" /> },
+    { id: 'dashboard', label: 'Student Quotas', icon: <GraduationCap className="w-4 h-4 text-[#dfbe6e]" />, badge: 'Curriculum' }
   ];
 
   const handleNavClick = (tab: NavTab) => {

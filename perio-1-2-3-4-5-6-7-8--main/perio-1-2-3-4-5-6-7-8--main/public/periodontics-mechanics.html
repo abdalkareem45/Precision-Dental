@@ -3,14 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Periodontics by Kareem — Lectures 1, 2, 3, 4</title>
+  <title>Periodontics • 5th-Year Dental Curriculum</title>
   <!-- Tailwind CSS CDN -->
   <link rel="stylesheet" href="./periodontics-mechanics.css" />
   <style>
-    /* Custom styling for clean medical aesthetics */
+    :root {
+      --pd-navy: #0B1F4D;
+      --pd-inset: #071433;
+      --pd-royal: #1B3A8C;
+      --pd-gold: #C9A24B;
+      --pd-ivory: #FAF8F3;
+      --pd-marble: #E6E8EC;
+    }
+    body {
+      background: var(--pd-navy) !important;
+      color: var(--pd-ivory) !important;
+      font-family: Montserrat, sans-serif;
+    }
+    body :is(.bg-slate-900, .bg-slate-900\/90) { background-color: var(--pd-navy) !important; }
+    body :is(.bg-slate-950, .bg-slate-950\/90) { background-color: var(--pd-inset) !important; }
+    body :is(.text-slate-400, .text-slate-300) { color: var(--pd-marble) !important; }
+    body :is(.text-cyan-300, .text-cyan-400, .text-blue-400, .text-purple-400, .text-emerald-400) { color: var(--pd-gold) !important; }
+    body svg text, body svg tspan {
+      fill: var(--pd-ivory) !important;
+      font-family: Montserrat, sans-serif !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+    }
+    body svg text[data-measurement], body svg text[data-clinical-threshold] { fill: var(--pd-gold) !important; }
+    body svg :is(line, path, polyline)[stroke="#000"],
+    body svg :is(line, path, polyline)[stroke="#0B1F4D"],
+    body svg :is(line, path, polyline)[stroke="#1E293B"],
+    body svg :is(line, path, polyline)[stroke="#334155"] {
+      stroke: var(--pd-marble) !important;
+      stroke-width: 1.5px !important;
+    }
+    body button {
+      min-height: 40px;
+      background-color: var(--pd-inset) !important;
+      border: 1px solid rgba(230, 232, 236, 0.22) !important;
+      color: var(--pd-ivory) !important;
+      opacity: 1 !important;
+      font-size: max(14px, 0.875rem) !important;
+    }
+    body button::before, body button::after { display: none !important; }
+    body button:is([aria-pressed="true"], [aria-selected="true"], [data-active="true"], .active),
+    body button[class*="bg-blue-"], body button[class*="bg-cyan-"],
+    body button[class*="bg-purple-"], body button[class*="bg-pink-"],
+    body button[class*="bg-rose-"], body button[class*="bg-emerald-"],
+    body button[class*="bg-[#C9A24B"] {
+      background-color: var(--pd-gold) !important;
+      border-color: var(--pd-gold) !important;
+      color: var(--pd-navy) !important;
+      font-weight: 700 !important;
+    }
+    body :is(p, span, li, td, th, label, small) { font-size: max(13px, 0.8125rem) !important; line-height: 1.45; }
+    body input[type=range] { background: var(--pd-royal) !important; }
     input[type=range] {
       -webkit-appearance: none;
-      background: #1e293b;
       border-radius: 9999px;
     }
     input[type=range]::-webkit-slider-thumb {
@@ -18,55 +68,56 @@
       height: 20px;
       width: 20px;
       border-radius: 50%;
-      background: #38bdf8;
+      background: var(--pd-gold);
       cursor: pointer;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+      border: 2px solid var(--pd-navy);
+      box-shadow: 0 0 10px rgba(201, 162, 75, 0.5);
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-cyan-500 selection:text-slate-950 antialiased p-3 sm:p-6 lg:p-8">
+<body class="bg-[#0B1F4D] text-[#FAF8F3] min-h-screen font-sans selection:bg-[#C9A24B] selection:text-[#0B1F4D] antialiased p-3 sm:p-6 lg:p-8">
 
-  <div class="max-w-6xl mx-auto space-y-8">
+  <div class="max-w-[1200px] mx-auto space-y-8">
     
     <!-- Top Header Banner -->
-    <header class="bg-gradient-to-r from-blue-950/80 via-slate-900 to-indigo-950/80 border border-blue-800/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+    <header class="bg-[#0B1F4D] border border-[#E6E8EC]/20 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <img src="../brand-mark.svg" alt="" aria-hidden="true" width="44" height="44" class="absolute top-6 right-6 hidden sm:block" />
       <div class="relative z-10 max-w-4xl space-y-2">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
-            🦷 Periodontics by Kareem
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#071433] text-[#C9A24B] border border-[#C9A24B]/40">
+            5TH-YEAR CURRICULUM • PERIODONTICS
           </span>
-          <span class="px-3 py-1 rounded-full text-xs font-bold font-mono bg-cyan-950 text-cyan-300 border border-cyan-800">
-            Lectures 1, 2, 3, 4
+          <span class="px-3 py-1 rounded-full text-xs font-bold font-mono bg-[#071433] text-[#FAF8F3] border border-white/15">
+            Lectures 01–04
           </span>
-          <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
-            Zero-Chatbot • 100% Visual Mechanics
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#071433] text-[#E6E8EC] border border-white/15">
+            Clinical topics &amp; cases
           </span>
         </div>
         <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">
-          Periodontics by Kareem <span class="text-cyan-400">— Lectures 1, 2, 3, 4</span>
+          Periodontics <span class="text-[#C9A24B]">— Lectures 01–04</span>
         </h1>
         <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-          Interactive mechanics derived from periodontics principles: The CAL vs. PD anatomy simulator, cellular breakdown of clinical signs, and the cause-and-effect EFP treatment sequence.
+          Clinical periodontal principles covering CAL and probing depth, tissue breakdown, and stepwise treatment planning.
         </p>
       </div>
     </header>
 
     <!-- Navigation / Quick Jump Bar -->
     <nav class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 p-2 rounded-2xl sticky top-2 z-40 backdrop-blur-md">
-      <div class="flex items-center gap-1">
-        <a href="#simulator" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600/30 text-cyan-300 border border-blue-500/40 hover:bg-blue-600/50 transition">
-          1. CAL vs. PD Simulator
+      <div class="flex flex-wrap items-center gap-1">
+        <a href="#simulator" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#C9A24B] text-[#0B1F4D] border border-[#C9A24B] hover:bg-[#dfbe6e] transition">
+          1. CAL &amp; Probing Depth
         </a>
         <a href="#flowchart" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          2. Clinical Signs Cascades
+          2. Clinical Signs &amp; Tissue Changes
         </a>
         <a href="#timeline" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          3. EFP Stepwise Timeline
+          3. Stepwise Treatment Pathway
         </a>
       </div>
       <div class="text-[11px] font-mono text-slate-400 pr-2">
-        Stand-alone Single Page
+        CLINICAL TOPICS &amp; CASES
       </div>
     </nav>
 
@@ -79,10 +130,10 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-            <span class="text-xs font-mono font-bold text-cyan-400 uppercase">Mechanism 1</span>
+            <span class="text-xs font-mono font-bold text-cyan-400 uppercase">LAB 1.1 • CAL &amp; PROBING DEPTH</span>
           </div>
           <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">
-            The CAL vs. PD "Anatomy Simulator"
+            Clinical Attachment Loss &amp; Probing Depth
           </h2>
           <p class="text-xs sm:text-sm text-slate-300">
             Probe Depth (PD) changes because it measures from the soft tissue margin. Clinical Attachment Loss (CAL) remains a true measure of destruction because it measures from the fixed CEJ.
@@ -250,10 +301,10 @@
       <div class="border-b border-slate-800 pb-4">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-          <span class="text-xs font-mono font-bold text-rose-400 uppercase">Mechanism 2</span>
+          <span class="text-xs font-mono font-bold text-rose-400 uppercase">LAB 1.2 • PERIODONTAL SIGNS EXPLORER</span>
         </div>
         <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">
-          The Clinical Sign Mechanism Flowchart
+          Clinical Signs &amp; Tissue Changes
         </h2>
         <p class="text-xs sm:text-sm text-slate-300">
           Click each cardinal clinical sign to reveal the biological/mechanical sequence explaining why it occurs.
@@ -300,10 +351,10 @@
       <div class="border-b border-slate-800 pb-4">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>
-          <span class="text-xs font-mono font-bold text-blue-400 uppercase">Mechanism 3</span>
+          <span class="text-xs font-mono font-bold text-blue-400 uppercase">LAB 1.3 • STEPWISE TREATMENT PLANNING</span>
         </div>
         <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">
-          The Stepwise Therapy "Cause-and-Effect" Timeline
+          Stepwise Periodontal Therapy Timeline
         </h2>
         <p class="text-xs sm:text-sm text-slate-300">
           European Federation of Periodontology (EFP) S3 treatment sequence. Every step must happen in this exact biological sequence.
@@ -342,6 +393,24 @@
         <!-- Dynamically rendered via JS -->
       </div>
     </section>
+
+    <footer class="grid gap-4 border-t border-[#E6E8EC]/20 py-6 md:grid-cols-[1.2fr_2fr_1fr] md:items-center">
+      <a href="../index.html" class="flex items-center gap-3 text-[#FAF8F3] no-underline">
+        <img src="../brand-mark.svg" alt="" aria-hidden="true" width="40" height="40" />
+        <span>
+          <strong class="block text-sm tracking-wider">PRECISION DENTAL</strong>
+          <span lang="ar" dir="rtl" class="block text-sm font-bold text-[#C9A24B]">دقة الأسنان</span>
+          <span class="block text-xs text-[#E6E8EC]">Precision Dental — 5th-Year Curriculum • Periodontics (23 Lectures)</span>
+        </span>
+      </a>
+      <p class="m-0 text-[13px] leading-relaxed text-[#E6E8EC]">
+        For educational purposes only. Clinical decisions require professional assessment and current clinical guidance.
+      </p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 text-sm font-semibold text-[#C9A24B]">
+        <a href="../index.html" class="text-[#C9A24B]">Home</a>
+        <a href="../index.html#feedback" class="text-[#C9A24B]">Feedback &amp; contact</a>
+      </nav>
+    </footer>
 
   </div>
 

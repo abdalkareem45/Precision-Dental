@@ -36,7 +36,7 @@ interface ThreeStageProps {
 export const ThreeStage: React.FC<ThreeStageProps> = ({
   title,
   subtitle,
-  badgeText = 'Interactive 3D Sandbox',
+  badgeText = 'Clinical Model',
   isDark,
   onTick,
   onSetup,
@@ -57,13 +57,19 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
   const [webglError, setWebglError] = useState<string | null>(null);
   const [controlsOpen, setControlsOpen] = useState<boolean>(true);
   const [expanded, setExpanded] = useState<boolean>(false);
+  const clinicalBadgeText = badgeText
+    .replace(/\b(?:2D|3D)\s+model\b/gi, 'CLINICAL MODEL')
+    .replace(/\b(?:2D|3D)\s+(?:interactive\s+)?lab\b/gi, 'CLINICAL LAB')
+    .replace(/\b(?:2D|3D)\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 
   // Sync dark background without recreating WebGL context
   useEffect(() => {
     const h = handleRef.current;
     if (!h) return;
     h.isDark = isDark;
-    h.scene.background = new THREE.Color(isDark ? 0x071330 : 0xf4f2eb);
+    h.scene.background = null;
     h.requestRender();
   }, [isDark]);
 
@@ -84,7 +90,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         powerPreference: 'high-performance',
-        alpha: false,
+        alpha: true,
       });
     } catch {
       setWebglError('WebGL rendering is unavailable in this browser context.');
@@ -110,8 +116,9 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
     mount.innerHTML = '';
     mount.appendChild(renderer.domElement);
 
+    renderer.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(isDark ? 0x071330 : 0xf4f2eb);
+    scene.background = null;
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -297,7 +304,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       aria-label={title}
       className={
         expanded
-          ? 'fixed inset-3 z-50 flex flex-col rounded-2xl border border-[#C9A24B]/50 bg-[#FAF8F3] dark:bg-[#0B1F4D] shadow-2xl overflow-hidden'
+          ? 'fixed inset-3 z-50 flex flex-col rounded-2xl border border-[#C9A24B]/50 bg-[#071433] shadow-2xl overflow-auto'
           : 'flex flex-col rounded-2xl border border-[#E6E8EC] dark:border-[#1E3A7A] bg-white/90 dark:bg-[#0B1F4D]/85 shadow-sm overflow-hidden'
       }
     >
@@ -305,7 +312,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#E6E8EC] dark:border-[#1E3A7A]">
         <div className="min-w-0">
           <div className="text-[11px] font-semibold tracking-wider uppercase text-[#C9A24B]">
-            {badgeText} · Drag to Orbit · Pinch/Scroll to Zoom
+            {clinicalBadgeText} · Drag to Orbit · Pinch/Scroll to Zoom
           </div>
           <h3 className="text-sm sm:text-base font-bold text-[#0B1F4D] dark:text-[#FAF8F3] truncate">
             {title}
@@ -317,7 +324,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
             type="button"
             onClick={handleResetView}
             className="min-h-[40px] min-w-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E6E8EC] dark:border-[#24438F] text-[#0B1F4D] dark:text-[#FAF8F3] hover:border-[#C9A24B] focus-visible:outline-2 focus-visible:outline-[#C9A24B] transition-colors cursor-pointer"
-            aria-label={`Reset 3D camera for ${title}`}
+            aria-label={`Reset clinical model camera for ${title}`}
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#C9A24B]" />
             <span className="hidden sm:inline">Reset View</span>
@@ -326,66 +333,86 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-[#E6E8EC] dark:border-[#24438F] text-[#0B1F4D] dark:text-[#FAF8F3] hover:border-[#C9A24B] focus-visible:outline-2 focus-visible:outline-[#C9A24B] transition-colors cursor-pointer"
-            aria-label={expanded ? `Exit fullscreen for ${title}` : `Expand 3D view for ${title}`}
+            aria-label={expanded ? `Exit fullscreen for ${title}` : `Expand clinical model for ${title}`}
           >
             {expanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* 3D Canvas Viewport */}
-      <div className={`relative w-full ${expanded ? 'flex-1 min-h-[280px]' : heightClassName}`}>
-        <div ref={mountRef} className="w-full h-full" />
+      <div
+        data-pd-model-layout
+        className={`grid min-h-0 gap-4 p-4 ${expanded ? 'flex-1' : ''}`}
+      >
+        {/* Clinical model viewer */}
+        <div
+          data-pd-viewer-stage
+          className={`relative w-full min-h-[380px] ${expanded ? 'h-full' : heightClassName} overflow-hidden rounded-xl border border-white/15 select-none`}
+        >
+          <div ref={mountRef} className="absolute inset-0 h-full w-full" />
 
-        {legend && legend.length > 0 && (
-          <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2 max-w-[85%]">
-            {legend.map((item) => (
-              <div
-                key={item.label}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#FAF8F3]/90 dark:bg-[#0B1F4D]/90 text-[#0B1F4D] dark:text-[#FAF8F3] border border-[#E6E8EC] dark:border-[#24438F] shadow-xs"
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: item.color }}
-                />
-                <span>{item.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
+          {legend && legend.length > 0 && (
+            <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2 max-w-[85%]">
+              {legend.map((item) => (
+                <div
+                  key={item.label}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[13px] font-medium bg-[rgba(7,20,51,0.92)] text-[#FAF8F3] border border-[#C9A24B]/45 shadow-xs"
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: item.color }}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
 
-        {webglError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#FAF8F3] dark:bg-[#0B1F4D]">
-            <p className="text-sm font-semibold text-[#0B1F4D] dark:text-[#FAF8F3] mb-2">
-              {webglError}
-            </p>
-            <p className="text-xs text-[#0B1F4D]/75 dark:text-[#E6E8EC]/80 max-w-md">
-              {accessibleSummary}
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* Accessible text summary + Collapsible Controls Dock */}
-      {controls && (
-        <div className="border-t border-[#E6E8EC] dark:border-[#1E3A7A] bg-[#FAF8F3]/85 dark:bg-[#09183D]">
-          <button
-            type="button"
-            onClick={() => setControlsOpen((o) => !o)}
-            className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-[#1B3A8C] dark:text-[#C9A24B] hover:bg-[#E6E8EC]/40 dark:hover:bg-[#132963]/50 focus-visible:outline-2 focus-visible:outline-[#C9A24B] cursor-pointer"
-            aria-expanded={controlsOpen}
-          >
-            <span className="inline-flex items-center gap-2">
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              Interactive Sandbox Controls
-            </span>
-            <ChevronDown
-              className={`w-4 h-4 transition-transform ${controlsOpen ? 'rotate-180' : ''}`}
-            />
-          </button>
-          {controlsOpen && <div className="px-4 pb-4 pt-1">{controls}</div>}
+          {webglError && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#071433]">
+              <p className="text-sm font-semibold text-[#FAF8F3] mb-2">
+                {webglError}
+              </p>
+              <p className="text-[13px] text-[#E6E8EC] max-w-md">
+                {accessibleSummary}
+              </p>
+            </div>
+          )}
         </div>
-      )}
+
+        <aside className="min-w-0 rounded-xl border border-white/15 bg-[#071433] p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#C9A24B]">
+            Clinical Model Goals
+          </p>
+          <p className="mt-2 text-[13px] leading-relaxed text-[#E6E8EC]">{subtitle}</p>
+          {controls && (
+            <div className="mt-4 border-t border-white/10 pt-3">
+              <button
+                type="button"
+                onClick={() => setControlsOpen((open) => !open)}
+                className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg border border-white/15 bg-[#0B1F4D] px-3 py-2 text-left text-sm font-semibold text-[#FAF8F3] hover:border-[#C9A24B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B]"
+                aria-expanded={controlsOpen}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 text-[#C9A24B]" />
+                  Interactive Controls
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 text-[#C9A24B] transition-transform ${controlsOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+              {controlsOpen && <div className="pt-3">{controls}</div>}
+            </div>
+          )}
+          <details className="mt-4 rounded-lg border border-white/10 bg-[#0B1F4D] p-3">
+            <summary className="cursor-pointer text-sm font-semibold text-[#FAF8F3] focus-visible:outline-2 focus-visible:outline-[#C9A24B]">
+              Structural Guide &amp; Anatomical Summary
+            </summary>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#E6E8EC]">{accessibleSummary}</p>
+          </details>
+        </aside>
+      </div>
 
       <p className="sr-only">{accessibleSummary}</p>
     </section>

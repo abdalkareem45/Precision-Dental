@@ -62,8 +62,11 @@ test('standalone Periodontics mechanics page uses local production styles', { ti
   page.on('console', message => { if (message.type() === 'warning') errors.push(message.text()); });
   try {
     await page.goto(`${server.origin}${previewPrefix}perio-1-2-3-4-5-6-7-8--main/periodontics-mechanics.html`, { waitUntil: 'domcontentloaded' });
-    await page.getByRole('heading', { name: /Periodontics by Kareem/ }).waitFor();
-    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(6, 10, 18)');
+    await page.getByRole('heading', { name: /Periodontics.*Lectures 01–04/ }).waitFor();
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 31, 77)');
+    assert.match(await page.locator('footer').innerText(), /Precision Dental — 5th-Year Curriculum • Periodontics \(23 Lectures\)/);
+    assert.match(await page.locator('footer').innerText(), /For educational purposes only/);
+    assert.doesNotMatch(await page.locator('body').innerText(), /Periodontics by Kareem|\b(?:2D|3D)\b|\bDr\.|\bPDF\b/i);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

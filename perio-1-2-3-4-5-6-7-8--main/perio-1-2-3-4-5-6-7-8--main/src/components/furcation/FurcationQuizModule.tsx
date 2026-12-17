@@ -211,6 +211,7 @@ export const FurcationQuizModule: React.FC = () => {
     const q = questions.find((item) => item.id === parseInt(qId));
     return q && q.correctIndex === ans ? acc + 1 : acc;
   }, 0);
+  const answeredCount = Object.keys(selectedAnswers).length;
 
   return (
     <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6">
@@ -218,15 +219,20 @@ export const FurcationQuizModule: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-purple-600 text-white font-black text-sm flex items-center justify-center font-mono shadow">
-              12
+            <span className="w-8 h-8 rounded-xl bg-[#C9A24B] text-[#0B1F4D] font-black text-sm flex items-center justify-center font-mono shadow">
+              02
             </span>
-            <h3 className="text-lg sm:text-2xl font-black text-white">
-              Furcation Mastery Examination
-            </h3>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#C9A24B]">
+                SELF-ASSESSMENT • LECTURE 02 • {answeredCount}/{questions.length} ANSWERED
+              </p>
+              <h3 className="text-lg sm:text-2xl font-black text-white">
+                Clinical Concept Check
+              </h3>
+            </div>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Official University of Baghdad Board-Level Questions covering Dr. Maha Shukri's Lecture Notes.
+            Review clinical scenarios and core periodontal principles.
           </p>
         </div>
 
@@ -241,10 +247,11 @@ export const FurcationQuizModule: React.FC = () => {
 
           <button
             onClick={handleReset}
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
-            title="Reset Quiz"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-slate-800 px-3 py-2 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+            aria-label="Reset Quiz"
           >
             <RotateCcw className="w-4 h-4" />
+            <span>Reset Quiz</span>
           </button>
         </div>
       </div>
@@ -258,11 +265,11 @@ export const FurcationQuizModule: React.FC = () => {
             </div>
             <div>
               <h4 className="text-lg font-black text-white">
-                Examination Completed!
+                Clinical review complete
               </h4>
               <p className="text-xs text-slate-300">
                 You scored <strong>{score} out of {questions.length}</strong> ({Math.round((score / questions.length) * 100)}%).
-                {score >= 10 ? ' Outstanding mastery of Dr. Maha Shukri’s furcation anatomy and clinical diagnostics!' : ' Review the explanations below to solidify your understanding.'}
+                {score >= 10 ? ' Strong understanding of furcation anatomy and clinical diagnostics.' : ' Review the explanations below to reinforce key clinical concepts.'}
               </p>
             </div>
           </div>
@@ -270,7 +277,7 @@ export const FurcationQuizModule: React.FC = () => {
             onClick={handleReset}
             className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shrink-0"
           >
-            Retake Exam
+            Reset Quiz
           </button>
         </div>
       )}
@@ -295,7 +302,7 @@ export const FurcationQuizModule: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-3 mb-3">
                 <span className="text-xs font-black text-[#C9A24B] font-mono">
-                  Q{qIndex + 1} of {questions.length} • {q.lecturePage}
+                  Q{String(qIndex + 1).padStart(2, '0')} of {questions.length}
                 </span>
                 {isAnswered && (
                   <span className={`text-xs font-bold font-mono px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
@@ -331,6 +338,7 @@ export const FurcationQuizModule: React.FC = () => {
                       key={optIndex}
                       disabled={isAnswered}
                       onClick={() => handleSelectOption(q.id, optIndex)}
+                      aria-pressed={optIndex === userAnswer}
                       className={`p-3 rounded-xl border text-left text-xs transition flex items-center justify-between cursor-pointer ${optStyle}`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -353,7 +361,7 @@ export const FurcationQuizModule: React.FC = () => {
                   <BookOpen className="w-4 h-4 text-[#C9A24B] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold text-[#C9A24B] block mb-0.5">
-                      Lecture Citation ({q.lecturePage}):
+                      Clinical Insight:
                     </span>
                     <p className="leading-relaxed text-[11px] text-slate-300">
                       {q.explanation}

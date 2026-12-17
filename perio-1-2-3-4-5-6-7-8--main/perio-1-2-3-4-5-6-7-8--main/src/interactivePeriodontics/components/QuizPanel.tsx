@@ -4,10 +4,11 @@ import { QuizQuestion } from '../types/lecture';
 
 interface QuizPanelProps {
   lectureTitle: string;
+  curriculumNumber: number;
   questions: QuizQuestion[];
 }
 
-export const QuizPanel: React.FC<QuizPanelProps> = ({ lectureTitle, questions }) => {
+export const QuizPanel: React.FC<QuizPanelProps> = ({ lectureTitle, curriculumNumber, questions }) => {
   const [selectedByQ, setSelectedByQ] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -30,16 +31,16 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({ lectureTitle, questions })
 
   return (
     <section
-      aria-label={`Knowledge Check for ${lectureTitle}`}
+      aria-label={`Clinical Concept Check for Lecture ${String(curriculumNumber).padStart(2, '0')}: ${lectureTitle}`}
       className="rounded-2xl border border-[#E6E8EC] dark:border-[#1E3A7A] bg-white/95 dark:bg-[#0B1F4D]/85 p-5 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E6E8EC] dark:border-[#1E3A7A]">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wider text-[#C9A24B]">
-            Self-Assessment · Instant Clinical Rationale
+            SELF-ASSESSMENT • LECTURE {String(curriculumNumber).padStart(2, '0')} • {answeredCount}/{questions.length} ANSWERED
           </div>
           <h3 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-[#FAF8F3]">
-            Knowledge Check
+            Clinical Concept Check
           </h3>
         </div>
         <div className="flex items-center gap-2">
@@ -97,6 +98,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({ lectureTitle, questions })
                       type="button"
                       disabled={submitted}
                       onClick={() => handleSelect(q.id, opt.id)}
+                      aria-pressed={isChosen}
                       className={cls}
                     >
                       <span>{opt.label}</span>
@@ -140,12 +142,16 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({ lectureTitle, questions })
           <button
             type="button"
             onClick={() => setSubmitted(true)}
+            data-pd-primary-action
             className="min-h-[44px] px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1B3A8C] text-[#FAF8F3] border border-[#C9A24B] hover:bg-[#142D70] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#C9A24B]"
           >
             Check Answers
           </button>
         </div>
       )}
+      <p className="pt-3 text-xs leading-relaxed text-[#E6E8EC]">
+        Quiz results support self-study review and do not establish clinical competence.
+      </p>
     </section>
   );
 };

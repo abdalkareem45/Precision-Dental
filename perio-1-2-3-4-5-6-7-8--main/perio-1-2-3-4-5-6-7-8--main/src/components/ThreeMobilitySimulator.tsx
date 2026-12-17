@@ -36,7 +36,7 @@ export const ThreeMobilitySimulator: React.FC = () => {
     const height = container.clientHeight || 400;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x090e1a);
+    scene.background = null;
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
@@ -44,6 +44,7 @@ export const ThreeMobilitySimulator: React.FC = () => {
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -292,7 +293,7 @@ export const ThreeMobilitySimulator: React.FC = () => {
         </div>
 
         {/* Three.js Canvas */}
-        <div ref={mountRef} className="w-full h-[320px] cursor-grab active:cursor-grabbing my-auto" />
+        <div ref={mountRef} data-pd-viewer-stage className="w-full h-[320px] min-h-[380px] cursor-grab active:cursor-grabbing my-auto" />
 
         {/* Bottom Interactive Force & Direction Controls */}
         <div className="bg-slate-950/90 p-4 rounded-2xl border border-slate-800 space-y-3">

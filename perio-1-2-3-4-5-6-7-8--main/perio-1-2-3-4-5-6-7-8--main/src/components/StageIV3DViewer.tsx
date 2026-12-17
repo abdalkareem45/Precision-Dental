@@ -30,7 +30,7 @@ export const StageIV3DViewer: React.FC<StageIV3DViewerProps> = ({ phenotype }) =
     const height = container.clientHeight || 380;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0f1d);
+    scene.background = null;
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
@@ -38,6 +38,7 @@ export const StageIV3DViewer: React.FC<StageIV3DViewerProps> = ({ phenotype }) =
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -375,7 +376,7 @@ export const StageIV3DViewer: React.FC<StageIV3DViewerProps> = ({ phenotype }) =
       )}
 
       {/* 3D Canvas */}
-      <div ref={mountRef} className="w-full h-[280px] cursor-grab active:cursor-grabbing rounded-2xl overflow-hidden border border-slate-900" />
+      <div ref={mountRef} data-pd-viewer-stage className="w-full h-[280px] min-h-[380px] cursor-grab active:cursor-grabbing rounded-2xl overflow-hidden border border-slate-900" />
     </div>
   );
 };

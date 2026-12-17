@@ -64,7 +64,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
     // 1. Scene
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0x060f24);
+    scene.background = null;
 
     // Subtle atmospheric fog
     scene.fog = new THREE.FogExp2(0x060f24, 0.035);
@@ -76,6 +76,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
 
     // 3. Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, heightPx);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -605,25 +606,25 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-4 w-full">
-      {/* 3D Viewport Box */}
-      <div className="relative w-full rounded-3xl overflow-hidden border border-cyan-500/30 bg-[#060f24] shadow-2xl">
+    <div data-pd-model-layout className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)] gap-4 w-full">
+      {/* Clinical Model Viewport */}
+      <div data-pd-viewer-stage className="relative min-w-0 w-full min-h-[420px] rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
         {/* Three.js canvas container */}
         <div
           ref={mountRef}
           style={{ height }}
-          className="w-full cursor-grab active:cursor-grabbing select-none"
+          className="w-full min-h-[380px] cursor-grab active:cursor-grabbing select-none"
         />
 
         {/* Viewport Top Overlay: Quick Info & Presets */}
         <div className="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
           <div className="bg-slate-950/85 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-slate-800 shadow-xl pointer-events-auto flex items-center gap-2.5">
             <span className="w-6 h-6 rounded-lg bg-[#C9A24B] text-slate-950 font-black text-xs flex items-center justify-center font-mono">
-              3D
+              02
             </span>
             <div>
               <div className="text-xs font-black text-white flex items-center gap-1.5">
-                <span>Furcation 3D Anatomical Engine</span>
+                <span>Clinical Furcation Anatomy</span>
                 <span className="text-[10px] text-cyan-400 font-mono">
                   {toothType === 'mandibular_molar' ? 'Mandibular Molar (Bifurcated)' : toothType === 'maxillary_molar' ? 'Maxillary Molar (Trifurcated)' : 'Maxillary Premolar'}
                 </span>
@@ -639,6 +640,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             <span className="text-[10px] text-slate-400 uppercase font-mono px-1.5 font-bold">Angle:</span>
             <button
               onClick={() => setCameraPreset('buccal')}
+              aria-pressed={cameraPreset === 'buccal'}
               className={`px-2.5 py-1 rounded-xl font-bold transition ${
                 cameraPreset === 'buccal'
                   ? 'bg-blue-600 text-white shadow'
@@ -649,6 +651,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setCameraPreset('lingual')}
+              aria-pressed={cameraPreset === 'lingual'}
               className={`px-2.5 py-1 rounded-xl font-bold transition ${
                 cameraPreset === 'lingual'
                   ? 'bg-blue-600 text-white shadow'
@@ -659,17 +662,19 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setCameraPreset('palatal_mesial')}
+              aria-pressed={cameraPreset === 'palatal_mesial'}
               className={`px-2.5 py-1 rounded-xl font-bold transition ${
                 cameraPreset === 'palatal_mesial'
                   ? 'bg-[#C9A24B] text-slate-950 shadow font-black'
                   : 'text-slate-400 hover:text-white'
               }`}
-              title="Crucial Dr. Maha Shukri Lecture Rule: Mesial furca of max molars is probed from PALATAL!"
+              title="Approach the mesial furcation of maxillary molars from the palatal side."
             >
               Palatal-Mesial
             </button>
             <button
               onClick={() => setCameraPreset('occlusal')}
+              aria-pressed={cameraPreset === 'occlusal'}
               className={`px-2.5 py-1 rounded-xl font-bold transition ${
                 cameraPreset === 'occlusal'
                   ? 'bg-blue-600 text-white shadow'
@@ -709,6 +714,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
           <div className="bg-slate-950/90 backdrop-blur-md p-1.5 rounded-2xl border border-slate-800 pointer-events-auto flex items-center gap-1.5 self-end sm:self-auto text-xs">
             <button
               onClick={() => setShowProbe(!showProbe)}
+              aria-pressed={showProbe}
               className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition flex items-center gap-1 ${
                 showProbe ? 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-400'
               }`}
@@ -717,6 +723,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setShowBone(!showBone)}
+              aria-pressed={showBone}
               className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition flex items-center gap-1 ${
                 showBone ? 'bg-blue-600 text-white' : 'bg-slate-900 text-slate-400'
               }`}
@@ -725,6 +732,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setShowGingiva(!showGingiva)}
+              aria-pressed={showGingiva}
               className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition flex items-center gap-1 ${
                 showGingiva ? 'bg-pink-600 text-white' : 'bg-slate-900 text-slate-400'
               }`}
@@ -736,7 +744,11 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
       </div>
 
       {/* Control Panel: Tooth Selection, Hamp Degree, CEP & Trunk Height */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 bg-[#07132e] border border-slate-800 p-4 rounded-3xl shadow-xl">
+      <aside data-pd-model-controls className="min-w-0 rounded-3xl bg-[#071433] border border-white/15 p-4 shadow-xl space-y-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#C9A24B]">Clinical Model Goals</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-[#E6E8EC]">Select a tooth pattern and periodontal finding to compare furcation anatomy and clinical access.</p>
+        </div>
         {/* 1. Tooth Anatomy Type */}
         <div className="space-y-1.5">
           <label className="text-[11px] font-mono uppercase font-bold text-slate-400 flex items-center gap-1.5">
@@ -746,6 +758,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
           <div className="flex flex-col gap-1">
             <button
               onClick={() => setToothType('mandibular_molar')}
+              aria-pressed={toothType === 'mandibular_molar'}
               className={`px-3 py-2 rounded-xl text-xs font-bold text-left transition flex items-center justify-between ${
                 toothType === 'mandibular_molar'
                   ? 'bg-blue-600 text-white shadow'
@@ -757,6 +770,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setToothType('maxillary_molar')}
+              aria-pressed={toothType === 'maxillary_molar'}
               className={`px-3 py-2 rounded-xl text-xs font-bold text-left transition flex items-center justify-between ${
                 toothType === 'maxillary_molar'
                   ? 'bg-blue-600 text-white shadow'
@@ -768,6 +782,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setToothType('maxillary_premolar')}
+              aria-pressed={toothType === 'maxillary_premolar'}
               className={`px-3 py-2 rounded-xl text-xs font-bold text-left transition flex items-center justify-between ${
                 toothType === 'maxillary_premolar'
                   ? 'bg-blue-600 text-white shadow'
@@ -789,6 +804,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
           <div className="grid grid-cols-2 gap-1">
             <button
               onClick={() => setHampClass('class_1')}
+              aria-pressed={hampClass === 'class_1'}
               className={`p-2 rounded-xl text-xs font-bold text-center transition ${
                 hampClass === 'class_1'
                   ? 'bg-amber-600 text-white shadow ring-2 ring-amber-400'
@@ -799,6 +815,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setHampClass('class_2')}
+              aria-pressed={hampClass === 'class_2'}
               className={`p-2 rounded-xl text-xs font-bold text-center transition ${
                 hampClass === 'class_2'
                   ? 'bg-orange-600 text-white shadow ring-2 ring-orange-400'
@@ -809,6 +826,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setHampClass('class_3')}
+              aria-pressed={hampClass === 'class_3'}
               className={`p-2 rounded-xl text-xs font-bold text-center transition ${
                 hampClass === 'class_3'
                   ? 'bg-rose-600 text-white shadow ring-2 ring-rose-400'
@@ -819,6 +837,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setHampClass('class_4')}
+              aria-pressed={hampClass === 'class_4'}
               className={`p-2 rounded-xl text-xs font-bold text-center transition ${
                 hampClass === 'class_4'
                   ? 'bg-purple-600 text-white shadow ring-2 ring-purple-400'
@@ -830,6 +849,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
           </div>
           <button
             onClick={() => setHampClass('normal')}
+            aria-pressed={hampClass === 'normal'}
             className={`w-full py-1 rounded-xl text-[11px] font-semibold transition ${
               hampClass === 'normal'
                 ? 'bg-emerald-600 text-white'
@@ -849,6 +869,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
           <div className="flex flex-col gap-1">
             <button
               onClick={() => setCepGrade('none')}
+              aria-pressed={cepGrade === 'none'}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold text-left transition ${
                 cepGrade === 'none'
                   ? 'bg-slate-800 text-white border border-slate-600'
@@ -859,6 +880,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setCepGrade('grade_1')}
+              aria-pressed={cepGrade === 'grade_1'}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold text-left transition ${
                 cepGrade === 'grade_1'
                   ? 'bg-purple-700 text-white shadow'
@@ -869,6 +891,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setCepGrade('grade_2')}
+              aria-pressed={cepGrade === 'grade_2'}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold text-left transition ${
                 cepGrade === 'grade_2'
                   ? 'bg-purple-700 text-white shadow'
@@ -879,6 +902,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setCepGrade('grade_3')}
+              aria-pressed={cepGrade === 'grade_3'}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold text-left transition ${
                 cepGrade === 'grade_3'
                   ? 'bg-purple-700 text-white shadow font-bold'
@@ -899,6 +923,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
           <div className="flex flex-col gap-1">
             <button
               onClick={() => setRootTrunk('short')}
+              aria-pressed={rootTrunk === 'short'}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold text-left transition flex items-center justify-between ${
                 rootTrunk === 'short'
                   ? 'bg-emerald-600 text-white shadow'
@@ -910,6 +935,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setRootTrunk('moderate')}
+              aria-pressed={rootTrunk === 'moderate'}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold text-left transition flex items-center justify-between ${
                 rootTrunk === 'moderate'
                   ? 'bg-emerald-600 text-white shadow'
@@ -921,6 +947,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setRootTrunk('long')}
+              aria-pressed={rootTrunk === 'long'}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold text-left transition flex items-center justify-between ${
                 rootTrunk === 'long'
                   ? 'bg-emerald-600 text-white shadow'
@@ -932,6 +959,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
             <button
               onClick={() => setRootTrunk('fused')}
+              aria-pressed={rootTrunk === 'fused'}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold text-left transition flex items-center justify-between ${
                 rootTrunk === 'fused'
                   ? 'bg-emerald-600 text-white shadow'
@@ -943,7 +971,7 @@ export const Furcation3DViewer: React.FC<Furcation3DViewerProps> = ({
             </button>
           </div>
         </div>
-      </div>
+      </aside>
     </div>
   );
 };

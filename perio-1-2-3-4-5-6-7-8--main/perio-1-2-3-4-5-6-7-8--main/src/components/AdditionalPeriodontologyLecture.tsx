@@ -14,16 +14,6 @@ const LECTURE_COMPONENTS: Record<LectureId, LazyExoticComponent<ComponentType>> 
   'lecture-7': lazy(() => import('../additionalPeriodontology/lectures/lecture-07/Lecture07')),
 };
 
-const LECTURE_PDFS: Record<LectureId, string> = {
-  'lecture-1': 'lecture-09-dentine-hypersensitivity.pdf',
-  'lecture-2': 'lecture-10-gingival-crevicular-fluid.pdf',
-  'lecture-3': 'lecture-11-controlled-release-antimicrobials.pdf',
-  'lecture-4': 'lecture-12-periodontal-epidemiology.pdf',
-  'lecture-5': 'lecture-13-mucosa-implant-interface.pdf',
-  'lecture-6': 'lecture-14-furcation-therapy-part-ii.pdf',
-  'lecture-7': 'lecture-15-tooth-mobility.pdf',
-};
-
 interface AdditionalPeriodontologyLectureProps {
   lectureId: LectureId;
   curriculumNumber: number;
@@ -45,7 +35,7 @@ export function AdditionalPeriodontologyLecture({
     <article className="w-full space-y-4">
       <header className="rounded-2xl border border-[#C9A24B]/35 bg-[#07132e]/95 p-5 shadow-xl sm:p-7">
         <p className="text-xs font-semibold uppercase tracking-wide text-[#E6C775]">
-          Lecture {curriculumNumber} · {lecture.instructor} · {lecture.courseLabel}
+          5TH-YEAR CURRICULUM • PERIODONTICS • LECTURE {String(curriculumNumber).padStart(2, '0')}
         </p>
         <h1 className="mt-2 text-2xl font-black leading-tight text-white sm:text-3xl">
           {lecture.title}
@@ -77,20 +67,8 @@ export function AdditionalPeriodontologyLecture({
       </Suspense>
 
       {questions.length > 0 && (
-        <KnowledgeCheck lectureTitle={lecture.title} questions={questions} />
+        <KnowledgeCheck lectureTitle={lecture.title} curriculumNumber={curriculumNumber} questions={questions} />
       )}
-
-      <footer className="flex flex-col gap-3 rounded-xl border border-[#C9A24B]/20 bg-[#07132e]/70 p-4 text-xs leading-relaxed text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-        <p>{lecture.referencesNote}</p>
-        <a
-          href={`./assets/periodontology-lectures/${LECTURE_PDFS[lectureId]}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-[#C9A24B]/40 px-3 py-2 font-semibold text-[#E6C775] transition-colors hover:bg-[#C9A24B]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B]"
-        >
-          Open source lecture PDF
-        </a>
-      </footer>
     </article>
   );
 }

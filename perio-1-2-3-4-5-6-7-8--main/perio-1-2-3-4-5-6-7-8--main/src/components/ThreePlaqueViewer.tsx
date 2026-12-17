@@ -52,7 +52,7 @@ export const ThreePlaqueViewer: React.FC<ThreePlaqueViewerProps> = ({
     const height = container.clientHeight || 360;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0f1d);
+    scene.background = null;
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
@@ -60,6 +60,7 @@ export const ThreePlaqueViewer: React.FC<ThreePlaqueViewerProps> = ({
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -279,7 +280,7 @@ export const ThreePlaqueViewer: React.FC<ThreePlaqueViewerProps> = ({
         </div>
 
         {/* 3D Canvas */}
-        <div ref={mountRef} className="w-full h-[300px] cursor-grab active:cursor-grabbing my-auto" />
+        <div ref={mountRef} data-pd-viewer-stage className="w-full h-[300px] min-h-[380px] cursor-grab active:cursor-grabbing my-auto" />
 
         {/* Surface Toggles directly beneath 3D view */}
         <div className="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-2">
