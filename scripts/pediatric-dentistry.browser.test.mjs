@@ -52,6 +52,9 @@ test('Pediatric Dentistry preserves its modules and exposes the 22 available lec
     await page.locator('#precision-dental-lecture-shell').waitFor();
     const directoryCards = page.locator('[data-subject-lecture-card]');
     assert.equal(await directoryCards.count(), 22, 'The entry directory contains only lectures with source modules');
+    assert.equal(await page.locator('[data-subject-curriculum-overview]').count(), 1);
+    assert.match(await page.locator('[data-subject-lecture-directory]').innerText(), /child behavior management, dental trauma, pulp therapy, and preventive care/i);
+    assert.equal(await directoryCards.first().locator('[data-lecture-badge]').innerText(), 'LECTURE 01');
     assert.deepEqual(await directoryCards.evaluateAll(cards => cards.map(card => Number(card.getAttribute('data-lecture-number')))), [1, 2, 3, ...Array.from({ length: 19 }, (_, index) => index + 7)]);
     assert.equal(await page.locator('[data-subject-lecture-card] [data-lecture-open]').filter({ hasText: 'Module In Preparation' }).count(), 0);
     await directoryCards.first().click();
@@ -90,6 +93,54 @@ test('Pediatric Dentistry preserves its modules and exposes the 22 available lec
     }
 
     assert.deepEqual(errors, [], 'all lecture panels and local assets load without browser errors');
+  } finally {
+    await page.close();
+  }
+});
+
+test('Pediatric lecture views use the unified clinical shell, readable stages, and self-assessment', { timeout: 90_000 }, async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  try {
+    await page.goto(`${server.origin}${previewPrefix}${publicDirectory}/index.html#lecture-1`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await page.getByRole('heading', { name: 'Examination of the Mouth & Other Relevant Structures', exact: true }).waitFor();
+
+    assert.equal(await page.getByRole('heading', { name: 'Timing of First Dental Examination:' }).isVisible(), true);
+    assert.equal(await page.getByText(/SELF-ASSESSMENT • LECTURE 01 • 0\/3 ANSWERED/).count(), 1);
+    assert.equal(await page.getByRole('button', { name: 'Check Answers' }).count(), 1);
+    assert.equal(await page.getByText('Learning Objectives', { exact: true }).count(), 1);
+
+    const sectionNavigation = page.getByRole('navigation', { name: 'Lecture section navigation' });
+    assert.equal(await sectionNavigation.getByRole('button').count(), 4);
+    await sectionNavigation.getByRole('button').nth(1).click();
+    await page.waitForFunction(() => window.scrollY > 0);
+    assert.equal(await page.locator('.pediatric-curriculum__main').evaluate((element) => getComputedStyle(element).maxWidth), '1200px');
+
+    await page.goto(`${server.origin}${previewPrefix}${publicDirectory}/index.html#lecture-12`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await page.getByRole('heading', { name: 'Acquired & Developmental Disturbances of Teeth & Oral Structures', exact: true }).waitFor();
+    const pageText = await page.locator('#root').innerText();
+    assert.doesNotMatch(pageText, /Prof\. Dr\.|Baghdad College of Dentistry|Source lecture PDF|\b2D\b|\b3D\b|\(Lec\s*\d+\s*(?:p\.?|page)\s*\d+/i);
+    assert.equal(await page.locator('#root a[href*=".pdf"]:visible').count(), 0);
+    assert.equal(await page.getByText(/SELF-ASSESSMENT • LECTURE 12 • 0\/3 ANSWERED/).count(), 1);
+    assert.equal(await page.locator('#pediatric-section-anatomy').count(), 1);
+    assert.equal(await page.locator('#pediatric-section-cases').count(), 1);
+
+    const laterNavigation = page.getByRole('navigation', { name: 'Lecture section navigation' });
+    assert.equal(await laterNavigation.getByRole('button').count(), 4);
+    const buttonColors = await laterNavigation.getByRole('button').evaluateAll((buttons) => buttons.map((button) => ({
+      background: getComputedStyle(button).backgroundColor,
+      color: getComputedStyle(button).color,
+    })));
+    assert.deepEqual(buttonColors[0], { background: 'rgb(201, 162, 75)', color: 'rgb(11, 31, 77)' });
+    assert.deepEqual(buttonColors[1], { background: 'rgb(7, 20, 51)', color: 'rgb(250, 248, 243)' });
+    await laterNavigation.getByRole('button').nth(3).click();
+    await page.waitForFunction(() => document.activeElement?.id === 'pediatric-section-assessment');
+
+    const stage = page.locator('[data-pediatric-sandbox-stage]').first();
+    assert.match(await stage.evaluate((element) => getComputedStyle(element).backgroundImage), /radial-gradient/);
   } finally {
     await page.close();
   }

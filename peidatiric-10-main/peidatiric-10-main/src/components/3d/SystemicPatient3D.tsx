@@ -53,7 +53,7 @@ export const SystemicPatient3D: React.FC<{
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0c1222);
+    scene.background = null;
 
     const camera = new THREE.PerspectiveCamera(
       45,
@@ -67,7 +67,8 @@ export const SystemicPatient3D: React.FC<{
     const isHeadless =
       typeof navigator !== 'undefined' &&
       (navigator.webdriver || /HeadlessChrome/i.test(navigator.userAgent));
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(isHeadless ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -274,7 +275,7 @@ export const SystemicPatient3D: React.FC<{
   };
 
   return (
-    <div className={`relative w-full rounded-2xl overflow-hidden border border-[#C9A24B]/30 bg-[#0c1222] shadow-xl h-[460px] sm:h-[520px] ${className}`}>
+    <div data-pediatric-sandbox-stage="" className={`relative w-full rounded-2xl overflow-hidden border border-[#C9A24B]/30 bg-[#0c1222] shadow-xl h-[460px] sm:h-[520px] ${className}`}>
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
       {/* Header Overlay */}

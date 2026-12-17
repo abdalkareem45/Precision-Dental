@@ -124,7 +124,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
         {showSubtitle && size !== 'sm' && (
           <p className={`font-montserrat text-[10px] sm:text-xs font-semibold tracking-wider ${subColor} uppercase -mt-0.5`}>
-            Advanced Pediatric Dentistry & Trauma Atlas
+            5th-Year Dental Curriculum
           </p>
         )}
       </div>

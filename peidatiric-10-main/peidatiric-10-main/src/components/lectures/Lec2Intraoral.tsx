@@ -75,10 +75,7 @@ export const Lec2Intraoral: React.FC = () => {
         <div className="relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <span className="bg-[#C9A24B] text-[#0B1F4D] px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-              Lecture 2 • Pedodontics 5th Year
-            </span>
-            <span className="text-xs font-semibold text-gray-300">
-              Baghdad College of Dentistry • Assist. Prof. Dr. Aseel Haidar
+              5TH-YEAR CURRICULUM • PEDIATRIC DENTISTRY • LECTURE 02
             </span>
           </div>
 
@@ -92,20 +89,22 @@ export const Lec2Intraoral: React.FC = () => {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+      <nav aria-label="Lecture section navigation" className="pediatric-section-navigation border-b border-white/10">
         {(
           [
-            ['3d_arch', '1. Interactive 3D Arch & Quadrants', Sparkles],
-            ['soft_tissues', '2. Soft Tissues & The 3 C’s', Layers],
-            ['priorities', '3. The 6 Treatment Priorities', ListOrdered],
-            ['presentation', '4. Presentation to Parents', Smile],
+            ['3d_arch', 'Clinical Anatomy & Pathology', Sparkles],
+            ['soft_tissues', 'Soft-Tissue Examination', Layers],
+            ['priorities', 'Treatment Prioritization', ListOrdered],
+            ['presentation', 'Clinical Presentation & Planning', Smile],
           ] as const
-        ).map(([tabId, label, Icon]) => (
+        ).map(([tabId, label, Icon], index) => (
           <button
             key={tabId}
-            onClick={() => {
+            onClick={(event) => {
               soundFx.playClick();
               setActiveTab(tabId);
+              const section = event.currentTarget.parentElement?.parentElement?.children[index + 2];
+              if (section instanceof HTMLElement) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               activeTab === tabId
@@ -117,10 +116,10 @@ export const Lec2Intraoral: React.FC = () => {
             {label}
           </button>
         ))}
-      </div>
+      </nav>
 
       {/* Tab 1: 3D Arch */}
-      {activeTab === '3d_arch' && (
+      {true && (
         <div className="space-y-4">
           <PediatricArch3D highlightFeature="quadrant_tour" />
 
@@ -152,7 +151,7 @@ export const Lec2Intraoral: React.FC = () => {
       )}
 
       {/* Tab 2: Soft Tissues & 3 C's */}
-      {activeTab === 'soft_tissues' && (
+      {true && (
         <div className="space-y-6">
           <div className="bg-white p-5 rounded-2xl border border-[#C9A24B]/30 shadow-sm">
             <h3 className="text-base font-extrabold text-[#0B1F4D] mb-3">
@@ -216,7 +215,7 @@ export const Lec2Intraoral: React.FC = () => {
       )}
 
       {/* Tab 3: The 6 Treatment Priorities */}
-      {activeTab === 'priorities' && (
+      {true && (
         <div className="space-y-4">
           <div className="bg-white p-5 rounded-2xl border border-[#C9A24B]/30 shadow-sm">
             <h3 className="text-base font-extrabold text-[#0B1F4D] mb-3">
@@ -265,7 +264,7 @@ export const Lec2Intraoral: React.FC = () => {
       )}
 
       {/* Tab 4: Presentation to Parents */}
-      {activeTab === 'presentation' && (
+      {true && (
         <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
           <h3 className="text-base font-extrabold text-[#0B1F4D]">
             5-Step Presentation of Treatment Plan to Parents (Lec 2 p.6):

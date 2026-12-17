@@ -1,6 +1,7 @@
 import { createElement, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { LectureId, LectureTab } from './types';
 import { BrandLogo } from './components/brand/BrandLogo';
+import { PediatricSelfAssessment } from './components/lectures/PediatricSelfAssessment';
 import { Lec1Exam } from './components/lectures/Lec1Exam';
 import { Lec2Intraoral } from './components/lectures/Lec2Intraoral';
 import { Lec3Behavior } from './components/lectures/Lec3Behavior';
@@ -20,6 +21,18 @@ const AdditionalPediatricLecture = lazy(() =>
     default: module.AdditionalPediatricLecture,
   })),
 );
+
+const PAGE_CITATION_PATTERN = /\s*\(?\s*(?:Lec(?:ture)?\s*\d+\s*(?:p\.?|page)\s*\d+(?:\s*[-–]\s*\d+)?|Source:\s*Lecture\s*\d+[^)]*)\s*\)?/gi;
+const LECTURER_CREDIT_PATTERN = /Baghdad College of Dentistry|Prof\.\s*Dr\.\s*(?:Aseel Haidar|Zainab Juma)/i;
+const cleanStudentLabel = (value: string) => value
+  .replace(/\bLec(?:ture)?\s+([1-9])\b/gi, (_, digit: string) => `Lecture 0${digit}`)
+  .replace(/\bReset\s+3D\s+View\b/gi, 'Reset View')
+  .replace(/\b3D\s+Model\b/gi, 'Clinical Model')
+  .replace(/\b2D\s+Interactive\b/gi, 'Clinical Case')
+  .replace(/\b3D\s+Interactive\b/gi, 'Clinical')
+  .replace(/\b(?:2D|3D)\b/gi, '')
+  .replace(/\s{2,}/g, ' ');
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<LectureId>('lec1');
   const [unavailableLecture, setUnavailableLecture] = useState<number | null>(null);
@@ -28,7 +41,7 @@ export default function App() {
   const tabs = useMemo<LectureTab[]>(() => [
     {
       id: 'lec1',
-      badge: 'Lec 1',
+      badge: 'LECTURE 01',
       title: 'Mouth & TMJ Exam',
       arabicTitle: 'فحص الفم والمفصل',
       iconName: 'Stethoscope',
@@ -36,7 +49,7 @@ export default function App() {
     },
     {
       id: 'lec2',
-      badge: 'Lec 2',
+      badge: 'LECTURE 02',
       title: 'Intraoral & 3 C’s',
       arabicTitle: 'الأنسجة الرخوة والصلبة',
       iconName: 'Layers',
@@ -44,7 +57,7 @@ export default function App() {
     },
     {
       id: 'lec3',
-      badge: 'Lec 3',
+      badge: 'LECTURE 03',
       title: 'Child Behavior & Triangle',
       arabicTitle: 'إدارة سلوك الأطفال',
       iconName: 'Users',
@@ -52,7 +65,7 @@ export default function App() {
     },
     {
       id: 'lec7',
-      badge: 'Lec 7',
+      badge: 'LECTURE 07',
       title: 'Trauma 2: Exam & Reattachment',
       arabicTitle: 'إصابات الأسنان وإعادة اللصق',
       iconName: 'Wand2',
@@ -60,7 +73,7 @@ export default function App() {
     },
     {
       id: 'lec8',
-      badge: 'Lec 8',
+      badge: 'LECTURE 08',
       title: 'Trauma 3: Vital Pulp & REPs',
       arabicTitle: 'اللب الحي وتجديد الأنسجة',
       iconName: 'Sparkles',
@@ -68,7 +81,7 @@ export default function App() {
     },
     {
       id: 'lec9',
-      badge: 'Lec 9',
+      badge: 'LECTURE 09',
       title: 'Trauma 4: Reactions & Ellis-Davey',
       arabicTitle: 'استجابة السن وتصنيف إليس',
       iconName: 'Flame',
@@ -76,7 +89,7 @@ export default function App() {
     },
     {
       id: 'lec10',
-      badge: 'Lec 10',
+      badge: 'LECTURE 10',
       title: 'Trauma 5: Luxation & Avulsion',
       arabicTitle: 'انخلاع وانغراس الأسنان',
       iconName: 'ShieldAlert',
@@ -84,7 +97,7 @@ export default function App() {
     },
     {
       id: 'lec11',
-      badge: 'Lec 11',
+      badge: 'LECTURE 11',
       title: 'Trauma 6: Root Fractures & Burns',
       arabicTitle: 'كسور الجذور وحروق الفم',
       iconName: 'Activity',
@@ -124,6 +137,49 @@ export default function App() {
   ], []);
 
   const additionalLecture = ADDITIONAL_PEDIATRIC_TABS.find((tab) => tab.id === activeTab);
+  const activeLecture = shellLectures.find((lecture) => lecture.target === activeTab);
+
+  useEffect(() => {
+    const root = document.querySelector('.pediatric-curriculum__main');
+    if (!root) return;
+
+    const cleanStudentCopy = () => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const textNodes: Text[] = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode as Text);
+
+      for (const textNode of textNodes) {
+        const currentText = textNode.nodeValue ?? '';
+        if (LECTURER_CREDIT_PATTERN.test(currentText)) {
+          const creditElement = textNode.parentElement;
+          if (creditElement && creditElement.children.length === 0 && LECTURER_CREDIT_PATTERN.test(creditElement.textContent ?? '')) {
+            creditElement.remove();
+          } else {
+            textNode.nodeValue = currentText.replace(/Baghdad College of Dentistry|Prof\.\s*Dr\.\s*(?:Aseel Haidar|Zainab Juma)/gi, '').trim();
+          }
+          continue;
+        }
+
+        const cleanedText = cleanStudentLabel(currentText.replace(PAGE_CITATION_PATTERN, ' '));
+        if (cleanedText !== currentText) textNode.nodeValue = cleanedText;
+      }
+
+      root.querySelectorAll<HTMLElement>('[aria-label], [title]').forEach((element) => {
+        for (const attribute of ['aria-label', 'title']) {
+          const value = element.getAttribute(attribute);
+          if (value) {
+            const cleanedValue = cleanStudentLabel(value);
+            if (cleanedValue !== value) element.setAttribute(attribute, cleanedValue);
+          }
+        }
+      });
+    };
+
+    cleanStudentCopy();
+    const observer = new MutationObserver(cleanStudentCopy);
+    observer.observe(root, { attributes: true, attributeFilter: ['aria-label', 'title'], childList: true, characterData: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   const selectLecture = (number: number) => {
     const selected = shellLectures.find(lecture => lecture.number === number);
@@ -133,12 +189,8 @@ export default function App() {
       return;
     }
     setDirectoryOpen(false);
-    if (selected.unavailable) {
-      setUnavailableLecture(selected.number);
-    } else {
-      setUnavailableLecture(null);
-      setActiveTab(selected.target as LectureId);
-    }
+    setUnavailableLecture(null);
+    setActiveTab(selected.target as LectureId);
     const hash = `#lecture-${number}`;
     if (window.location.hash !== hash) window.location.hash = hash;
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -200,13 +252,13 @@ export default function App() {
   }, [activeTab, shellLectures, unavailableLecture, directoryOpen]);
 
   return (
-    <div className="min-h-screen bg-[#102563] text-white flex flex-col font-montserrat">
+    <div className="pediatric-curriculum min-h-screen text-white flex flex-col font-montserrat">
       {/* Main Content Area */}
       <main
         id="lecture-panel"
         aria-label="Pediatric Dentistry lecture content"
         tabIndex={0}
-        className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C9A24B]"
+        className="pediatric-curriculum__main flex-1 w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C9A24B]"
       >
         {directoryOpen ? createLectureDirectory(
           { createElement },
@@ -218,8 +270,16 @@ export default function App() {
             <h1 className="text-xl font-bold">Lecture {unavailableLecture} source unavailable</h1>
             <p className="mt-3 text-sm text-slate-200">The supplied project does not contain this lecture module. The curriculum slot is reserved; no lesson content has been invented.</p>
           </section>
-        ) : (
+          ) : (
           <>
+            {activeLecture && !additionalLecture && activeTab !== 'quiz' && (
+              <details className="mb-6 rounded-xl border border-white/15 bg-[#071433] p-4 text-[#FAF8F3]">
+                <summary className="min-h-10 cursor-pointer font-bold text-[#C9A24B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B]">
+                  Learning Objectives
+                </summary>
+                <p className="mt-3 text-sm text-[#E6E8EC]">Review the clinical focus: {activeLecture.summary}</p>
+              </details>
+            )}
             {activeTab === 'lec1' && <Lec1Exam />}
             {activeTab === 'lec2' && <Lec2Intraoral />}
             {activeTab === 'lec3' && <Lec3Behavior />}
@@ -241,25 +301,19 @@ export default function App() {
             <AdditionalPediatricLecture lectureNumber={additionalLecture.lectureNumber} />
           </Suspense>
             )}
+            {activeLecture && <PediatricSelfAssessment lectureNumber={activeLecture.number} />}
           </>
         )}
       </main>
 
       {/* Brand Footer */}
-      <footer className="bg-[#0B1F4D] text-white border-t border-[#C9A24B]/30 mt-12 py-8 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <footer className="pediatric-curriculum__footer bg-[#0B1F4D] text-white border-t border-[#C9A24B]/30 mt-12 py-8 px-4 sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center justify-between gap-6 md:flex-row">
           <BrandLogo size="md" theme="dark" showSubtitle={true} />
 
-          <div className="text-center md:text-right text-xs text-gray-300 space-y-1">
-            <p className="font-semibold text-white">
-              Pedodontics &amp; Preventive Dentistry Department
-            </p>
-            <p>
-              University of Baghdad • College of Dentistry (Fifth Year Curriculum)
-            </p>
-            <p className="text-[#C9A24B] font-medium text-[11px] pt-1">
-              HEALTH • CONFIDENCE • BEAUTIFUL SMILES — PRECISION IN EVERY SMILE
-            </p>
+          <div className="max-w-2xl space-y-1 text-center text-xs text-[#E6E8EC] md:text-right">
+            <p className="font-semibold text-[#FAF8F3]">Precision Dental — 5th-Year Curriculum • Pediatric Dentistry (22 Lectures)</p>
+            <p>For educational purposes only. Clinical decisions require professional assessment and current clinical guidance.</p>
           </div>
         </div>
       </footer>

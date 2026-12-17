@@ -23,10 +23,7 @@ export const Lec8VitalPulpImmature: React.FC = () => {
         <div className="relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <span className="bg-[#C9A24B] text-[#0B1F4D] px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-              Lecture 8 • Trauma 3 • Pedodontics 5th Year
-            </span>
-            <span className="text-xs font-semibold text-gray-300">
-              Baghdad College of Dentistry • Prof. Dr. Aseel Haidar
+              5TH-YEAR CURRICULUM • PEDIATRIC DENTISTRY • LECTURE 08
             </span>
           </div>
 
@@ -40,20 +37,22 @@ export const Lec8VitalPulpImmature: React.FC = () => {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+      <nav aria-label="Lecture section navigation" className="pediatric-section-navigation border-b border-white/10">
         {(
           [
-            ['3d_rep', '1. 3D Immature Tooth & REP Simulator', Sparkles],
-            ['vital_pulp', '2. Vital Pulp Choices (Cvek vs Cervical)', Layers],
-            ['apexification', '3. Apexification (Ca(OH)₂ vs MTA)', GitBranch],
-            ['reps_protocol', '4. Complete AAE REP Clinical Protocol', Zap],
+            ['3d_rep', 'Pulpal Diagnosis & Development', Sparkles],
+            ['vital_pulp', 'Vital Pulp Therapy', Layers],
+            ['apexification', 'Apexification', GitBranch],
+            ['reps_protocol', 'Regenerative Endodontic Protocol', Zap],
           ] as const
-        ).map(([tabId, label, Icon]) => (
+        ).map(([tabId, label, Icon], index) => (
           <button
             key={tabId}
-            onClick={() => {
+            onClick={(event) => {
               soundFx.playClick();
               setActiveTab(tabId);
+              const section = event.currentTarget.parentElement?.parentElement?.children[index + 2];
+              if (section instanceof HTMLElement) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               activeTab === tabId
@@ -65,10 +64,10 @@ export const Lec8VitalPulpImmature: React.FC = () => {
             {label}
           </button>
         ))}
-      </div>
+      </nav>
 
       {/* Tab 1: 3D Simulator */}
-      {activeTab === '3d_rep' && (
+      {true && (
         <div className="space-y-4">
           <ToothTrauma3D
             pathology="pulpal_necrosis"
@@ -109,7 +108,7 @@ export const Lec8VitalPulpImmature: React.FC = () => {
       )}
 
       {/* Tab 2: Vital Pulp Choices */}
-      {activeTab === 'vital_pulp' && (
+      {true && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-3 text-xs leading-relaxed">
             <div className="flex items-center justify-between">
@@ -155,7 +154,7 @@ export const Lec8VitalPulpImmature: React.FC = () => {
       )}
 
       {/* Tab 3: Apexification */}
-      {activeTab === 'apexification' && (
+      {true && (
         <div className="bg-white p-5 rounded-2xl border border-[#C9A24B]/30 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -202,7 +201,7 @@ export const Lec8VitalPulpImmature: React.FC = () => {
       )}
 
       {/* Tab 4: AAE Protocol for REPs */}
-      {activeTab === 'reps_protocol' && (
+      {true && (
         <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
           <h3 className="text-base font-extrabold text-[#0B1F4D] flex items-center gap-2">
             <Zap className="w-5 h-5 text-[#C9A24B]" />

@@ -38,3 +38,191 @@
 .navy-gold-gradient {
   background: linear-gradient(135deg, #0B1F4D 0%, #1B3A8C 100%);
 }
+
+.pediatric-curriculum {
+  --pd-navy: #0b1f4d;
+  --pd-navy-inset: #071433;
+  --pd-royal: #1b3a8c;
+  --pd-gold: #c9a24b;
+  --pd-ivory: #faf8f3;
+  --pd-marble: #e6e8ec;
+  --pd-border: rgba(230, 232, 236, 0.16);
+  background: var(--pd-navy);
+  color: var(--pd-ivory);
+}
+
+.pediatric-curriculum__main,
+.pediatric-curriculum__footer > div {
+  width: 100%;
+  max-width: 1200px;
+}
+
+.pediatric-curriculum :is(.pediatric-later-lecture, .pediatric-self-assessment, .pediatric-takeaways) {
+  color: var(--pd-ivory);
+}
+
+.pediatric-curriculum :is(.pediatric-lecture-hero, .pediatric-takeaways, .pediatric-sandbox-card, .pediatric-self-assessment) {
+  background-color: var(--pd-navy);
+  border-color: var(--pd-border);
+}
+
+.pediatric-curriculum :is(.pediatric-lecture-hero, .pediatric-sandbox-card) h1,
+.pediatric-curriculum :is(.pediatric-lecture-hero, .pediatric-sandbox-card) h2,
+.pediatric-curriculum :is(.pediatric-lecture-hero, .pediatric-sandbox-card) h3,
+.pediatric-curriculum :is(.pediatric-lecture-hero, .pediatric-sandbox-card) h4 {
+  color: var(--pd-ivory) !important;
+}
+
+.pediatric-curriculum :is([class~="bg-white"], [class*="bg-[#FAF8F3]"], [class*="bg-[#F5F0E6]"], [class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-blue-50"], [class*="bg-emerald-50"], [class*="bg-red-50"], [class*="bg-white/"]):not(button) {
+  background-color: var(--pd-navy-inset) !important;
+  border-color: var(--pd-border) !important;
+  color: var(--pd-ivory) !important;
+}
+
+.pediatric-curriculum :is([class~="bg-white"], [class*="bg-[#FAF8F3]"], [class*="bg-[#F5F0E6]"], [class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-blue-50"], [class*="bg-emerald-50"], [class*="bg-red-50"], [class*="bg-white/"]) :is(p, li, label, small, strong, h2, h3, h4) {
+  color: var(--pd-ivory) !important;
+}
+
+.pediatric-curriculum :is([class~="bg-white"], [class*="bg-[#FAF8F3]"], [class*="bg-[#F5F0E6]"], [class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-blue-50"], [class*="bg-emerald-50"], [class*="bg-red-50"]) :is(h2, h3, h4, [class*="text-[#0B1F4D]"], [class*="text-[#1B3A8C]"]) {
+  color: var(--pd-gold) !important;
+}
+
+.pediatric-curriculum main :is(p, li, label, small, span, [data-pediatric-annotation]) {
+  font-size: max(13px, 0.8125rem);
+  line-height: 1.45;
+}
+
+.pediatric-curriculum button,
+.pediatric-curriculum [role="button"] {
+  background-color: var(--pd-navy-inset) !important;
+  border-color: rgba(230, 232, 236, 0.22) !important;
+  color: var(--pd-ivory) !important;
+  opacity: 1 !important;
+  min-height: 40px;
+  font-size: max(14px, 0.875rem);
+}
+
+.pediatric-curriculum button::before,
+.pediatric-curriculum button::after,
+.pediatric-curriculum [role="button"]::before,
+.pediatric-curriculum [role="button"]::after {
+  display: none !important;
+}
+
+.pediatric-curriculum button[aria-pressed="true"],
+.pediatric-curriculum button[aria-selected="true"],
+.pediatric-curriculum button[class*="bg-[#1B3A8C]"],
+.pediatric-curriculum button[class*="bg-blue-"],
+.pediatric-curriculum button[class*="bg-cyan-"],
+.pediatric-curriculum button[class*="bg-amber-"],
+.pediatric-curriculum button[class*="bg-yellow-"],
+.pediatric-curriculum button[class*="bg-emerald-"],
+.pediatric-curriculum button[class*="bg-[#C9A24B]"] {
+  background-color: var(--pd-gold) !important;
+  border-color: var(--pd-gold) !important;
+  color: var(--pd-navy) !important;
+  font-weight: 700 !important;
+}
+
+.pediatric-curriculum button:focus-visible,
+.pediatric-curriculum a:focus-visible,
+.pediatric-curriculum summary:focus-visible {
+  outline: 2px solid var(--pd-gold);
+  outline-offset: 3px;
+}
+
+.pediatric-curriculum [data-pediatric-sandbox-stage],
+.pediatric-curriculum [class*="bg-[#060B18]"],
+.pediatric-curriculum [class*="bg-[#1D3B7A]"],
+.pediatric-curriculum [class*="bg-[#264B96]"] {
+  min-height: 380px;
+  border: 1px solid var(--pd-border) !important;
+  background: radial-gradient(circle at 50% 42%, #162f6b 0%, #09183b 72%, #061029 100%) !important;
+}
+
+.pediatric-curriculum [data-pediatric-sandbox-stage] canvas,
+.pediatric-curriculum canvas {
+  background: transparent !important;
+}
+
+.pediatric-curriculum svg text,
+.pediatric-curriculum svg tspan {
+  fill: var(--pd-ivory) !important;
+  font-family: Montserrat, sans-serif !important;
+  font-size: 13px !important;
+}
+
+.pediatric-curriculum svg :is(text, tspan)[fill="#C9A24B"],
+.pediatric-curriculum svg :is(text, tspan)[fill="#c9a24b"] {
+  fill: var(--pd-gold) !important;
+}
+
+.pediatric-curriculum svg :is(line, path)[stroke="#000"],
+.pediatric-curriculum svg :is(line, path)[stroke="#000000"],
+.pediatric-curriculum svg :is(line, path)[stroke="#0b1f4d"],
+.pediatric-curriculum svg :is(line, path)[stroke="#1e293b"],
+.pediatric-curriculum svg :is(line, path)[stroke="#334155"] {
+  stroke: var(--pd-marble) !important;
+  stroke-width: 1.5px !important;
+}
+
+.pediatric-curriculum main :is(p, li, label, small, span, strong)[class*="text-[#0B1F4D]"],
+.pediatric-curriculum main :is(p, li, label, small, span, strong)[class*="text-gray-"],
+.pediatric-curriculum main :is(p, li, label, small, span, strong)[class*="text-slate-"],
+.pediatric-curriculum main :is(p, li, label, small, span, strong)[class*="text-blue-"] {
+  color: var(--pd-marble) !important;
+}
+
+.pediatric-curriculum main :is(p, li, label, small, span, strong)[class*="text-[#1B3A8C]"] {
+  color: var(--pd-gold) !important;
+}
+
+.pediatric-curriculum main [class*="text-emerald-"],
+.pediatric-curriculum main [class*="text-rose-"],
+.pediatric-curriculum main [class*="text-amber-"],
+.pediatric-curriculum main [class*="text-red-"] {
+  color: var(--pd-ivory) !important;
+}
+
+.pediatric-curriculum main button :is(span, strong, small)[class*="text-"] {
+  color: inherit !important;
+}
+
+.pediatric-curriculum [data-pediatric-annotation] {
+  padding: 4px 10px;
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  border-radius: 6px;
+  background: rgba(7, 20, 51, 0.92);
+  color: var(--pd-ivory) !important;
+  font-size: max(13px, 0.8125rem);
+  line-height: 1.45;
+}
+
+.pediatric-section-navigation {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  scroll-snap-type: x proximity;
+}
+
+.pediatric-section-navigation a {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.pediatric-section-navigation button {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  white-space: nowrap;
+}
+
+.pediatric-curriculum [id^="pediatric-section-"] {
+  scroll-margin-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pediatric-curriculum {
+    scroll-behavior: smooth;
+  }
+}

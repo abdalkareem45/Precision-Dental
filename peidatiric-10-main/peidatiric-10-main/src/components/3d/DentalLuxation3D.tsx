@@ -50,7 +50,7 @@ export const DentalLuxation3D: React.FC<DentalLuxation3DProps> = ({
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0f172a);
+    scene.background = null;
     scene.fog = new THREE.FogExp2(0x0f172a, 0.04);
 
     const camera = new THREE.PerspectiveCamera(
@@ -64,7 +64,8 @@ export const DentalLuxation3D: React.FC<DentalLuxation3DProps> = ({
     const isHeadless =
       typeof navigator !== 'undefined' &&
       (navigator.webdriver || /HeadlessChrome/i.test(navigator.userAgent));
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(isHeadless ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -281,6 +282,7 @@ export const DentalLuxation3D: React.FC<DentalLuxation3DProps> = ({
 
   return (
     <div
+      data-pediatric-sandbox-stage=""
       className={`relative w-full rounded-2xl overflow-hidden border border-[#C9A24B]/30 bg-[#0f172a] shadow-xl ${
         isFullscreen ? 'fixed inset-0 z-50 rounded-none' : 'h-[440px] sm:h-[500px]'
       } ${className}`}

@@ -24,10 +24,7 @@ export const Lec9ReactionsToTrauma: React.FC = () => {
         <div className="relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <span className="bg-[#C9A24B] text-[#0B1F4D] px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-              Lecture 9 • Trauma 4 • Pedodontics 5th Year
-            </span>
-            <span className="text-xs font-semibold text-gray-300">
-              Baghdad College of Dentistry • Prof. Dr. Aseel Haidar
+              5TH-YEAR CURRICULUM • PEDIATRIC DENTISTRY • LECTURE 09
             </span>
           </div>
 
@@ -41,20 +38,22 @@ export const Lec9ReactionsToTrauma: React.FC = () => {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+      <nav aria-label="Lecture section navigation" className="pediatric-section-navigation border-b border-white/10">
         {(
           [
-            ['3d_explorer', '1. 3D Pathology Visualizer', Sparkles],
-            ['ellis_davey', '2. Ellis & Davey Classification (I-IX)', Layers],
-            ['pulpal_reactions', '3. Pulpal Necrosis Risk Hierarchy', Flame],
-            ['tooth_bud', '4. Permanent Tooth Bud Reactions', GitBranch],
+            ['3d_explorer', 'Clinical Trauma Classification', Sparkles],
+            ['ellis_davey', 'Ellis & Davey Classification', Layers],
+            ['pulpal_reactions', 'Pulpal Response & Prognosis', Flame],
+            ['tooth_bud', 'Developing Tooth Outcomes', GitBranch],
           ] as const
-        ).map(([tabId, label, Icon]) => (
+        ).map(([tabId, label, Icon], index) => (
           <button
             key={tabId}
-            onClick={() => {
+            onClick={(event) => {
               soundFx.playClick();
               setActiveTab(tabId);
+              const section = event.currentTarget.parentElement?.parentElement?.children[index + 2];
+              if (section instanceof HTMLElement) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               activeTab === tabId
@@ -66,10 +65,10 @@ export const Lec9ReactionsToTrauma: React.FC = () => {
             {label}
           </button>
         ))}
-      </div>
+      </nav>
 
       {/* Tab 1: 3D Pathology Explorer */}
-      {activeTab === '3d_explorer' && (
+      {true && (
         <div className="space-y-4">
           <ToothTrauma3D
             pathology="internal_resorption"
@@ -110,14 +109,14 @@ export const Lec9ReactionsToTrauma: React.FC = () => {
       )}
 
       {/* Tab 2: Ellis & Davey Classification */}
-      {activeTab === 'ellis_davey' && (
+      {true && (
         <div className="space-y-4">
           <EllisDaveyExplorer />
         </div>
       )}
 
       {/* Tab 3: Pulpal Necrosis Hierarchy */}
-      {activeTab === 'pulpal_reactions' && (
+      {true && (
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <div>
@@ -195,7 +194,7 @@ export const Lec9ReactionsToTrauma: React.FC = () => {
       )}
 
       {/* Tab 4: Tooth Bud Reactions */}
-      {activeTab === 'tooth_bud' && (
+      {true && (
         <div className="bg-white p-6 rounded-2xl border border-[#C9A24B]/30 shadow-sm space-y-4">
           <div className="flex items-center gap-2">
             <GitBranch className="w-5 h-5 text-[#1B3A8C]" />

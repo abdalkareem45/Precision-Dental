@@ -87,10 +87,7 @@ export const Lec3Behavior: React.FC = () => {
         <div className="relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <span className="bg-[#C9A24B] text-[#0B1F4D] px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-              Lecture 3 • Pedodontics 5th Year
-            </span>
-            <span className="text-xs font-semibold text-gray-300">
-              Baghdad College of Dentistry • Prof. Dr. Aseel Haidar
+              5TH-YEAR CURRICULUM • PEDIATRIC DENTISTRY • LECTURE 03
             </span>
           </div>
 
@@ -104,20 +101,22 @@ export const Lec3Behavior: React.FC = () => {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+      <nav aria-label="Lecture section navigation" className="pediatric-section-navigation border-b border-white/10">
         {(
           [
-            ['3d_triangle', '1. 3D Pedodontic Treatment Triangle', Users],
-            ['milestones', '2. Developmental Milestones (Ages 2–5)', Brain],
-            ['fears', '3. Anxiety, Fears & IQ Tool', Sparkles],
-            ['clinic_rules', '4. Clinic Scheduling & Dental Attire', Clock],
+            ['3d_triangle', 'Clinical Anatomy & Behavior', Users],
+            ['milestones', 'Child Development & Milestones', Brain],
+            ['fears', 'Fears & Clinical Assessment', Sparkles],
+            ['clinic_rules', 'Clinical Environment & Care', Clock],
           ] as const
-        ).map(([tabId, label, Icon]) => (
+        ).map(([tabId, label, Icon], index) => (
           <button
             key={tabId}
-            onClick={() => {
+            onClick={(event) => {
               soundFx.playClick();
               setActiveTab(tabId);
+              const section = event.currentTarget.parentElement?.parentElement?.children[index + 2];
+              if (section instanceof HTMLElement) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               activeTab === tabId
@@ -129,10 +128,10 @@ export const Lec3Behavior: React.FC = () => {
             {label}
           </button>
         ))}
-      </div>
+      </nav>
 
       {/* Tab 1: 3D Pedodontic Triangle */}
-      {activeTab === '3d_triangle' && (
+      {true && (
         <div className="space-y-4">
           <BehavioralClinic3D />
 
@@ -169,7 +168,7 @@ export const Lec3Behavior: React.FC = () => {
       )}
 
       {/* Tab 2: Milestones 2-5 Years */}
-      {activeTab === 'milestones' && (
+      {true && (
         <div className="space-y-4">
           <div className="bg-white p-5 rounded-2xl border border-[#C9A24B]/30 shadow-sm">
             <h3 className="text-base font-extrabold text-[#0B1F4D] mb-3">
@@ -231,7 +230,7 @@ export const Lec3Behavior: React.FC = () => {
       )}
 
       {/* Tab 3: Fears & IQ Tool */}
-      {activeTab === 'fears' && (
+      {true && (
         <div className="space-y-6">
           <BinetIqCalculator />
 
@@ -261,7 +260,7 @@ export const Lec3Behavior: React.FC = () => {
       )}
 
       {/* Tab 4: Clinic Scheduling & Attire */}
-      {activeTab === 'clinic_rules' && (
+      {true && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm text-xs leading-relaxed space-y-2">
             <div className="flex items-center gap-2 text-[#1B3A8C]">

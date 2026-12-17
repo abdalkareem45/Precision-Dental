@@ -23,10 +23,7 @@ export const Lec7TraumaExamFractures: React.FC = () => {
         <div className="relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <span className="bg-[#C9A24B] text-[#0B1F4D] px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-              Lecture 7 • Trauma 2 • Pedodontics 5th Year
-            </span>
-            <span className="text-xs font-semibold text-gray-300">
-              Baghdad College of Dentistry • Prof. Dr. Aseel Haidar
+              5TH-YEAR CURRICULUM • PEDIATRIC DENTISTRY • LECTURE 07
             </span>
           </div>
 
@@ -40,20 +37,22 @@ export const Lec7TraumaExamFractures: React.FC = () => {
       </div>
 
       {/* Sub Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+      <nav aria-label="Lecture section navigation" className="pediatric-section-navigation border-b border-white/10">
         {(
           [
-            ['3d_lab', '1. 3D Fragment Reattachment Lab', Wand2],
-            ['clinical_exam', '2. Clinical Exam (Visual & Digital)', Stethoscope],
-            ['tetanus', '3. Soft Tissue & Tetanus Protocol', Syringe],
-            ['craze_vs_fracture', '4. Crown Craze vs Dentin Fractures', Sparkles],
+            ['3d_lab', 'Clinical Trauma Examination', Wand2],
+            ['clinical_exam', 'Clinical Case & Reattachment', Stethoscope],
+            ['tetanus', 'Soft-Tissue & Tetanus Protocol', Syringe],
+            ['craze_vs_fracture', 'Crown Fracture Classification', Sparkles],
           ] as const
-        ).map(([tabId, label, Icon]) => (
+        ).map(([tabId, label, Icon], index) => (
           <button
             key={tabId}
-            onClick={() => {
+            onClick={(event) => {
               soundFx.playClick();
               setActiveTab(tabId);
+              const section = event.currentTarget.parentElement?.parentElement?.children[index + 2];
+              if (section instanceof HTMLElement) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               activeTab === tabId
@@ -65,10 +64,10 @@ export const Lec7TraumaExamFractures: React.FC = () => {
             {label}
           </button>
         ))}
-      </div>
+      </nav>
 
       {/* Tab 1: 3D Reattachment Lab */}
-      {activeTab === '3d_lab' && (
+      {true && (
         <div className="space-y-4">
           <ToothTrauma3D
             pathology="fracture_enamel_dentin"
@@ -113,7 +112,7 @@ export const Lec7TraumaExamFractures: React.FC = () => {
       )}
 
       {/* Tab 2: Clinical Examination Methods */}
-      {activeTab === 'clinical_exam' && (
+      {true && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-3 text-xs">
             <h3 className="text-base font-extrabold text-[#0B1F4D] flex items-center gap-2">
@@ -175,7 +174,7 @@ export const Lec7TraumaExamFractures: React.FC = () => {
       )}
 
       {/* Tab 3: Tetanus Protocol */}
-      {activeTab === 'tetanus' && (
+      {true && (
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-5 h-5 text-red-600" />
@@ -211,7 +210,7 @@ export const Lec7TraumaExamFractures: React.FC = () => {
       )}
 
       {/* Tab 4: Craze vs Dentin Fractures */}
-      {activeTab === 'craze_vs_fracture' && (
+      {true && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-3 text-xs leading-relaxed">
             <span className="font-extrabold text-[#1B3A8C] text-sm block">

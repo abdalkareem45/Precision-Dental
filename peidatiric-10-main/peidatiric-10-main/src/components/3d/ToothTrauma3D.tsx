@@ -79,7 +79,7 @@ export const ToothTrauma3D: React.FC<ToothTrauma3DProps> = ({
     // Scene
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0x0e1726); // Deep rich navy background for high contrast
+    scene.background = null;
     scene.fog = new THREE.FogExp2(0x0e1726, 0.05);
 
     // Camera
@@ -95,7 +95,8 @@ export const ToothTrauma3D: React.FC<ToothTrauma3DProps> = ({
     const isHeadless =
       typeof navigator !== 'undefined' &&
       (navigator.webdriver || /HeadlessChrome/i.test(navigator.userAgent));
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setClearColor(0x000000, 0);
     rendererRef.current = renderer;
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(isHeadless ? 1 : Math.min(window.devicePixelRatio, 2));
@@ -612,6 +613,7 @@ export const ToothTrauma3D: React.FC<ToothTrauma3DProps> = ({
 
   return (
     <div
+      data-pediatric-sandbox-stage=""
       className={`relative w-full rounded-2xl overflow-hidden border border-[#C9A24B]/30 bg-[#0e1726] shadow-xl transition-all ${
         isFullscreen ? 'fixed inset-0 z-50 rounded-none' : 'h-[440px] sm:h-[500px] md:h-[560px]'
       } ${className}`}

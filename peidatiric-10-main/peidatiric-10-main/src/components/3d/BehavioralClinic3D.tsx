@@ -35,7 +35,7 @@ export const BehavioralClinic3D: React.FC<{ className?: string }> = ({ className
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0e172a);
+    scene.background = null;
 
     const camera = new THREE.PerspectiveCamera(
       45,
@@ -49,7 +49,8 @@ export const BehavioralClinic3D: React.FC<{ className?: string }> = ({ className
     const isHeadless =
       typeof navigator !== 'undefined' &&
       (navigator.webdriver || /HeadlessChrome/i.test(navigator.userAgent));
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(isHeadless ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -287,7 +288,7 @@ export const BehavioralClinic3D: React.FC<{ className?: string }> = ({ className
   };
 
   return (
-    <div className={`relative w-full rounded-2xl overflow-hidden border border-[#C9A24B]/30 bg-[#0e172a] shadow-xl h-[440px] sm:h-[500px] ${className}`}>
+    <div data-pediatric-sandbox-stage="" className={`relative w-full rounded-2xl overflow-hidden border border-[#C9A24B]/30 bg-[#0e172a] shadow-xl h-[440px] sm:h-[500px] ${className}`}>
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
       {/* Top Header */}

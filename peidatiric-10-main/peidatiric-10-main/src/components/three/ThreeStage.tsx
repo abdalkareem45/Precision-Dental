@@ -100,7 +100,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({ config, isDark }) => {
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -120,6 +120,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({ config, isDark }) => {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -128,7 +129,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({ config, isDark }) => {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(isDarkRef.current ? 0x0b1f4d : 0xf4f1e8);
+    scene.background = null;
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -230,7 +231,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({ config, isDark }) => {
       clock.update();
 
       const elapsed = reduceMotion ? 0 : clock.getElapsed();
-      scene.background = new THREE.Color(isDarkRef.current ? 0x0b1f4d : 0xf4f1e8);
+      scene.background = null;
 
       if (cameraTargetRef.current.lerping) {
         camera.position.lerp(cameraTargetRef.current.pos, 0.14);
@@ -318,13 +319,13 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({ config, isDark }) => {
   const currentModeObj = config.modes.find((m) => m.id === activeMode) ?? config.modes[0];
 
   return (
-    <div className="rounded-xl border border-[#1B3A8C]/15 bg-white shadow-sm dark:border-[#C9A24B]/25 dark:bg-[#0B1F4D]">
+    <div className="pediatric-sandbox-card rounded-xl border border-[#1B3A8C]/15 bg-white shadow-sm dark:border-[#C9A24B]/25 dark:bg-[#0B1F4D]">
       {/* Header Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E8EC] px-4 py-3 dark:border-[#1B3A8C]/40">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-bold tracking-widest text-[#C9A24B] uppercase dark:text-[#D8B45A]">
-              3D Interactive Sandbox
+              Clinical Model
             </span>
             <span className="text-xs text-[#1B3A8C]/40 dark:text-[#E6E8EC]/40">·</span>
             <span className="truncate text-xs font-medium text-[#1B3A8C] dark:text-[#E6E8EC]/80">
@@ -345,14 +346,14 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({ config, isDark }) => {
           aria-label={`Reset ${config.title}`}
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Reset 3D View
+            Reset View
         </button>
       </div>
 
       {/* 3D Viewport + Controls Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* WebGL Stage (65%) */}
-        <div className="relative h-[360px] w-full overflow-hidden bg-[#F4F1E8] sm:h-[420px] lg:col-span-8 dark:bg-[#07122B]">
+        <div data-pediatric-sandbox-stage="" className="pediatric-sandbox-stage relative h-[360px] min-h-[380px] w-full overflow-hidden sm:h-[420px] lg:col-span-8">
           {webglFailed ? (
             <div className="flex h-full flex-col items-center justify-center p-6 text-center">
               <Info className="mb-2 h-8 w-8 text-[#C9A24B]" />

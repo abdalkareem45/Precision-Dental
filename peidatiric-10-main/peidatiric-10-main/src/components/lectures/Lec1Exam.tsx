@@ -27,10 +27,7 @@ export const Lec1Exam: React.FC = () => {
         <div className="relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <span className="bg-[#C9A24B] text-[#0B1F4D] px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-              Lecture 1 • Pedodontics 5th Year
-            </span>
-            <span className="text-xs font-semibold text-gray-300">
-              Baghdad College of Dentistry • Assist. Prof. Dr. Aseel Haidar
+              5TH-YEAR CURRICULUM • PEDIATRIC DENTISTRY • LECTURE 01
             </span>
           </div>
 
@@ -44,20 +41,22 @@ export const Lec1Exam: React.FC = () => {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+      <nav aria-label="Lecture section navigation" className="pediatric-section-navigation border-b border-white/10">
         {(
           [
-            ['overview', '1. History & Child Data Challenges', FileText],
-            ['extraoral', '2. Extraoral & Physical Signs', Stethoscope],
-            ['tmj', '3. TMJ & Jaw Mechanics Simulator', Move],
-            ['planning', '4. Treatment Planning & Priorities', Shield],
+            ['overview', 'Clinical History & Child Assessment', FileText],
+            ['extraoral', 'Clinical Anatomy & Pathology', Stethoscope],
+            ['tmj', 'TMJ Evaluation & Jaw Function', Move],
+            ['planning', 'Treatment Planning & Priorities', Shield],
           ] as const
-        ).map(([tabId, label, Icon]) => (
+        ).map(([tabId, label, Icon], index) => (
           <button
             key={tabId}
-            onClick={() => {
+            onClick={(event) => {
               soundFx.playClick();
               setActiveSubTab(tabId);
+              const section = event.currentTarget.parentElement?.parentElement?.children[index + 2];
+              if (section instanceof HTMLElement) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
               activeSubTab === tabId
@@ -69,10 +68,10 @@ export const Lec1Exam: React.FC = () => {
             {label}
           </button>
         ))}
-      </div>
+      </nav>
 
       {/* Tab 1: History & Child Challenges */}
-      {activeSubTab === 'overview' && (
+      {true && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
             <h3 className="text-base font-extrabold text-[#0B1F4D] flex items-center gap-2">
@@ -144,7 +143,7 @@ export const Lec1Exam: React.FC = () => {
       )}
 
       {/* Tab 2: Extraoral & Physical Signs */}
-      {activeSubTab === 'extraoral' && (
+      {true && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Hands Diagnostic Explorer */}
@@ -296,7 +295,7 @@ export const Lec1Exam: React.FC = () => {
       )}
 
       {/* Tab 3: TMJ Simulator */}
-      {activeSubTab === 'tmj' && (
+      {true && (
         <div className="bg-white rounded-2xl p-6 border border-[#C9A24B]/30 shadow-md">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
@@ -406,7 +405,7 @@ export const Lec1Exam: React.FC = () => {
       )}
 
       {/* Tab 4: Treatment Planning */}
-      {activeSubTab === 'planning' && (
+      {true && (
         <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center gap-2 mb-2">
             <Shield className="w-5 h-5 text-[#1B3A8C]" />

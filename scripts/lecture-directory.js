@@ -50,6 +50,8 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
           ? 'All 22 lectures organized for surgical anatomy, maxillofacial trauma, pathology, and exam review.'
         : subject === 'Orthodontics'
           ? 'All 29 lectures organized for craniofacial growth, cephalometrics, biomechanics, and clinical treatment planning.'
+          : subject === 'Pediatric Dentistry'
+            ? 'All 22 lectures organized for child behavior management, dental trauma, pulp therapy, and preventive care.'
         : `Choose one of ${lectures.length} lectures to open its clinical learning materials.`),
   ),
   element('div', { style: gridStyle }, lectures.map((lecture, index) => {
@@ -104,7 +106,7 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
       style: { marginTop: 'auto', color: '#C9A24B', fontSize: '13px', fontWeight: 700 },
       'data-lecture-open': '',
     }, lecture.unavailable ? 'Module In Preparation' : 'Open lecture →'));
-  }).concat(['Endodontics', 'Oral & Maxillofacial Surgery', 'Orthodontics'].includes(subject) ? [element('a', {
+  }).concat(['Endodontics', 'Oral & Maxillofacial Surgery', 'Orthodontics', 'Pediatric Dentistry'].includes(subject) ? [element('a', {
     key: 'curriculum-overview',
     href: '../index.html',
     style: cardStyle,
