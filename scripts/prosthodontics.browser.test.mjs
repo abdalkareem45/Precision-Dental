@@ -162,8 +162,11 @@ async function threeD(page, lecture, data) {
   const layer = button(panel, lecture.sandbox3D.layers[0].label);
   const originalClass = await layer.getAttribute('class');
   await layer.click();
+  await page.waitForFunction((element, className) => element.className !== className, await layer.elementHandle(), originalClass, { timeout: 2_000 });
+  assert.equal(await layer.getAttribute('aria-pressed'), 'false');
   assert.notEqual(await layer.getAttribute('class'), originalClass, 'Layer visibility control updates');
   await layer.click();
+  assert.equal(await layer.getAttribute('aria-pressed'), 'true');
   assert.equal(await layer.getAttribute('class'), originalClass);
   const hotspot = lecture.sandbox3D.hotspots[0];
   await button(panel, hotspot.label).click();
