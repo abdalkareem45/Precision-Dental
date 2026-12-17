@@ -117,7 +117,9 @@ export const Lec4Visuals: React.FC = () => {
 
           {/* Saliva Flow Toggle */}
           <button
+            type="button"
             onClick={() => setIsXerostomic(!isXerostomic)}
+            aria-pressed={isXerostomic}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
               isXerostomic
                 ? 'bg-red-600 text-white border-red-600 shadow-sm'
@@ -137,7 +139,9 @@ export const Lec4Visuals: React.FC = () => {
             return (
               <button
                 key={key}
+                type="button"
                 onClick={() => setSelectedFood(key)}
+                aria-pressed={isSelected}
                 className={`p-2.5 rounded-xl border text-left transition-all ${
                   isSelected
                     ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'
@@ -171,8 +175,8 @@ export const Lec4Visuals: React.FC = () => {
 
             {/* Critical pH 5.5 Line (Red dashed) & Danger Shaded Zone */}
             <rect x="40" y={mapPHToY(5.5)} width="350" height={mapPHToY(4.0) - mapPHToY(5.5)} fill="rgba(239, 68, 68, 0.08)" />
-            <line x1="40" y1={mapPHToY(5.5)} x2="390" y2={mapPHToY(5.5)} stroke="#EF4444" strokeWidth="2" strokeDasharray="5 3" />
-            <text x="385" y={mapPHToY(5.5) - 4} fontSize="9" textAnchor="end" fill="#EF4444" fontWeight="bold">
+            <line x1="40" y1={mapPHToY(5.5)} x2="390" y2={mapPHToY(5.5)} stroke="#C9A24B" strokeWidth="2" strokeDasharray="5 3" />
+            <text data-pd-measurement="true" x="385" y={mapPHToY(5.5) - 4} fontSize="13" textAnchor="end" fill="#C9A24B" fontWeight="bold">
               CRITICAL pH 5.5 (Demineralization Zone)
             </text>
 
@@ -197,7 +201,7 @@ export const Lec4Visuals: React.FC = () => {
 
             {/* Lowest pH dot */}
             <circle cx={minPt.x} cy={minPt.y} r="5" fill="#0B1F4D" stroke="#C9A24B" strokeWidth="2" />
-            <text x={minPt.x} y={minPt.y - 8} fontSize="9" textAnchor="middle" fill="#0B1F4D" fontWeight="bold">
+            <text data-pd-measurement="true" x={minPt.x} y={minPt.y - 8} fontSize="13" textAnchor="middle" fill="#C9A24B" fontWeight="bold">
               Min pH: {currentFood.minPH}
             </text>
           </svg>
@@ -249,7 +253,9 @@ export const Lec4Visuals: React.FC = () => {
         {/* Study Tabs */}
         <div className="flex rounded-xl bg-[#E6E8EC] p-1 max-w-md my-4">
           <button
+            type="button"
             onClick={() => setStudyTab('vipeholm')}
+            aria-pressed={studyTab === 'vipeholm'}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
               studyTab === 'vipeholm' ? 'bg-[#0B1F4D] text-white shadow-xs' : 'text-slate-600'
             }`}
@@ -257,7 +263,9 @@ export const Lec4Visuals: React.FC = () => {
             The Vipeholm Study (Sweden, 1945-1953)
           </button>
           <button
+            type="button"
             onClick={() => setStudyTab('hopewood')}
+            aria-pressed={studyTab === 'hopewood'}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
               studyTab === 'hopewood' ? 'bg-[#C9A24B] text-[#0B1F4D] shadow-xs' : 'text-slate-600'
             }`}

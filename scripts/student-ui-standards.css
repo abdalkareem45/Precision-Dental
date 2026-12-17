@@ -832,3 +832,90 @@ body[data-pd-subject="orthodontics"] #root .model-card-controls {
     grid-template-columns: 1fr !important;
   }
 }
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main button:not(:disabled):not([data-pd-primary-action]):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]):not([aria-expanded="true"]):not([aria-current="page"]):not([aria-current="step"]):not([data-selected="true"]):not([data-state="active"]):not([data-state="open"]):not(.active):not(.is-active):not(.selected):not(.is-selected):not([class*="bg-[#C9A24B"]):not([class*="bg-gold"]) {
+  border: 1px solid rgba(230, 232, 236, 0.22) !important;
+  background-color: #071433 !important;
+  color: #FAF8F3 !important;
+  font-size: max(13px, 0.8125rem) !important;
+  opacity: 1 !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-expanded="true"], [aria-current="page"], [aria-current="step"], [data-selected="true"], [data-state="active"], [data-state="open"], .active, .is-active, .selected, .is-selected):not(:disabled),
+#root .pd-app[data-pd-subject="preventive-dentistry"] main [data-pd-primary-action]:not(:disabled) {
+  border-color: #C9A24B !important;
+  background-color: #C9A24B !important;
+  color: #0B1F4D !important;
+  font-weight: 700 !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main :is(div, section, article, aside, header):is([class~="bg-white"], [class*="bg-white/"], [class*="bg-[#FAF8F3"], [class*="bg-[#F5F0E6"], [class*="bg-[#FFF"], [class*="bg-cyan-"], [class*="bg-emerald-"], [class*="bg-yellow-"], [class*="bg-amber-"], [class*="bg-pink-"], [class*="bg-rose-"], [class*="bg-red-"]):not([data-pd-viewport]):not([data-pd-viewer-stage]),
+#root .pd-app[data-pd-subject="preventive-dentistry"] main [style*="background: #fff"],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main [style*="background: #ffffff"],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main [style*="background-color: rgb(255, 255, 255)"],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main [style*="background-color: rgb(250, 248, 243)"] {
+  border-color: rgba(230, 232, 236, 0.16) !important;
+  background-color: #071433 !important;
+  color: #FAF8F3 !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main [data-pd-viewport],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main [data-pd-viewer-stage] {
+  min-height: 380px !important;
+  border: 1px solid rgba(230, 232, 236, 0.16) !important;
+  background: radial-gradient(circle at 50% 42%, #162F6B 0%, #09183B 72%, #061029 100%) !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main :is([data-pd-annotation], [data-pd-label-pill], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"]) {
+  font-size: max(13px, 0.8125rem) !important;
+  line-height: 1.45 !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main [class~="text-xs"] {
+  font-size: max(13px, 0.8125rem) !important;
+  line-height: 1.45 !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg text,
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg tspan {
+  fill: #FAF8F3 !important;
+  font-family: Montserrat, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(text, tspan)[data-pd-measurement],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(text, tspan)[fill="#C9A24B" i],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(text, tspan)[fill="#D97706" i] {
+  fill: #C9A24B !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(line, path, polyline)[stroke="#000" i],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(line, path, polyline)[stroke="#000000" i],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(line, path, polyline)[stroke="#0B1F4D" i],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(line, path, polyline)[stroke="#1E293B" i],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(line, path, polyline)[stroke="#334155" i],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(line, path, polyline)[stroke="#475569" i],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(line, path, polyline)[stroke="#64748B" i] {
+  stroke: #E6E8EC !important;
+  stroke-width: 1.5px !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg rect[fill="#FFFFFF" i],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg rect[fill="#FFF" i],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg rect[fill="#FAF8F3" i] {
+  fill: #071433 !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(text, tspan)[class*="fill-[#C9A24B"],
+#root .pd-app[data-pd-subject="preventive-dentistry"] main svg :is(text, tspan)[class*="fill-[#DDB75C"] {
+  fill: #C9A24B !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main :is([class*="text-emerald-"], [class*="text-green-"], [class*="text-red-"], [class*="text-rose-"], [class*="text-amber-"], [class*="text-blue-"], [class*="text-cyan-"]) {
+  color: #E6E8EC !important;
+}
+
+#root .pd-app[data-pd-subject="preventive-dentistry"] main :is(button, [role="button"], [role="tab"], [role="option"]) :is([class*="text-emerald-"], [class*="text-green-"], [class*="text-red-"], [class*="text-rose-"], [class*="text-amber-"], [class*="text-blue-"], [class*="text-cyan-"]) {
+  color: inherit !important;
+}

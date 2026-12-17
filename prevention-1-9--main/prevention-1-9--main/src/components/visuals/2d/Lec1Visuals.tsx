@@ -124,6 +124,7 @@ export const Lec1Visuals: React.FC = () => {
               <button
                 key={dim.id}
                 onClick={() => setSelectedDimension(dim.id)}
+                aria-pressed={isSelected}
                 className={`flex items-center gap-2 p-2.5 rounded-xl border text-left transition-all ${
                   isSelected
                     ? `${dim.activeColor} shadow-md border-transparent ring-2 ring-[#0B1F4D]`
@@ -204,6 +205,7 @@ export const Lec1Visuals: React.FC = () => {
               <button
                 key={level}
                 onClick={() => setSelectedLevel(level)}
+                aria-pressed={isChosen}
                 className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all border ${
                   isChosen
                     ? isCorrect
@@ -270,6 +272,7 @@ export const Lec1Visuals: React.FC = () => {
         <div className="flex rounded-xl bg-[#E6E8EC] p-1 max-w-sm mb-4">
           <button
             onClick={() => setComparisonMode('gvblack')}
+            aria-pressed={comparisonMode === 'gvblack'}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
               comparisonMode === 'gvblack' ? 'bg-[#0B1F4D] text-white shadow-xs' : 'text-slate-600'
             }`}
@@ -278,6 +281,7 @@ export const Lec1Visuals: React.FC = () => {
           </button>
           <button
             onClick={() => setComparisonMode('mid')}
+            aria-pressed={comparisonMode === 'mid'}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
               comparisonMode === 'mid' ? 'bg-[#C9A24B] text-[#0B1F4D] shadow-xs' : 'text-slate-600'
             }`}

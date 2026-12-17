@@ -136,7 +136,7 @@ export const DentalImplant3D: React.FC = () => {
     // Shared Alveolar Bone Base
     const boneGeo = new THREE.BoxGeometry(5.2, 1.8, 2.0);
     const boneMat = new THREE.MeshStandardMaterial({
-      color: 0xF1F5F9,
+      color: 0xCDBFA4,
       roughness: 0.75,
     });
     const bone = new THREE.Mesh(boneGeo, boneMat);

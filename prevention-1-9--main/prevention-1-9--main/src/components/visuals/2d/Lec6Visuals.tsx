@@ -192,7 +192,9 @@ export const Lec6Visuals: React.FC = () => {
             return (
               <button
                 key={key}
+                type="button"
                 onClick={() => setSelectedFormulation(key)}
+                aria-pressed={isSelected}
                 className={`p-3 rounded-xl border text-left transition-all ${
                   isSelected
                     ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'

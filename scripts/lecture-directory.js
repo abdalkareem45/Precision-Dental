@@ -52,8 +52,10 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
           ? 'All 29 lectures organized for craniofacial growth, cephalometrics, biomechanics, and clinical treatment planning.'
       : subject === 'Pediatric Dentistry'
             ? 'All 22 lectures organized for child behavior management, dental trauma, pulp therapy, and preventive care.'
-        : subject === 'Periodontics'
+      : subject === 'Periodontics'
           ? 'All 23 lectures organized for periodontal diagnosis, non-surgical and surgical therapy, mucogingival procedures, and implant maintenance.'
+        : subject === 'Preventive Dentistry'
+          ? 'All 25 lectures organized for caries prevention, fluoride protocols, oral health education, and clinical risk assessment.'
         : `Choose one of ${lectures.length} lectures to open its clinical learning materials.`),
   ),
   element('div', { style: gridStyle }, lectures.map((lecture, index) => {
@@ -115,7 +117,7 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
       style: { marginTop: 'auto', color: '#C9A24B', fontSize: '13px', fontWeight: 700 },
       'data-lecture-open': '',
     }, lecture.unavailable ? 'Module In Preparation' : 'Open lecture →'));
-  }).concat(['Endodontics', 'Oral & Maxillofacial Surgery', 'Orthodontics', 'Pediatric Dentistry', 'Periodontics'].includes(subject) ? [element('a', {
+  }).concat(['Endodontics', 'Oral & Maxillofacial Surgery', 'Orthodontics', 'Pediatric Dentistry', 'Periodontics', 'Preventive Dentistry'].includes(subject) ? [element('a', {
     key: 'curriculum-overview',
     href: '../index.html',
     style: cardStyle,

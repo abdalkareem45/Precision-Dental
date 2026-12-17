@@ -16,22 +16,22 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({
   onComplete,
 }) => {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     setSelectedAnswers({});
+    setSubmitted(false);
   }, [lectureId]);
 
   const handleSelectOption = (questionId: string, optionIndex: number) => {
-    if (selectedAnswers[questionId] !== undefined) return;
+    if (submitted) return;
     const next = { ...selectedAnswers, [questionId]: optionIndex };
     setSelectedAnswers(next);
-    if (questions.every(q => next[q.id] !== undefined) && onComplete) {
-      onComplete();
-    }
   };
 
   const handleResetQuiz = () => {
     setSelectedAnswers({});
+    setSubmitted(false);
   };
 
   const answeredCount = questions.filter(q => selectedAnswers[q.id] !== undefined).length;
@@ -43,33 +43,27 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({
 
   return (
     <section
-      aria-label="Board Exam Knowledge Check"
-      className="rounded-2xl border border-[#E6E8EC] dark:border-[#C9A24B]/30 bg-white dark:bg-[#162E6E] p-5 sm:p-6 shadow-sm"
+      aria-label="Clinical Concept Check"
+      className="rounded-2xl border border-[#C9A24B]/30 bg-[#071433] p-5 shadow-sm sm:p-6"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E6E8EC] dark:border-white/15 gap-3">
+      <div className="flex flex-col gap-3 border-b border-white/15 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFBE72] block">
-            Board Exam Knowledge Check
+          <span className="block text-xs font-bold uppercase tracking-wider text-[#C9A24B]">
+            SELF-ASSESSMENT • LECTURE {String(lectureId).padStart(2, '0')} • {answeredCount}/{questions.length} ANSWERED
           </span>
-          <h2 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-white flex items-center gap-2 mt-0.5">
-            <HelpCircle className="w-5 h-5 text-[#C9A24B]" aria-hidden="true" />
-            <span>Lecture {lectureId}: {lectureTitle} ({answeredCount}/{questions.length} Answered)</span>
+          <h2 className="mt-0.5 flex items-center gap-2 text-base font-bold text-[#FAF8F3] sm:text-lg">
+            <HelpCircle className="h-5 w-5 text-[#C9A24B]" aria-hidden="true" />
+            <span>Clinical Concept Check</span>
           </h2>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2 bg-[#FAF8F3] dark:bg-[#102563] px-3.5 py-1.5 rounded-xl border border-[#C9A24B]/50">
-            <Award className="w-4 h-4 text-[#C9A24B]" aria-hidden="true" />
-            <span className="text-xs font-bold text-[#0B1F4D] dark:text-[#DFBE72]" aria-live="polite">
-              Score: {score} / {questions.length} ({scorePct}%)
-            </span>
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={handleResetQuiz}
-            className="inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E8EC] dark:border-white/15 bg-[#FAF8F3] dark:bg-[#102563] text-xs font-semibold text-[#0B1F4D] dark:text-white hover:border-[#C9A24B] transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-[#0B1F4D] px-3 text-sm font-semibold text-[#FAF8F3] hover:border-[#C9A24B]"
           >
-            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset Quiz</span>
           </button>
         </div>
@@ -82,12 +76,12 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({
           const isCorrect = userChoice === q.correctIndex;
 
           return (
-            <fieldset key={q.id} className="p-4 rounded-xl bg-[#FAF8F3] dark:bg-[#102563] border border-[#E6E8EC] dark:border-white/15 space-y-3">
-              <legend className="flex items-start gap-2.5 px-1">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#0B1F4D] text-[#C9A24B] text-xs font-bold shrink-0">
-                  {qIndex + 1}
+            <fieldset key={q.id} className="space-y-3 rounded-xl border border-white/15 bg-[#0B1F4D] p-4">
+              <legend className="flex items-start gap-2.5 px-1 text-[13px] font-bold text-[#FAF8F3] sm:text-sm">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#071433] text-xs font-bold text-[#C9A24B]">
+                  {String(qIndex + 1).padStart(2, '0')}
                 </span>
-                <span className="font-bold text-xs sm:text-sm text-[#0B1F4D] dark:text-white leading-snug">
+                <span className="leading-snug">
                   {q.question}
                 </span>
               </legend>
@@ -98,25 +92,14 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({
                   const isSelected = userChoice === oIndex;
                   const isAnswerCorrect = oIndex === q.correctIndex;
 
-                  let btnStyle = 'bg-white dark:bg-[#162E6E] text-slate-700 dark:text-[#E6E8EC] hover:border-[#1B3A8C] dark:hover:border-[#C9A24B] border-[#E6E8EC] dark:border-white/15';
-
-                  if (isAnswered) {
-                    if (isAnswerCorrect) {
-                      btnStyle = 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 border-emerald-500 font-bold';
-                    } else if (isSelected && !isCorrect) {
-                      btnStyle = 'bg-rose-50 dark:bg-rose-950/60 text-rose-950 dark:text-rose-100 border-rose-500';
-                    } else {
-                      btnStyle = 'bg-white/60 dark:bg-[#162E6E]/50 text-slate-400 dark:text-[#E6E8EC]/55 border-slate-200 dark:border-white/10';
-                    }
-                  }
-
                   return (
                     <button
                       key={oIndex}
                       type="button"
                       onClick={() => handleSelectOption(q.id, oIndex)}
-                      disabled={isAnswered}
-                      className={`p-3 rounded-xl border text-left text-xs transition-all flex items-start justify-between gap-2 min-h-[44px] ${btnStyle}`}
+                      aria-pressed={isSelected}
+                      disabled={submitted}
+                      className="flex min-h-11 items-start justify-between gap-2 rounded-xl border border-white/20 bg-[#071433] p-3 text-left text-[13px] text-[#FAF8F3] transition-colors hover:border-[#C9A24B]"
                     >
                       <span className="flex items-start gap-2">
                         <span className="font-bold opacity-75 shrink-0">
@@ -124,11 +107,11 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({
                         </span>
                         <span className="leading-snug">{opt}</span>
                       </span>
-                      {isAnswered && isAnswerCorrect && (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
+                      {submitted && isAnswerCorrect && (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A24B]" aria-hidden="true" />
                       )}
-                      {isAnswered && isSelected && !isCorrect && (
-                        <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-300 shrink-0 mt-0.5" aria-hidden="true" />
+                      {submitted && isSelected && !isCorrect && (
+                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#DFBE72]" aria-hidden="true" />
                       )}
                     </button>
                   );
@@ -136,15 +119,15 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({
               </div>
 
               {/* Immediate Explanatory Feedback in Gold-Bordered Box */}
-              {isAnswered && (
-                <div className="p-3.5 rounded-xl border-2 border-[#C9A24B] bg-white dark:bg-[#0B1F4D] text-xs leading-relaxed text-[#0B1F4D] dark:text-[#E6E8EC] flex items-start gap-2.5 shadow-xs">
+              {submitted && isAnswered && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#C9A24B]/40 bg-[#071433] p-3.5 text-[13px] leading-relaxed text-[#E6E8EC]">
                   {isCorrect ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A24B]" aria-hidden="true" />
                   ) : (
-                    <XCircle className="w-4 h-4 text-[#C9A24B] shrink-0 mt-0.5" aria-hidden="true" />
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#DFBE72]" aria-hidden="true" />
                   )}
                   <div>
-                    <strong className={`font-bold block mb-0.5 ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-[#9A7624] dark:text-[#DFBE72]'}`}>
+                    <strong className="mb-0.5 block font-bold text-[#C9A24B]">
                       {isCorrect ? 'Correct Answer' : `Correct Answer: Option ${String.fromCharCode(65 + q.correctIndex)}`}
                     </strong>
                     <span>{q.explanation}</span>
@@ -154,6 +137,30 @@ export const LectureQuiz: React.FC<LectureQuizProps> = ({
             </fieldset>
           );
         })}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[13px] text-[#E6E8EC]">
+          Quiz results support self-study review and do not establish clinical competence.
+        </p>
+        {submitted && (
+          <div aria-live="polite" className="flex items-center gap-2 font-mono-tabular text-sm font-bold text-[#C9A24B]">
+            <Award className="h-4 w-4" aria-hidden="true" />
+            Score: {score}/{questions.length} ({scorePct}%)
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setSubmitted(true);
+            if (onComplete) onComplete();
+          }}
+          disabled={answeredCount !== questions.length || submitted}
+          data-pd-primary-action
+          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#C9A24B] px-4 text-sm font-bold text-[#0B1F4D] transition-colors hover:bg-[#DFBE72] disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          Check Answers
+        </button>
       </div>
     </section>
   );

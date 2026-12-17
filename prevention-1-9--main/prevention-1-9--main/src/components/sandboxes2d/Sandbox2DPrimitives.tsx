@@ -12,6 +12,7 @@ export const Sandbox2DCard: React.FC<{
 }> = ({ spec, index, onReset, badgeText, children }) => {
   const displayTitle = sanitizeStudentFacingLabel(spec.title);
   const displaySubtitle = sanitizeStudentFacingLabel(spec.subtitle);
+  const displayLearningGoal = sanitizeStudentFacingLabel(spec.learningGoal);
 
   return (
     <section
@@ -21,7 +22,7 @@ export const Sandbox2DCard: React.FC<{
       <div className="flex items-start justify-between gap-3 border-b border-[#0B1F4D]/10 dark:border-white/12 px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFBE72]">
-            <span>Clinical Chart 0{index + 1}</span>
+            <span>CLINICAL LAB {String(index + 1).padStart(2, '0')}</span>
             {badgeText && (
               <>
                 <span aria-hidden="true">·</span>
@@ -51,8 +52,8 @@ export const Sandbox2DCard: React.FC<{
 
       <div className="border-t border-[#0B1F4D]/8 dark:border-white/10 bg-[#FAF8F3]/75 dark:bg-[#102563]/80 px-4 py-2.5 sm:px-5 rounded-b-2xl">
         <p className="text-xs text-[#0B1F4D]/75 dark:text-[#E6E8EC] leading-relaxed">
-          <span className="font-semibold text-[#1B3A8C] dark:text-[#DFBE72]">Clinical Takeaway: </span>
-          {spec.learningGoal}
+          <span className="font-semibold text-[#1B3A8C] dark:text-[#DFBE72]">Clinical Insight: </span>
+          {displayLearningGoal}
         </p>
       </div>
     </section>
@@ -75,7 +76,7 @@ export const SliderControl: React.FC<{
         htmlFor={id}
         className="text-xs font-semibold text-[#0B1F4D] dark:text-[#FAF8F3]"
       >
-        {label}
+        {sanitizeStudentFacingLabel(label)}
       </label>
       <span className="font-mono-tabular text-xs font-bold text-[#1B3A8C] dark:text-[#DDB75C]">
         {value}
@@ -103,7 +104,7 @@ export const SegmentedChoice: React.FC<{
 }> = ({ options, value, onChange, ariaLabel }) => (
   <div
     role="group"
-    aria-label={ariaLabel}
+    aria-label={sanitizeStudentFacingLabel(ariaLabel)}
     className="flex flex-wrap gap-1.5"
   >
     {options.map((opt) => {
@@ -120,7 +121,7 @@ export const SegmentedChoice: React.FC<{
               : 'bg-[#FAF8F3] text-[#0B1F4D]/80 border border-[#0B1F4D]/15 hover:border-[#1B3A8C]/50 dark:bg-[#07132E] dark:text-[#FAF8F3]/80 dark:border-white/15 dark:hover:border-[#DDB75C]/50'
           }`}
         >
-          {opt.label}
+          {sanitizeStudentFacingLabel(opt.label)}
         </button>
       );
     })}
@@ -145,8 +146,8 @@ export const MetricTile: React.FC<{
 
   return (
     <div className={`rounded-xl border px-3 py-2 ${toneClasses[tone]}`}>
-      <div className="text-[11px] font-medium opacity-75">{label}</div>
-      <div className="mt-0.5 font-mono-tabular text-sm font-bold">{value}</div>
+      <div className="text-[11px] font-medium opacity-75">{sanitizeStudentFacingLabel(label)}</div>
+      <div className="mt-0.5 font-mono-tabular text-sm font-bold">{sanitizeStudentFacingLabel(value)}</div>
     </div>
   );
 };

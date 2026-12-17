@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useState } from 'react';
 import { LECTURES_DATA } from './data/lecturesData';
 import { CURRICULUM_LECTURES } from './data/curriculum';
 import { PlatformHeader, type RoadmapStep } from './components/PlatformHeader';
@@ -6,7 +6,7 @@ import { LectureDrawer } from './components/LectureDrawer';
 import { SearchModal } from './components/SearchModal';
 import { ClinicalPearlsModal } from './components/ClinicalPearlsModal';
 import { LectureQuiz } from './components/LectureQuiz';
-import { LectureWorkspace, type ViewFilter } from './components/LectureWorkspace';
+import { LectureWorkspace } from './components/LectureWorkspace';
 import { ALL_LECTURES } from './data/lectures';
 import { createLectureDirectory } from '../../../scripts/lecture-directory.js';
 
@@ -52,14 +52,12 @@ function lectureFromHash(): number {
 export default function App() {
   const [activeLectureId, setActiveLectureId] = useState<number>(lectureFromHash);
   const [directoryOpen, setDirectoryOpen] = useState(() => !window.location.hash);
-  const [workspaceFilter, setWorkspaceFilter] = useState<ViewFilter>('all');
   const [activeRoadmapStep, setActiveRoadmapStep] = useState<RoadmapStep>('concepts');
   const [syllabusExpanded, setSyllabusExpanded] = useState<boolean>(false);
   const isDark = true;
   const [lectureDrawerOpen, setLectureDrawerOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState<boolean>(false);
   const [pearlsModalOpen, setPearlsModalOpen] = useState(false);
-  const roadmapTargetRef = useRef<string | null>(null);
 
   const currentLecture = LECTURES_DATA[activeLectureId] ?? LECTURES_DATA[1];
   const activeVisualLecture =
@@ -70,7 +68,6 @@ export default function App() {
     const syncLecture = () => {
       setActiveLectureId(lectureFromHash());
       setDirectoryOpen(!window.location.hash);
-      setWorkspaceFilter('all');
       setActiveRoadmapStep('concepts');
       setSyllabusExpanded(false);
     };
@@ -83,22 +80,12 @@ export default function App() {
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
     document.title = directoryOpen
       ? 'Preventive Dentistry Lectures | Precision Dental'
-      : `Lecture ${activeLectureId}: ${currentCurriculumLecture.title} | Preventive Dentistry`;
+      : `Lecture ${String(activeLectureId).padStart(2, '0')}: ${currentCurriculumLecture.title} | Preventive Dentistry`;
   }, [activeLectureId, currentCurriculumLecture.title, isDark, directoryOpen]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeLectureId]);
-
-  useEffect(() => {
-    const targetId = roadmapTargetRef.current;
-    if (!targetId) return;
-    const raf = requestAnimationFrame(() => {
-      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      roadmapTargetRef.current = null;
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [activeLectureId, workspaceFilter]);
 
   useEffect(() => {
     const sectionMap: { id: string; step: RoadmapStep }[] = [
@@ -127,13 +114,12 @@ export default function App() {
     }
 
     return () => observer.disconnect();
-  }, [activeLectureId, workspaceFilter]);
+  }, [activeLectureId, directoryOpen]);
 
   const selectLecture = (id: number) => {
     if (!Number.isInteger(id) || id < 1 || id > 25) return;
     setDirectoryOpen(false);
     setActiveLectureId(id);
-    setWorkspaceFilter('all');
     setActiveRoadmapStep('concepts');
     setSyllabusExpanded(false);
     if (window.location.hash !== `#lecture-${id}`) window.location.hash = `lecture-${id}`;
@@ -158,26 +144,14 @@ export default function App() {
     const targetId = targetIds[step];
     setActiveRoadmapStep(step);
 
-    if (activeLectureId > 9 && workspaceFilter !== 'all') {
-      roadmapTargetRef.current = targetId;
-      setWorkspaceFilter('all');
-      return;
-    }
-
     document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const handleWorkspaceFilterChange = (filter: ViewFilter) => {
-    setWorkspaceFilter(filter);
-    setActiveRoadmapStep(
-      filter === '3d' ? 'case' : filter === '2d' ? 'procedure' : filter === 'concepts' ? 'pearls' : 'concepts'
-    );
   };
 
   return (
     <div
       className="pd-app min-h-screen flex flex-col bg-[#0A192F] font-sans text-white selection:bg-[#1D4ED8]/30 selection:text-white"
       data-theme="dark"
+      data-pd-subject="preventive-dentistry"
     >
       <PlatformHeader
         lectureNumber={activeLectureId}
@@ -210,60 +184,48 @@ export default function App() {
       ) : activeLectureId <= 9 ? (
         <main
           id="lecture-panel"
-          className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-6 sm:pt-8 pb-28 space-y-6"
+          className="mx-auto w-full max-w-[1200px] flex-1 space-y-7 px-3 pb-28 pt-6 sm:px-6 sm:pt-8"
         >
-          {/* Bilingual Lecture Header & Core Concepts */}
-          <header className="relative overflow-hidden rounded-3xl border border-[#E6E8EC] dark:border-[#C9A24B]/30 bg-white dark:bg-[#162E6E] p-5 sm:p-7 shadow-sm">
+          <header className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#071433] p-5 shadow-sm sm:p-7">
             <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gradient-to-br from-[#C9A24B]/15 to-transparent blur-2xl" />
 
-            <div className="relative z-10 space-y-2.5 max-w-4xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#0B1F4D] px-3 py-1 text-xs font-extrabold text-[#C9A24B] border border-[#C9A24B]/40">
-                  LECTURE {currentLecture.meta.id} OF 25
-                </span>
-                <span className="rounded-full border border-[#E6E8EC] dark:border-white/15 bg-[#FAF8F3] dark:bg-[#102563] px-3 py-1 text-xs font-semibold text-[#1B3A8C] dark:text-[#DFBE72]">
-                  {currentLecture.meta.readTime}
-                </span>
-                <span className="text-xs font-medium text-slate-600 dark:text-[#E6E8EC]">
-                  {currentLecture.meta.professor} · College of Dentistry, University of Baghdad
-                </span>
-              </div>
+            <div className="relative z-10 max-w-4xl space-y-2.5">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#C9A24B]">
+                5TH-YEAR CURRICULUM • PREVENTIVE DENTISTRY • LECTURE {String(currentLecture.meta.id).padStart(2, '0')}
+              </p>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F4D] dark:text-white tracking-tight leading-tight">
+              <h1 className="text-balance text-2xl font-extrabold tracking-tight text-[#FAF8F3] sm:text-3xl">
                 {currentLecture.meta.title}
               </h1>
 
               <p
                 lang="ar"
                 dir="rtl"
-                className="text-base sm:text-lg font-arabic font-bold text-[#1B3A8C] dark:text-[#DFBE72] leading-snug"
+                className="font-arabic text-base font-bold leading-snug text-[#DFBE72] sm:text-lg"
               >
                 {currentLecture.meta.arabicTitle}
               </p>
 
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#E6E8EC] leading-relaxed pt-0.5">
+              <p className="pt-0.5 text-sm leading-relaxed text-[#E6E8EC]">
                 {currentLecture.meta.summary}
               </p>
             </div>
 
-            {/* Step 1: Core Concepts & Syllabus Notes */}
             <section
               id="section-core-concepts"
-              aria-label="Core concepts"
-              className="mt-5 border-t border-[#E6E8EC] dark:border-white/15 pt-4 scroll-mt-44"
+              aria-label="Learning Objectives"
+              className="mt-5 scroll-mt-32 border-t border-white/15 pt-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFBE72]">
-                  <BookOpen className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
-                  <span>Step 1 · Core Concepts &amp; Key Topics</span>
-                </div>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setSyllabusExpanded((open) => !open)}
                   aria-expanded={syllabusExpanded}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9A24B]/50 bg-[#FAF8F3] dark:bg-[#102563] px-3 py-1.5 text-xs font-bold text-[#0B1F4D] dark:text-[#DFBE72] hover:border-[#C9A24B]"
+                  aria-controls="learning-objectives-content"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 bg-[#0B1F4D] px-3 text-sm font-bold text-[#FAF8F3] hover:border-[#C9A24B]"
                 >
-                  <span>{syllabusExpanded ? 'Hide Full Syllabus Text' : 'Read Full Syllabus Notes'}</span>
+                  <BookOpen className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
+                  <span>Learning Objectives</span>
                   {syllabusExpanded ? (
                     <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
@@ -272,28 +234,28 @@ export default function App() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {currentLecture.meta.keyTopics.map((topic, idx) => (
-                  <div
-                    key={topic}
-                    className="flex items-start gap-2.5 rounded-xl border border-[#0B1F4D]/10 dark:border-white/15 bg-[#FAF8F3]/85 dark:bg-[#102563] px-3.5 py-2.5 text-xs text-[#0B1F4D]/90 dark:text-[#E6E8EC] leading-relaxed"
-                  >
-                    <span className="font-mono-tabular mt-0.5 font-bold text-[#1B3A8C] dark:text-[#C9A24B]">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span>{topic}</span>
-                  </div>
-                ))}
-              </div>
+              <div id="learning-objectives-content" hidden={!syllabusExpanded}>
+                <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                  {currentLecture.meta.keyTopics.map((topic, idx) => (
+                    <div
+                      key={topic}
+                      className="flex items-start gap-2.5 rounded-xl border border-white/15 bg-[#0B1F4D] px-3.5 py-2.5 text-[13px] leading-relaxed text-[#E6E8EC]"
+                    >
+                      <span className="font-mono-tabular mt-0.5 font-bold text-[#1B3A8C] dark:text-[#C9A24B]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span>{topic}</span>
+                    </div>
+                  ))}
+                </div>
 
-              {syllabusExpanded && (
-                <div className="mt-4 space-y-5 rounded-2xl border border-[#E6E8EC] dark:border-[#C9A24B]/30 bg-[#FAF8F3] dark:bg-[#102563] p-4 sm:p-6">
+                <div className="mt-4 space-y-5 rounded-2xl border border-[#C9A24B]/30 bg-[#071433] p-4 sm:p-6">
                   {currentLecture.detailedSections.map((sec, sIdx) => (
                     <div key={sIdx} className="space-y-2.5">
-                      <h2 className="font-extrabold text-sm sm:text-base text-[#0B1F4D] dark:text-white border-l-3 border-[#C9A24B] pl-3">
+                      <h2 className="border-l-3 border-[#C9A24B] pl-3 text-sm font-extrabold text-[#FAF8F3] sm:text-base">
                         {sec.title}
                       </h2>
-                      <div className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-[#E6E8EC] leading-relaxed">
+                      <div className="space-y-2 text-xs leading-relaxed text-[#E6E8EC] sm:text-sm">
                         {sec.content.map((p, pIdx) => (
                           <p key={pIdx}>{p}</p>
                         ))}
@@ -304,12 +266,12 @@ export default function App() {
                           {sec.subsections.map((sub, subIdx) => (
                             <div
                               key={subIdx}
-                              className="p-4 rounded-xl bg-white dark:bg-[#162E6E] border border-[#E6E8EC] dark:border-white/15 space-y-2"
+                              className="space-y-2 rounded-xl border border-white/15 bg-[#0B1F4D] p-4"
                             >
-                              <h3 className="font-bold text-xs sm:text-sm text-[#1B3A8C] dark:text-[#DFBE72]">
+                              <h3 className="text-xs font-bold text-[#C9A24B] sm:text-sm">
                                 {sub.title}
                               </h3>
-                              <ul className="text-xs text-slate-700 dark:text-[#E6E8EC] space-y-1.5 list-disc list-inside">
+                              <ul className="list-inside list-disc space-y-1.5 text-xs text-[#E6E8EC]">
                                 {sub.items.map((item, itemIdx) => (
                                   <li key={itemIdx} className="leading-relaxed">
                                     {item}
@@ -323,114 +285,93 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-              )}
+              </div>
             </section>
           </header>
 
-          {/* Two-Column Responsive Bento Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* LEFT COLUMN: Interactive Clinical Case Model */}
+          <div className="space-y-7">
             <section
               id="section-clinical-case"
-              aria-label="Clinical case model"
-              className="lg:col-span-6 space-y-4 scroll-mt-44"
+              aria-label="Clinical Anatomy & Preventive Models"
+              className="space-y-4 scroll-mt-32"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-[#E6E8EC] dark:border-[#C9A24B]/25 bg-white dark:bg-[#162E6E] px-4 py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-white/15 bg-[#071433] px-4 py-3">
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-white flex items-center gap-2">
+                  <h2 className="flex items-center gap-2 text-base font-bold text-[#FAF8F3] sm:text-lg">
                     <Stethoscope className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
-                    <span>Interactive Clinical Case Model</span>
+                    <span>Clinical Anatomy &amp; Preventive Models</span>
                   </h2>
-                  <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]">
-                    Rotate anatomical model · Select clinical steps · Tap Full Screen to inspect
+                  <p className="text-[13px] text-[#E6E8EC]">
+                    Examine tooth morphology, biofilm ecology, and preventive mechanisms.
                   </p>
                 </div>
-                <span className="font-mono-tabular text-xs font-bold text-[#1B3A8C] dark:text-[#DFBE72]">
-                  Clinical Case
+                <span className="text-xs font-bold text-[#C9A24B]">
+                  Clinical topics &amp; cases
                 </span>
               </div>
 
-              {activeLectureId === 1 && <HealthDimensions3D />}
-              {activeLectureId === 2 && <SealantProcedure3D />}
-              {activeLectureId === 3 && <MinimalInvasive3D />}
-              {activeLectureId === 4 && <BiofilmStephan3D />}
-              {activeLectureId === 5 && <SweetenersBiofilm3D />}
-              {activeLectureId === 6 && <FluorideCrystal3D />}
-              {activeLectureId === 7 && <Organogenesis3D />}
-              {activeLectureId === 8 && <PeriodontalPocket3D />}
-              {activeLectureId === 9 && <DentalImplant3D />}
+              <div data-pd-model-layout className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
+                <div data-pd-viewer-stage className="min-w-0">
+                  {activeLectureId === 1 && <HealthDimensions3D />}
+                  {activeLectureId === 2 && <SealantProcedure3D />}
+                  {activeLectureId === 3 && <MinimalInvasive3D />}
+                  {activeLectureId === 4 && <BiofilmStephan3D />}
+                  {activeLectureId === 5 && <SweetenersBiofilm3D />}
+                  {activeLectureId === 6 && <FluorideCrystal3D />}
+                  {activeLectureId === 7 && <Organogenesis3D />}
+                  {activeLectureId === 8 && <PeriodontalPocket3D />}
+                  {activeLectureId === 9 && <DentalImplant3D />}
+                </div>
+                <aside className="min-w-0 rounded-2xl border border-white/15 bg-[#071433] p-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#C9A24B]">Clinical Model Goals</p>
+                  <p className="mt-2 text-[13px] leading-relaxed text-[#E6E8EC]">{currentLecture.meta.subtitle}</p>
+                  <div data-pd-controls-target className="mt-4" />
+                  <ul className="mt-4 space-y-2">
+                    {currentLecture.clinicalPearls.slice(0, 3).map((pearl) => (
+                      <li key={pearl.title} className="rounded-lg border border-white/10 bg-[#0B1F4D] p-3">
+                        <h3 className="text-[13px] font-semibold text-[#FAF8F3]">{pearl.title}</h3>
+                        <p className="mt-1 text-[13px] leading-relaxed text-[#E6E8EC]">{pearl.description}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <details className="mt-4 rounded-lg border border-white/10 bg-[#0B1F4D] p-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-[#FAF8F3] focus-visible:outline-2 focus-visible:outline-[#C9A24B]">
+                      Structural Guide &amp; Anatomical Summary
+                    </summary>
+                    <p className="mt-2 text-[13px] leading-relaxed text-[#E6E8EC]">{currentLecture.meta.summary}</p>
+                  </details>
+                </aside>
+              </div>
             </section>
 
-            {/* RIGHT COLUMN: High-Yield Clinical Pearls + Clinical Charts & Procedures */}
-            <div className="lg:col-span-6 space-y-5">
-              <section
-                id="section-clinical-pearls"
-                aria-label="High-yield clinical pearls"
-                className="rounded-2xl border border-[#E6E8EC] dark:border-[#C9A24B]/35 bg-white dark:bg-[#162E6E] p-4 sm:p-5 shadow-sm scroll-mt-44"
-              >
-                <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#E6E8EC] dark:border-white/12 pb-2.5">
-                  <h2 className="flex items-center gap-2 text-base font-bold text-[#0B1F4D] dark:text-white">
-                    <Sparkles className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
-                    <span>High-Yield Clinical Pearls</span>
+            <section
+              id="section-procedure"
+              aria-label="Clinical Case & Diagnostic Labs"
+              className="space-y-4 scroll-mt-32"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-white/15 bg-[#071433] px-4 py-3">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-bold text-[#FAF8F3] sm:text-lg">
+                    <ClipboardList className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
+                    <span>Clinical Case &amp; Diagnostic Labs</span>
                   </h2>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#C9A24B]">
-                    Exam Revision
-                  </span>
+                  <p className="text-[13px] text-[#E6E8EC]">
+                    Explore preventive care pathways, clinical charts, and interactive scenarios.
+                  </p>
                 </div>
-                <ul className="space-y-2.5">
-                  {currentLecture.clinicalPearls.map((pearl, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-3 rounded-xl border border-[#C9A24B]/35 bg-[#FAF8F3] dark:bg-[#102563] p-3"
-                    >
-                      <span
-                        className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#C9A24B] shadow-[0_0_8px_rgba(201,162,75,0.65)]"
-                        aria-hidden="true"
-                      />
-                      <div className="min-w-0">
-                        <h3 className="text-xs sm:text-sm font-bold text-[#0B1F4D] dark:text-white">
-                          {pearl.title}
-                        </h3>
-                        <p className="mt-1 text-xs text-slate-700 dark:text-[#E6E8EC] leading-relaxed">
-                          {pearl.description}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                <span className="text-xs font-bold text-[#C9A24B]">Clinical case labs</span>
+              </div>
 
-              <section
-                id="section-procedure"
-                aria-label="Step-by-step procedures and clinical charts"
-                className="space-y-4 scroll-mt-44"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-[#E6E8EC] dark:border-[#C9A24B]/25 bg-white dark:bg-[#162E6E] px-4 py-3">
-                  <div>
-                    <h2 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-white flex items-center gap-2">
-                      <ClipboardList className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />
-                      <span>Step-by-Step Procedures &amp; Clinical Charts</span>
-                    </h2>
-                    <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC]">
-                      Interactive clinical diagrams, protocols, and calculators
-                    </p>
-                  </div>
-                  <span className="font-mono-tabular text-xs font-bold text-[#1B3A8C] dark:text-[#DFBE72]">
-                    Clinical Charts
-                  </span>
-                </div>
-
-                {activeLectureId === 1 && <Lec1Visuals />}
-                {activeLectureId === 2 && <Lec2Visuals />}
-                {activeLectureId === 3 && <Lec3Visuals />}
-                {activeLectureId === 4 && <Lec4Visuals />}
-                {activeLectureId === 5 && <Lec5Visuals />}
-                {activeLectureId === 6 && <Lec6Visuals />}
-                {activeLectureId === 7 && <Lec7Visuals />}
-                {activeLectureId === 8 && <Lec8Visuals />}
-                {activeLectureId === 9 && <Lec9Visuals />}
-              </section>
-            </div>
+              {activeLectureId === 1 && <Lec1Visuals />}
+              {activeLectureId === 2 && <Lec2Visuals />}
+              {activeLectureId === 3 && <Lec3Visuals />}
+              {activeLectureId === 4 && <Lec4Visuals />}
+              {activeLectureId === 5 && <Lec5Visuals />}
+              {activeLectureId === 6 && <Lec6Visuals />}
+              {activeLectureId === 7 && <Lec7Visuals />}
+              {activeLectureId === 8 && <Lec8Visuals />}
+              {activeLectureId === 9 && <Lec9Visuals />}
+            </section>
           </div>
 
           {/* BOTTOM SECTION: Board Exam Knowledge Check */}
@@ -446,16 +387,11 @@ export default function App() {
       ) : (
         <main
           id="lecture-panel"
-          className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-6 sm:pt-8 pb-28 space-y-6"
+          className="mx-auto w-full max-w-[1200px] flex-1 space-y-7 px-3 pb-28 pt-6 sm:px-6 sm:pt-8"
         >
           <LectureWorkspace
             lecture={activeVisualLecture}
             isDark={isDark}
-            filter={workspaceFilter}
-            onFilterChange={handleWorkspaceFilterChange}
-            onQuizComplete={(id) => {
-              if (id === activeVisualLecture.id) setActiveRoadmapStep('quiz');
-            }}
           />
         </main>
       )}
@@ -483,7 +419,7 @@ export default function App() {
       {/* Floating Bottom Dock */}
       {!directoryOpen && <nav
         aria-label="Lecture navigation"
-        className="fixed bottom-3 left-1/2 z-30 flex w-[min(calc(100%-1.5rem),54rem)] -translate-x-1/2 items-center justify-between gap-2 rounded-2xl border border-[#C9A24B]/55 bg-[#0B1F4D]/95 px-3 py-2 text-white shadow-2xl backdrop-blur-md"
+        className="fixed bottom-3 left-1/2 z-30 flex w-[min(calc(100%-1.5rem),1200px)] -translate-x-1/2 items-center justify-between gap-2 rounded-2xl border border-[#C9A24B]/55 bg-[#0B1F4D]/95 px-3 py-2 text-white shadow-2xl backdrop-blur-md sm:px-5"
       >
         <button
           type="button"
@@ -500,10 +436,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setLectureDrawerOpen(true)}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#334155] bg-[#1E293B] px-3 text-xs font-bold text-[#F8FAFC] hover:border-[#1E40AF]"
-            aria-label={`Choose a lecture, currently Lecture ${activeLectureId} of 25`}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/20 bg-[#071433] px-3 text-xs font-bold text-[#FAF8F3] hover:border-[#C9A24B]"
+            aria-label={`Choose a lecture, currently Lecture ${String(activeLectureId).padStart(2, '0')} of 25`}
           >
-            <span>Lecture {activeLectureId} of 25</span>
+            <span>Lecture {String(activeLectureId).padStart(2, '0')} of 25</span>
             <ChevronDown className="h-3.5 w-3.5 text-[#DFBE72]" aria-hidden="true" />
           </button>
         </div>
@@ -513,7 +449,7 @@ export default function App() {
           onClick={handleNextLecture}
           disabled={activeLectureId === 25}
           aria-label="Next Lecture"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-3.5 text-xs font-bold text-white hover:bg-[#1E40AF] disabled:opacity-35 disabled:bg-white/10 disabled:text-white"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#C9A24B] px-3.5 text-xs font-bold text-[#0B1F4D] hover:bg-[#DFBE72] disabled:opacity-35 disabled:bg-white/10 disabled:text-white"
         >
           <span>Next Lecture</span>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -521,13 +457,17 @@ export default function App() {
       </nav>}
 
       {/* Footer */}
-      <footer className="border-t border-[#E6E8EC] dark:border-[#C9A24B]/25 bg-white dark:bg-[#0B1F4D] py-6 mt-12 mb-20 text-center text-xs text-slate-500 dark:text-[#E6E8EC]">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="font-sans">
-            Precision Dental • <span lang="ar" dir="rtl" className="font-arabic font-bold text-[#C9A24B]">دقة الأسنان</span> — Unified 5th-Year Dental Curriculum
-          </p>
-          <p className="text-[11px] text-[#1B3A8C] dark:text-[#DFBE72] font-semibold">
-            Prof. Dr. Ban Sahib &amp; Assist. Prof. Alhan Ahmed • College of Dentistry, University of Baghdad
+      <footer className="mb-20 mt-12 border-t border-white/15 bg-[#071433] py-6 text-xs text-[#E6E8EC]">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
+          <div className="flex items-center gap-3">
+            <img src="../brand-mark.svg" alt="" className="h-9 w-9 shrink-0" />
+            <p className="font-sans text-center sm:text-left">
+              <span className="font-bold text-[#FAF8F3]">PRECISION DENTAL</span> · <span lang="ar" dir="rtl" className="font-arabic font-bold text-[#C9A24B]">دقة الأسنان</span>
+              <span className="block text-[13px]">Precision Dental — 5th-Year Curriculum • Preventive Dentistry (25 Lectures)</span>
+            </p>
+          </div>
+          <p className="max-w-xl text-center text-[13px] sm:text-right">
+            For educational purposes only. Clinical decisions require professional assessment and current clinical guidance.
           </p>
         </div>
       </footer>

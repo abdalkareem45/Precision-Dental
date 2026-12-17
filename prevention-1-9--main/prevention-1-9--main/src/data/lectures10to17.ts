@@ -44,7 +44,7 @@ export const LECTURES_10_TO_17: LectureData[] = [
       }
     ],
     clinicalCaution:
-      'Educational model derived from Prof. Dr. Ban Sahib (Lect 10). Effective community programs require culturally matched language and verified local health priorities.',
+      'Effective community programs require culturally matched language and verified local health priorities.',
     sandboxes3D: [
       {
         id: 'lec10-3d-1',

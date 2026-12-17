@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Maximize2, Minimize2, RotateCcw, Eye, Sliders, Info, Sparkles } from 'lucide-react';
+import { RotateCcw, Eye, Sliders, Info, Sparkles } from 'lucide-react';
 import { sanitizeStudentFacingLabel } from '../utils/student-facing-label';
 
 interface ThreeCanvasContainerProps {
@@ -32,7 +33,7 @@ interface ThreeCanvasContainerProps {
 
 export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
   title,
-  badge = 'Clinical Case Model',
+  badge = 'Clinical Model',
   onInitScene,
   sliderLabel,
   sliderMin = 0,
@@ -46,6 +47,7 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
   const displayTitle = sanitizeStudentFacingLabel(title);
   const displayBadge = sanitizeStudentFacingLabel(badge);
   const mountRef = useRef<HTMLDivElement>(null);
+  const [controlsHost, setControlsHost] = useState<HTMLElement | null>(null);
   const [sliderValue, setSliderValue] = useState(sliderInitial);
   const [activeLayers, setActiveLayers] = useState<Record<string, boolean>>(
     layers ? Object.fromEntries(layers.map(l => [l.id, l.active])) : {}
@@ -53,7 +55,6 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
   const [activeAnnotationIndex, setActiveAnnotationIndex] = useState<number | null>(null);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [isAutoRotating, setIsAutoRotating] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const autoRotateRef = useRef(false);
 
   useEffect(() => {
@@ -61,13 +62,9 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
   }, [isAutoRotating]);
 
   useEffect(() => {
-    if (!isFullscreen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsFullscreen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFullscreen]);
+    const layout = mountRef.current?.closest('[data-pd-model-layout]');
+    setControlsHost(layout?.querySelector<HTMLElement>('[data-pd-controls-target]') ?? null);
+  }, []);
 
   // Mutable refs to hold Three.js hooks
   const callbacksRef = useRef<{
@@ -84,14 +81,10 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    const getIsDark = () => document.documentElement.dataset.theme === 'dark';
-    const lightBg = new THREE.Color(0x0a192f);
-    const darkBg = new THREE.Color(0x0b1120);
-
     // 1. Scene & Camera Setup
     const scene = new THREE.Scene();
-    scene.background = (getIsDark() ? darkBg : lightBg).clone();
-    scene.fog = new THREE.FogExp2(getIsDark() ? 0x0B193C : 0xFAF8F3, 0.035);
+    scene.background = null;
+    scene.fog = new THREE.FogExp2(0x09183b, 0.035);
 
     const width = container.clientWidth || 600;
     const height = container.clientHeight || 450;
@@ -105,6 +98,7 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
       powerPreference: 'high-performance',
       alpha: true,
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(isHeadless ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -194,10 +188,6 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
       animId = requestAnimationFrame(animate);
       clock.update();
       const delta = clock.getDelta();
-      const dark = getIsDark();
-      const targetBg = dark ? darkBg : lightBg;
-      if (scene.background instanceof THREE.Color) scene.background.copy(targetBg);
-      if (scene.fog instanceof THREE.FogExp2) scene.fog.color.copy(targetBg);
 
       controls.autoRotate = autoRotateRef.current;
       controls.autoRotateSpeed = 1.2;
@@ -272,165 +262,51 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
     }
   };
 
-  return (
-    <div
-      className={
-        isFullscreen
-          ? 'fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#0B1120]'
-          : `relative w-full rounded-2xl overflow-hidden border border-[#334155] bg-[#0B1120] shadow-md group ${heightClass}`
-      }
-      data-pd-viewport
-    >
-      {/* Clinical Model Canvas Mount */}
-      <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none select-none" />
-
-      {/* Top Floating Badge & Controls */}
-      <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none z-10">
-        <div className="pointer-events-auto bg-[#0F172A]/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-[#334155] flex items-center gap-2 max-w-[65%]">
-          <Sparkles className="w-4 h-4 text-[#C9A24B] shrink-0" />
-          <div className="min-w-0">
-            <span className="text-[10px] uppercase font-bold tracking-widest text-[#DFBE72] block leading-none" data-module-badge>
-              {displayBadge}
-            </span>
-            <span className="text-xs font-bold text-white truncate block leading-tight mt-0.5" data-module-title>
-              {displayTitle}
-            </span>
-          </div>
-        </div>
-
-        <div className="pointer-events-auto flex items-center gap-1 bg-[#0F172A]/95 backdrop-blur-md p-1 rounded-xl shadow-md border border-[#334155]">
-          <button
-            type="button"
-            onClick={() => setIsAutoRotating(!isAutoRotating)}
-            aria-pressed={isAutoRotating}
-            className={`px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              isAutoRotating
-                ? 'bg-[#1D4ED8] text-white'
-                : 'bg-[#1E293B] text-[#F8FAFC] hover:bg-[#1E40AF]'
-            }`}
-            title="Toggle Auto Rotation"
-            aria-label="Toggle Auto Rotation"
-          >
-            <RotateCcw className={`w-4 h-4 ${isAutoRotating ? 'animate-spin' : ''}`} />
-          </button>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="px-2 py-1.5 rounded-lg text-xs font-semibold text-[#F8FAFC] hover:bg-[#1E293B] transition-colors"
-            title="Reset Camera & View"
-            aria-label="Reset Camera & View"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsFullscreen(prev => !prev)}
-            aria-pressed={isFullscreen}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#1E293B] text-white hover:bg-[#1E40AF] transition-colors"
-            aria-label={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
-          >
-            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />}
-            <span>{isFullscreen ? 'Exit' : 'Full Screen'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Interactive Clinical Step / Structure Buttons (if provided) */}
-      {annotations && annotations.length > 0 && (
-        <div className="absolute top-16 left-3 z-10 flex flex-wrap gap-1.5 max-w-[85%]">
-          {annotations.map((ann, idx) => {
-            const isSelected = activeAnnotationIndex === idx;
-            return (
-              <button
-                key={ann.label}
-                type="button"
-                onClick={() => setActiveAnnotationIndex(isSelected ? null : idx)}
-                aria-pressed={isSelected}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all shadow-xs flex items-center gap-1.5 ${
-                  isSelected
-                    ? 'bg-[#1D4ED8] text-white ring-2 ring-[#1E40AF]'
-                    : 'bg-[#1E293B] backdrop-blur-md text-[#F8FAFC] hover:bg-[#1E40AF] border border-[#334155]'
-                }`}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1B3A8C] dark:bg-[#C9A24B]" />
-                <span>{ann.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Active Annotation Card Overlay */}
-      {activeAnnotationIndex !== null && annotations && annotations[activeAnnotationIndex] && (
-        <div className="absolute top-28 left-3 right-3 sm:right-auto sm:max-w-xs z-20 bg-[#0F172A]/95 backdrop-blur-md p-3 rounded-xl shadow-lg border border-[#334155] animate-in fade-in slide-in-from-top-2">
-          <div className="flex items-center justify-between pb-1 border-b border-[#E6E8EC] dark:border-white/15">
-            <span className="text-xs font-bold text-[#0B1F4D] dark:text-white flex items-center gap-1.5">
-              <Info className="w-3.5 h-3.5 text-[#1B3A8C] dark:text-[#DFBE72]" />
-              {annotations[activeAnnotationIndex].label}
-            </span>
-            <button
-              type="button"
-              onClick={() => setActiveAnnotationIndex(null)}
-              className="text-slate-400 hover:text-slate-600 dark:text-white/70 dark:hover:text-white text-xs px-1"
-            >
-              ✕
-            </button>
-          </div>
-          <p className="text-xs text-slate-700 dark:text-[#E6E8EC] mt-1.5 leading-relaxed">
-            {annotations[activeAnnotationIndex].text}
-          </p>
-        </div>
-      )}
-
-      {/* Bottom Collapsible Control Dock */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-md sm:max-w-lg">
-        {/* Toggle Collapse Bar */}
-        <div className="flex justify-center -mb-2 relative z-30">
-          <button
-            type="button"
-            onClick={() => setDockCollapsed(!dockCollapsed)}
-            className="bg-[#0F172A] text-[#F8FAFC] hover:bg-[#1E293B] text-[10px] font-bold px-3 py-0.5 rounded-t-lg shadow-sm border-t border-x border-[#334155] transition-colors flex items-center gap-1"
-          >
-            {dockCollapsed ? '▲ Show Controls' : '▼ Collapse Controls'}
-          </button>
-        </div>
-
-        {/* Dock Panel */}
-        <div
-          className={`bg-[#0F172A]/95 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 shadow-xl border border-[#334155] transition-all duration-300 ${
-            dockCollapsed ? 'opacity-0 translate-y-8 pointer-events-none' : 'opacity-100 translate-y-0'
-          }`}
+  const controlsPanel = (
+    <div className="space-y-3 rounded-xl border border-white/10 bg-[#071433] p-3 text-[#FAF8F3]">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[13px] font-bold uppercase tracking-wider text-[#C9A24B]">Interactive Controls</p>
+        <button
+          type="button"
+          onClick={() => setDockCollapsed(value => !value)}
+          aria-expanded={!dockCollapsed}
+          className="min-h-9 rounded-lg border border-white/20 bg-[#0B1F4D] px-3 text-[13px] font-semibold text-[#FAF8F3] hover:border-[#C9A24B]"
         >
-          {/* Slider (e.g. Exploded view / Procedure step / Cavity depth) */}
-          {sliderLabel && (
-            <div className="mb-2.5">
-              <div className="flex justify-between items-center text-xs font-bold text-[#0B1F4D] dark:text-white mb-1">
-                <span className="flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-[#1B3A8C] dark:text-[#DFBE72]" />
-                  {sliderLabel}
-                </span>
-                <span className="text-[#F8FAFC] font-mono font-bold bg-[#1E293B] px-2 py-0.5 rounded-md text-[11px]">
-                  {sliderValue}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={sliderMin}
-                max={sliderMax}
-                step={sliderStep}
-                value={sliderValue}
-                onChange={handleSlider}
-                className="w-full h-1.5 bg-[#1E293B] rounded-lg appearance-none cursor-pointer accent-[#1D4ED8]"
-              />
+          {dockCollapsed ? 'Show controls' : 'Hide controls'}
+        </button>
+      </div>
+      {!dockCollapsed && (
+        <div className="space-y-3">
+          {annotations && annotations.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {annotations.map((annotation, index) => {
+                const active = activeAnnotationIndex === index;
+                return (
+                  <button
+                    key={annotation.label}
+                    type="button"
+                    onClick={() => setActiveAnnotationIndex(active ? null : index)}
+                    aria-pressed={active}
+                    className={`min-h-9 rounded-lg border px-2.5 py-1 text-[13px] font-semibold transition-colors ${active ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D]' : 'border-white/20 bg-[#071433] text-[#FAF8F3] hover:border-[#C9A24B]'}`}
+                  >
+                    {annotation.label}
+                  </button>
+                );
+              })}
             </div>
           )}
-
-          {/* Toggleable Layer Chips */}
-          {layers && layers.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-1 border-t border-[#E6E8EC]/80 dark:border-white/15">
-              <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-[#DFBE72] shrink-0 mr-1 flex items-center gap-1">
-                <Eye className="w-3 h-3" /> Layers:
+          {sliderLabel && (
+            <label className="block border-t border-white/10 pt-3">
+              <span className="mb-2 flex items-center justify-between gap-2 text-[13px] font-semibold text-[#FAF8F3]">
+                <span className="flex items-center gap-1.5"><Sliders className="h-4 w-4 text-[#C9A24B]" />{sliderLabel}</span>
+                <span className="rounded-md bg-[#0B1F4D] px-2 py-1 font-mono text-[#C9A24B]">{sliderValue}</span>
               </span>
+              <input type="range" min={sliderMin} max={sliderMax} step={sliderStep} value={sliderValue} onChange={handleSlider} className="h-2 w-full cursor-pointer accent-[#C9A24B]" />
+            </label>
+          )}
+          {layers && layers.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-3">
+              <span className="mr-1 inline-flex items-center gap-1 text-[13px] font-bold uppercase text-[#E6E8EC]"><Eye className="h-4 w-4" />Structures</span>
               {layers.map(layer => {
                 const active = activeLayers[layer.id];
                 return (
@@ -439,11 +315,7 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
                     type="button"
                     onClick={() => handleToggleLayer(layer.id)}
                     aria-pressed={active}
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all shrink-0 ${
-                      active
-                        ? 'bg-[#1D4ED8] text-white shadow-xs'
-                        : 'bg-[#1E293B] text-[#F8FAFC] hover:bg-[#1E40AF]'
-                    }`}
+                    className={`min-h-9 rounded-lg border px-2.5 py-1 text-[13px] font-semibold transition-colors ${active ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D]' : 'border-white/20 bg-[#071433] text-[#FAF8F3] hover:border-[#C9A24B]'}`}
                   >
                     {layer.label}
                   </button>
@@ -451,14 +323,89 @@ export const ThreeCanvasContainer: React.FC<ThreeCanvasContainerProps> = ({
               })}
             </div>
           )}
+          <p className="border-t border-white/10 pt-3 text-[13px] leading-relaxed text-[#E6E8EC]">Drag to rotate, pinch or scroll to zoom, and use two fingers to pan.</p>
+        </div>
+      )}
+    </div>
+  );
 
-          {/* Touch instructions footnote for mobile & tablet */}
-          <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-[#E6E8EC]/75 mt-2 pt-1 border-t border-[#E6E8EC]/60 dark:border-white/15">
-            <span>Drag: Rotate • Pinch: Zoom • 2-Fingers: Pan</span>
-            <span className="text-[#1B3A8C] dark:text-[#DFBE72] font-medium hidden sm:inline">Precision Clinical Model</span>
+  return (
+    <>
+    <div
+      className={`group relative w-full overflow-hidden rounded-2xl border border-white/15 bg-[#071433] shadow-md ${heightClass}`}
+      data-pd-viewport
+    >
+      {/* Clinical Model Canvas Mount */}
+      <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none select-none" />
+
+      {/* Top Floating Badge & Controls */}
+      <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none z-10">
+        <div className="pointer-events-auto flex max-w-[65%] items-center gap-2 rounded-xl border border-[#C9A24B]/45 bg-[rgba(7,20,51,0.92)] px-3 py-1.5 shadow-md backdrop-blur-md">
+          <Sparkles className="w-4 h-4 text-[#C9A24B] shrink-0" />
+          <div className="min-w-0">
+            <span className="block text-[13px] font-bold uppercase leading-none tracking-widest text-[#C9A24B]" data-module-badge>
+              {displayBadge}
+            </span>
+            <span className="mt-0.5 block truncate text-[13px] font-bold leading-tight text-[#FAF8F3]" data-module-title>
+              {displayTitle}
+            </span>
           </div>
         </div>
+
+        <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-[#C9A24B]/35 bg-[rgba(7,20,51,0.92)] p-1 shadow-md backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => setIsAutoRotating(!isAutoRotating)}
+            aria-pressed={isAutoRotating}
+            className={`min-h-10 rounded-lg border px-2 py-1.5 text-[13px] font-semibold transition-colors ${
+              isAutoRotating
+                ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D]'
+                : 'border-white/20 bg-[#071433] text-[#FAF8F3] hover:border-[#C9A24B]'
+            }`}
+            title="Toggle model rotation"
+            aria-label="Toggle model rotation"
+          >
+            <RotateCcw className={`w-4 h-4 ${isAutoRotating ? 'animate-spin' : ''}`} />
+          </button>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="min-h-10 rounded-lg border border-white/20 bg-[#071433] px-2 py-1.5 text-[13px] font-semibold text-[#FAF8F3] transition-colors hover:border-[#C9A24B]"
+            title="Reset model view"
+            aria-label="Reset clinical model view"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
+        </div>
       </div>
+
+      {/* Active Annotation Card Overlay */}
+      {activeAnnotationIndex !== null && annotations && annotations[activeAnnotationIndex] && (
+        <div data-pd-label-pill className="absolute left-3 right-3 top-16 z-20 rounded-xl border border-[#C9A24B]/45 bg-[rgba(7,20,51,0.92)] p-3 text-[#FAF8F3] shadow-lg sm:right-auto sm:max-w-xs">
+          <div className="flex items-center justify-between border-b border-white/15 pb-1">
+            <span className="flex items-center gap-1.5 text-[13px] font-bold text-[#FAF8F3]">
+              <Info className="h-4 w-4 text-[#C9A24B]" />
+              {annotations[activeAnnotationIndex].label}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveAnnotationIndex(null)}
+              aria-label="Close clinical note"
+              className="min-h-8 rounded px-2 text-[13px] text-[#E6E8EC] hover:text-[#C9A24B]"
+            >
+              ✕
+            </button>
+          </div>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[#E6E8EC]">
+            {annotations[activeAnnotationIndex].text}
+          </p>
+        </div>
+      )}
+
     </div>
+    {controlsHost
+      ? createPortal(controlsPanel, controlsHost)
+      : <div className="mx-auto mt-4 w-full max-w-[1200px] px-3">{controlsPanel}</div>}
+    </>
   );
 };

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ChevronDown, ChevronUp, Layers, Maximize2, Minimize2, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, Layers, RotateCcw, Sparkles } from 'lucide-react';
 import { Sandbox3DSpec } from '../../types/lecture';
 import { sanitizeStudentFacingLabel } from '../../utils/student-facing-label';
 import { buildBiofilmMicrobiologyScene, buildHygieneErgonomicsScene } from './buildersBiofilmAndHygiene';
@@ -62,16 +62,6 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
   const [dockOpen, setDockOpen] = useState<boolean>(true);
   const [selectedPartKey, setSelectedPartKey] = useState<string | null>(null);
   const [webglError, setWebglError] = useState<boolean>(false);
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (!isFullscreen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsFullscreen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFullscreen]);
 
   // Keep mutable simulation parameters in refs so React UI changes never tear down WebGL
   const stateRef = useRef({
@@ -115,7 +105,7 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
-        alpha: false,
+        alpha: true,
       });
     } catch {
       setWebglError(true);
@@ -123,6 +113,7 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
     }
 
     setWebglError(false);
+    renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -141,10 +132,8 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const bgLight = new THREE.Color(0x0a192f);
-    const bgDark = new THREE.Color(0x0b1120);
-    scene.background = stateRef.current.isDark ? bgDark : bgLight;
-    scene.fog = new THREE.FogExp2(stateRef.current.isDark ? 0x0b1120 : 0x0a192f, 0.045);
+    scene.background = null;
+    scene.fog = new THREE.FogExp2(0x09183b, 0.045);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
@@ -297,11 +286,6 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
       const elapsed = clock.getElapsed();
       const st = stateRef.current;
 
-      scene.background = st.isDark ? bgDark : bgLight;
-      if (scene.fog instanceof THREE.FogExp2) {
-        scene.fog.color.copy(st.isDark ? bgDark : bgLight);
-      }
-
       built.update({
         variant: st.variant,
         mode: st.mode,
@@ -350,193 +334,131 @@ export const ThreeSandboxViewport: React.FC<ThreeSandboxViewportProps> = ({ spec
   }, [spec]);
 
   const inspectorEntries = Object.entries(spec.partInspectorNotes);
-  const activeInspectorText =
+  const activeInspectorText = sanitizeStudentFacingLabel(
     selectedPartKey && spec.partInspectorNotes[selectedPartKey]
       ? spec.partInspectorNotes[selectedPartKey]
-      : inspectorEntries[0]?.[1] ?? spec.learningGoal;
+      : inspectorEntries[0]?.[1] ?? spec.learningGoal,
+  );
 
   return (
     <div
-      className={
-        isFullscreen
-          ? 'fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-[#0F172A]'
-          : 'rounded-2xl border border-[#334155] bg-[#0F172A] overflow-hidden shadow-sm'
-      }
+      className="overflow-hidden rounded-2xl border border-white/15 bg-[#071433] shadow-sm"
     >
-      {/* Header strip above canvas (zero occlusion) */}
-      <div className="px-4 py-3 sm:px-5 border-b border-[#0B1F4D]/10 dark:border-white/12 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 px-4 py-3 sm:px-5">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#DFBE72]">
-            <span>Clinical Case Model</span>
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C9A24B]">
+            <span>Clinical Model</span>
             <span aria-hidden="true">·</span>
-            <span className="normal-case tracking-normal text-[#F8FAFC] truncate" data-module-badge>{displaySubtitle}</span>
+            <span className="truncate normal-case tracking-normal text-[#E6E8EC]" data-module-badge>{displaySubtitle}</span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-white leading-snug" data-module-title>
+          <h3 className="text-base font-bold leading-snug text-[#FAF8F3] sm:text-lg" data-module-title>
             {displayTitle}
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => setExploded((v) => !v)}
-            aria-pressed={exploded}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer ${
-              exploded
-                ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                : 'bg-[#1E293B] text-[#F8FAFC] border-[#334155] hover:border-[#1E40AF]'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{exploded ? 'Collapse Layers' : 'Explode View'}</span>
-          </button>
-          <button
-            type="button"
             onClick={() => resetCamTriggerRef.current?.()}
-            aria-label="Reset camera view"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-[#0B1F4D]/15 dark:border-white/15 bg-[#FAF8F3] dark:bg-[#102563] text-[#0B1F4D] dark:text-white hover:border-[#1B3A8C] dark:hover:border-[#C9A24B] transition-colors min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label="Reset clinical model view"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/20 bg-[#0B1F4D] px-3 py-2 text-xs font-semibold text-[#FAF8F3] transition-colors hover:border-[#C9A24B]"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Reset View</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsFullscreen((v) => !v)}
-            aria-label={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
-            aria-pressed={isFullscreen}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-[#1E293B] text-white hover:bg-[#1E40AF] transition-colors min-h-[40px] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />}
-            <span>{isFullscreen ? 'Exit' : 'Full Screen'}</span>
+            <span>Reset View</span>
           </button>
         </div>
       </div>
 
-      {/* Interactive Clinical Case Canvas Viewport with collapsible bottom dock */}
-      <div className={`relative w-full bg-[#0B1120] ${isFullscreen ? 'flex-1 min-h-0' : 'h-[370px] sm:h-[430px] lg:h-[460px]'}`} data-pd-viewport>
-        {webglError ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-            <Sparkles className="w-8 h-8 text-[#C9A24B] mb-2" aria-hidden="true" />
-            <p className="text-sm font-semibold text-[#0B1F4D] dark:text-white max-w-md">
-              Interactive model rendering is paused on this device context. Clinical notes remain available below.
-            </p>
-            <p className="text-xs text-[#0B1F4D]/70 dark:text-[#E6E8EC] mt-2 max-w-lg">{spec.learningGoal}</p>
-          </div>
-        ) : (
-          <div ref={mountRef} className="w-full h-full" aria-label={`Clinical case model: ${displayTitle}`} />
-        )}
-
-        {/* Top-left subtle hint */}
-        <div className="pointer-events-none absolute top-3 left-3 max-w-[85%] rounded-lg bg-[#FAF8F3]/92 dark:bg-[#0B1F4D]/92 border border-[#0B1F4D]/12 dark:border-[#C9A24B]/35 px-3 py-1.5 text-[11px] font-medium text-[#0B1F4D] dark:text-white shadow-xs">
-          {spec.initialPromptHint}
-        </div>
-
-        {/* Collapsible Bottom Control Dock */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[95%] max-w-[860px] flex flex-col items-center">
-          <button
-            type="button"
-            onClick={() => setDockOpen((o) => !o)}
-            className="mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg rounded-b-md text-[11px] font-semibold bg-[#0B1F4D] text-[#FAF8F3] dark:bg-[#C9A24B] dark:text-[#0B1F4D] shadow-sm cursor-pointer"
-          >
-            {dockOpen ? <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />}
-            <span>{dockOpen ? 'Hide Controls' : 'Show Controls'}</span>
-          </button>
-
-          {dockOpen && (
-            <div className="w-full rounded-xl bg-[#FAF8F3]/96 dark:bg-[#0B1F4D]/96 border border-[#0B1F4D]/15 dark:border-[#C9A24B]/40 p-3 shadow-md space-y-2.5">
-              {/* Sliders row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                <label className="block">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#0B1F4D] dark:text-white mb-1">
-                    <span>{spec.slider.label}</span>
-                    <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#DFBE72]">
-                      {primaryVal} {spec.slider.unit ?? ''}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    className="pd-slider w-full"
-                    min={spec.slider.min}
-                    max={spec.slider.max}
-                    step={spec.slider.step}
-                    value={primaryVal}
-                    onChange={(e) => setPrimaryVal(Number(e.target.value))}
-                  />
-                </label>
-
-                {spec.secondarySlider ? (
-                  <label className="block">
-                    <div className="flex items-center justify-between text-xs font-semibold text-[#0B1F4D] dark:text-white mb-1">
-                      <span>{spec.secondarySlider.label}</span>
-                      <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#DFBE72]">
-                        {secondaryVal} {spec.secondarySlider.unit ?? ''}
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      className="pd-slider w-full"
-                      min={spec.secondarySlider.min}
-                      max={spec.secondarySlider.max}
-                      step={spec.secondarySlider.step}
-                      value={secondaryVal}
-                      onChange={(e) => setSecondaryVal(Number(e.target.value))}
-                    />
-                  </label>
-                ) : (
-                  <div className="text-xs text-[#0B1F4D]/75 dark:text-[#E6E8EC] leading-snug">
-                    {spec.learningGoal}
-                  </div>
-                )}
-              </div>
-
-              {/* Clinical Step / Mode Switcher buttons */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#0B1F4D]/10 dark:border-white/15">
-                {spec.modes.map((m) => {
-                  const active = activeMode === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setActiveMode(m.id)}
-                      aria-pressed={active}
-                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors min-h-[36px] whitespace-nowrap shrink-0 cursor-pointer ${
-                        active
-                          ? 'bg-[#1D4ED8] text-white'
-                          : 'bg-[#1E293B] text-[#F8FAFC] hover:bg-[#1E40AF]'
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  );
-                })}
-              </div>
+      <div data-pd-model-layout className="grid min-w-0 gap-4 p-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)]">
+        <div className="relative h-[380px] min-w-0 overflow-hidden rounded-xl border border-white/15 sm:h-[420px]" data-pd-viewport>
+          {webglError ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#071433] p-6 text-center">
+              <Sparkles className="mb-2 h-8 w-8 text-[#C9A24B]" aria-hidden="true" />
+              <p className="max-w-md text-sm font-semibold text-[#FAF8F3]">
+                Clinical model rendering is unavailable in this browser context.
+              </p>
+              <p className="mt-2 max-w-lg text-[13px] text-[#E6E8EC]">{sanitizeStudentFacingLabel(spec.learningGoal)}</p>
             </div>
+          ) : (
+            <div ref={mountRef} className="h-full w-full" aria-label={`Clinical model: ${displayTitle}`} />
           )}
+          <div data-pd-label-pill className="pointer-events-none absolute left-3 top-3 max-w-[85%] rounded-lg border border-[#C9A24B]/45 bg-[rgba(7,20,51,0.92)] px-3 py-1.5 text-[13px] font-medium text-[#FAF8F3] shadow-xs">
+            {sanitizeStudentFacingLabel(spec.initialPromptHint)}
+          </div>
         </div>
-      </div>
 
-      {/* Part Inspector Strip below canvas */}
-      <div className="px-4 py-3 sm:px-5 bg-[#FAF8F3] dark:bg-[#102563] border-t border-[#0B1F4D]/10 dark:border-white/12">
-        <div className="flex flex-wrap items-center gap-2 mb-2">
-          <span className="text-xs font-bold text-[#1B3A8C] dark:text-[#DFBE72]">Clinical Structure Inspector:</span>
-          {inspectorEntries.map(([key]) => (
+        <aside className="min-w-0 rounded-xl border border-white/15 bg-[#071433] p-4 text-[#FAF8F3]">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#C9A24B]">Clinical Model Goals</p>
+          <p className="mt-2 text-[13px] leading-relaxed text-[#E6E8EC]">{sanitizeStudentFacingLabel(spec.learningGoal)}</p>
+
+          <div className="mt-4 border-t border-white/10 pt-3">
             <button
-              key={key}
               type="button"
-              onClick={() => setSelectedPartKey(key)}
-              aria-pressed={(selectedPartKey ?? inspectorEntries[0]?.[0]) === key}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors capitalize cursor-pointer ${
-                (selectedPartKey ?? inspectorEntries[0]?.[0]) === key
-                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                  : 'bg-[#1E293B] text-[#F8FAFC] border-[#334155]'
-              }`}
+              onClick={() => setDockOpen((open) => !open)}
+              aria-expanded={dockOpen}
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-white/15 bg-[#0B1F4D] px-3 py-2 text-left text-sm font-semibold text-[#FAF8F3] hover:border-[#C9A24B]"
             >
-              {key.replace(/([A-Z])/g, ' $1')}
+              <span>Interactive Controls</span>
+              {dockOpen ? <ChevronDown className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" /> : <ChevronUp className="h-4 w-4 text-[#C9A24B]" aria-hidden="true" />}
             </button>
-          ))}
-        </div>
-        <p className="text-xs sm:text-sm text-[#0B1F4D]/85 dark:text-[#E6E8EC] leading-relaxed">
-          {activeInspectorText}
-        </p>
+
+            {dockOpen && (
+              <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-[#0B1F4D] p-3">
+                <label className="block">
+                  <span className="mb-1 flex items-center justify-between gap-2 text-[13px] font-semibold text-[#FAF8F3]">
+                    <span>{sanitizeStudentFacingLabel(spec.slider.label)}</span>
+                    <span className="font-mono-tabular text-[#C9A24B]">{primaryVal} {spec.slider.unit ?? ''}</span>
+                  </span>
+                  <input type="range" className="pd-slider w-full" min={spec.slider.min} max={spec.slider.max} step={spec.slider.step} value={primaryVal} onChange={(e) => setPrimaryVal(Number(e.target.value))} />
+                </label>
+                {spec.secondarySlider && (
+                  <label className="block">
+                    <span className="mb-1 flex items-center justify-between gap-2 text-[13px] font-semibold text-[#FAF8F3]">
+                      <span>{sanitizeStudentFacingLabel(spec.secondarySlider.label)}</span>
+                      <span className="font-mono-tabular text-[#C9A24B]">{secondaryVal} {spec.secondarySlider.unit ?? ''}</span>
+                    </span>
+                    <input type="range" className="pd-slider w-full" min={spec.secondarySlider.min} max={spec.secondarySlider.max} step={spec.secondarySlider.step} value={secondaryVal} onChange={(e) => setSecondaryVal(Number(e.target.value))} />
+                  </label>
+                )}
+                <div className="flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
+                  {spec.modes.map((mode) => {
+                    const active = activeMode === mode.id;
+                    return (
+                      <button key={mode.id} type="button" onClick={() => setActiveMode(mode.id)} aria-pressed={active} className={`min-h-9 rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-colors ${active ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D]' : 'border-white/20 bg-[#071433] text-[#FAF8F3] hover:border-[#C9A24B]'}`}>
+                        {sanitizeStudentFacingLabel(mode.label)}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button type="button" onClick={() => setExploded((value) => !value)} aria-pressed={exploded} className={`min-h-10 rounded-lg border px-3 py-2 text-[13px] font-semibold transition-colors ${exploded ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D]' : 'border-white/20 bg-[#071433] text-[#FAF8F3] hover:border-[#C9A24B]'}`}>
+                  <Layers className="mr-2 inline h-4 w-4" aria-hidden="true" />
+                  Layer Separation
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 rounded-lg border border-white/10 bg-[#0B1F4D] p-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#C9A24B]">Structures Highlighted</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {inspectorEntries.map(([key]) => {
+                const active = (selectedPartKey ?? inspectorEntries[0]?.[0]) === key;
+                return (
+                  <button key={key} type="button" onClick={() => setSelectedPartKey(key)} aria-pressed={active} className={`min-h-9 rounded-md border px-2.5 py-1 text-[13px] font-medium capitalize transition-colors ${active ? 'border-[#C9A24B] bg-[#C9A24B] text-[#0B1F4D]' : 'border-white/20 bg-[#071433] text-[#FAF8F3] hover:border-[#C9A24B]'}`}>
+                    {sanitizeStudentFacingLabel(key.replace(/([A-Z])/g, ' $1'))}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#E6E8EC]">{activeInspectorText}</p>
+          </div>
+
+          <details className="mt-4 rounded-lg border border-white/10 bg-[#0B1F4D] p-3">
+            <summary className="cursor-pointer text-sm font-semibold text-[#FAF8F3] focus-visible:outline-2 focus-visible:outline-[#C9A24B]">
+              Structural Guide &amp; Anatomical Summary
+            </summary>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#E6E8EC]">{sanitizeStudentFacingLabel(spec.subtitle)}</p>
+          </details>
+        </aside>
       </div>
     </div>
   );

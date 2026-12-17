@@ -260,6 +260,7 @@ const Planning10Widget: React.FC<Props> = ({ spec, index }) => {
               key={label}
               type="button"
               onClick={() => setStepIdx(i)}
+              aria-pressed={active}
               className={`flex w-full min-h-[40px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors ${
                 active
                   ? 'bg-[#1B3A8C] text-[#FAF8F3] border-[#1B3A8C] dark:bg-[#DDB75C] dark:text-[#07132E] dark:border-[#DDB75C]'
@@ -425,6 +426,7 @@ const RiskIndicator11Widget: React.FC<Props> = ({ spec, index }) => {
                     key={choice}
                     type="button"
                     onClick={() => setGuesses((g) => ({ ...g, [item.id]: choice }))}
+                    aria-pressed={picked === choice}
                     className={`min-h-[34px] rounded-lg px-2.5 text-[11px] font-semibold border transition-colors ${
                       picked === choice
                         ? isCorrect

@@ -72,7 +72,9 @@ export const Lec3Visuals: React.FC = () => {
         {/* Layer Selector */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
           <button
+            type="button"
             onClick={() => setTissueLayer('infected')}
+            aria-pressed={tissueLayer === 'infected'}
             className={`p-4 rounded-xl border text-left transition-all ${
               tissueLayer === 'infected'
                 ? 'bg-amber-950 text-white shadow-md border-transparent ring-2 ring-red-500'
@@ -91,7 +93,9 @@ export const Lec3Visuals: React.FC = () => {
           </button>
 
           <button
+            type="button"
             onClick={() => setTissueLayer('demineralized')}
+            aria-pressed={tissueLayer === 'demineralized'}
             className={`p-4 rounded-xl border text-left transition-all ${
               tissueLayer === 'demineralized'
                 ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'
@@ -181,7 +185,9 @@ export const Lec3Visuals: React.FC = () => {
             return (
               <button
                 key={key}
+                type="button"
                 onClick={() => setSelectedTech(key)}
+                aria-pressed={isSelected}
                 className={`p-3 rounded-xl border flex items-center gap-2.5 transition-all ${
                   isSelected
                     ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'

@@ -24,7 +24,7 @@ export const PeriodontalPocket3D: React.FC = () => {
     // 2. Alveolar Bone (Spongy & cortical bone base)
     const boneGeo = new THREE.BoxGeometry(1.6, 1.8, 1.6);
     const boneMat = new THREE.MeshStandardMaterial({
-      color: 0xE2E8F0,
+      color: 0xCDBFA4,
       roughness: 0.8,
     });
     const bone = new THREE.Mesh(boneGeo, boneMat);

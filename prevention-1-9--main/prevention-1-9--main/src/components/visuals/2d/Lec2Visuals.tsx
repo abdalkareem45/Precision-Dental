@@ -111,6 +111,7 @@ export const Lec2Visuals: React.FC = () => {
               <button
                 key={type}
                 onClick={() => setSelectedFissure(type)}
+                aria-pressed={isSelected}
                 className={`p-3 rounded-xl border text-center transition-all ${
                   isSelected
                     ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'
@@ -225,10 +226,12 @@ export const Lec2Visuals: React.FC = () => {
             return (
               <button
                 key={step.num}
+                type="button"
                 onClick={() => {
                   setActiveStep(step.num);
                   setTimerRunning(false);
                 }}
+                aria-pressed={isCurrent}
                 className={`p-2.5 rounded-xl border text-left transition-all ${
                   isCurrent
                     ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'

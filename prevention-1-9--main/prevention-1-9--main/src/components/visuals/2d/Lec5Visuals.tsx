@@ -140,7 +140,9 @@ export const Lec5Visuals: React.FC = () => {
             return (
               <button
                 key={key}
+                type="button"
                 onClick={() => setSelectedSweetener(key)}
+                aria-pressed={isSelected}
                 className={`p-2.5 rounded-xl border text-left transition-all ${
                   isSelected
                     ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'
@@ -220,7 +222,9 @@ export const Lec5Visuals: React.FC = () => {
             return (
               <button
                 key={tab}
+                type="button"
                 onClick={() => setActiveShieldTab(tab)}
+                aria-pressed={isSelected}
                 className={`py-2 px-3 rounded-xl border text-center transition-all ${
                   isSelected
                     ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'

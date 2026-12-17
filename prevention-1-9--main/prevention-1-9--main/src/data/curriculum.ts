@@ -17,7 +17,7 @@ export const CURRICULUM_LECTURES: CurriculumLecture[] = [
     title: meta.title,
     subtitle: meta.arabicTitle,
     summary: meta.summary,
-    detail: `${meta.professor} · ${meta.readTime}`,
+    detail: 'Clinical case studies and focused exam review',
     keywords: meta.keyTopics,
     takeaways: clinicalPearls,
   })),
@@ -26,7 +26,7 @@ export const CURRICULUM_LECTURES: CurriculumLecture[] = [
     title: lecture.title,
     subtitle: lecture.category,
     summary: lecture.objectives.join(' '),
-    detail: `${lecture.lecturer} · ${lecture.sourceLabel}`,
+    detail: 'Clinical case studies and focused exam review',
     keywords: [...lecture.objectives, lecture.arabicTitle],
     takeaways: lecture.keyConcepts.map(concept => ({
       title: concept.title,

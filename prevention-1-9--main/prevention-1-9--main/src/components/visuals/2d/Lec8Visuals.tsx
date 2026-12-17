@@ -27,7 +27,9 @@ export const Lec8Visuals: React.FC = () => {
         {/* Step-by-Step Electron Simulator Controls */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 my-4">
           <button
+            type="button"
             onClick={() => setElectronState('neutral')}
+            aria-pressed={electronState === 'neutral'}
             className={`p-2.5 rounded-xl border text-left transition-all ${
               electronState === 'neutral'
                 ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'
@@ -38,7 +40,9 @@ export const Lec8Visuals: React.FC = () => {
             <span className="text-xs font-bold block">1. Intact Membrane</span>
           </button>
           <button
+            type="button"
             onClick={() => setElectronState('radical_attack')}
+            aria-pressed={electronState === 'radical_attack'}
             className={`p-2.5 rounded-xl border text-left transition-all ${
               electronState === 'radical_attack'
                 ? 'bg-red-700 text-white shadow-md border-transparent ring-2 ring-red-400'
@@ -49,7 +53,9 @@ export const Lec8Visuals: React.FC = () => {
             <span className="text-xs font-bold block">2. Free Radical Attack</span>
           </button>
           <button
+            type="button"
             onClick={() => setElectronState('vit_e_quench')}
+            aria-pressed={electronState === 'vit_e_quench'}
             className={`p-2.5 rounded-xl border text-left transition-all ${
               electronState === 'vit_e_quench'
                 ? 'bg-amber-600 text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'
@@ -60,7 +66,9 @@ export const Lec8Visuals: React.FC = () => {
             <span className="text-xs font-bold block">3. Vit E Scavenges</span>
           </button>
           <button
+            type="button"
             onClick={() => setElectronState('vit_c_regenerate')}
+            aria-pressed={electronState === 'vit_c_regenerate'}
             className={`p-2.5 rounded-xl border text-left transition-all ${
               electronState === 'vit_c_regenerate'
                 ? 'bg-emerald-700 text-white shadow-md border-transparent ring-2 ring-emerald-400'
@@ -151,7 +159,9 @@ export const Lec8Visuals: React.FC = () => {
         {/* Cancer Tabs */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 my-4">
           <button
+            type="button"
             onClick={() => setCancerPreventionTab('primary')}
+            aria-pressed={cancerPreventionTab === 'primary'}
             className={`p-3 rounded-xl border text-left transition-all ${
               cancerPreventionTab === 'primary'
                 ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'
@@ -162,7 +172,9 @@ export const Lec8Visuals: React.FC = () => {
             <span className="text-[10px] block opacity-75 mt-0.5">Block DNA Carcinogen Mutation</span>
           </button>
           <button
+            type="button"
             onClick={() => setCancerPreventionTab('secondary')}
+            aria-pressed={cancerPreventionTab === 'secondary'}
             className={`p-3 rounded-xl border text-left transition-all ${
               cancerPreventionTab === 'secondary'
                 ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'
@@ -173,7 +185,9 @@ export const Lec8Visuals: React.FC = () => {
             <span className="text-[10px] block opacity-75 mt-0.5">Promote Cell Differentiation</span>
           </button>
           <button
+            type="button"
             onClick={() => setCancerPreventionTab('soybean')}
+            aria-pressed={cancerPreventionTab === 'soybean'}
             className={`p-3 rounded-xl border text-left transition-all ${
               cancerPreventionTab === 'soybean'
                 ? 'bg-[#0B1F4D] text-white shadow-md border-transparent ring-2 ring-[#C9A24B]'

@@ -78,7 +78,9 @@ export const Lec9Visuals: React.FC = () => {
             return (
               <button
                 key={key}
+                type="button"
                 onClick={() => setSelectedTool(key)}
+                aria-pressed={isSelected}
                 className={`p-3 rounded-xl border text-left transition-all ${
                   isSelected
                     ? isSafe
@@ -155,7 +157,9 @@ export const Lec9Visuals: React.FC = () => {
 
             <div className="flex gap-2">
               <button
+                type="button"
                 onClick={() => setPercussionResult('ring')}
+                aria-pressed={percussionResult === 'ring'}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
                   percussionResult === 'ring'
                     ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
@@ -166,7 +170,9 @@ export const Lec9Visuals: React.FC = () => {
                 Crisp Metallic 'Ring'
               </button>
               <button
+                type="button"
                 onClick={() => setPercussionResult('dull')}
+                aria-pressed={percussionResult === 'dull'}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
                   percussionResult === 'dull'
                     ? 'bg-red-600 text-white border-red-600 shadow-xs'
