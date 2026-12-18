@@ -39,6 +39,91 @@ function movingTooth() {
   return { engine, rig, animator, entries };
 }
 
+function renderEngineHarness() {
+  let scheduledFrame: FrameRequestCallback | undefined;
+  let requestedFrames = 0;
+  let now = 0;
+  let animationActive = false;
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
+  const renderer = { domElement: { clientWidth: 100, clientHeight: 100 }, render: vi.fn() };
+  const animator = {
+    get active() { return animationActive; },
+    tick: vi.fn(() => { animationActive = false; }),
+    reducedMotion: false,
+  };
+  const engine: Engine = Object.assign(new Engine(registry), {
+    disposed: false,
+    raf: null,
+    needsRender: false,
+    lastT: performance.now(),
+    visualsMoving: false,
+    animator,
+    rig: {
+      controls: { update: vi.fn(() => false), target: new THREE.Vector3() },
+      tick: vi.fn(() => false),
+      updateClipping: vi.fn(),
+      camera: { position: new THREE.Vector3(0, 0, 1), quaternion: new THREE.Quaternion() },
+    },
+    renderer,
+    labels: { update: vi.fn() },
+    notifyDevelopmentProgress: vi.fn(),
+    updateHover: vi.fn(),
+    tickVisuals: vi.fn(() => false),
+  });
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    scheduledFrame = callback;
+    requestedFrames += 1;
+    return requestedFrames;
+  });
+  vi.stubGlobal('document', { hidden: false });
+  return {
+    engine,
+    renderer,
+    get requestedFrames() { return requestedFrames; },
+    get hasScheduledFrame() { return scheduledFrame !== undefined; },
+    runFrame: (timestamp: number) => {
+      const callback = scheduledFrame;
+      scheduledFrame = undefined;
+      if (!callback) throw new Error('Expected a scheduled animation frame.');
+      now += timestamp;
+      callback(now);
+    },
+    startAnimation: () => { animationActive = true; },
+  };
+}
+
+describe('render loop scheduling', () => {
+  beforeEach(() => setState({ ...initialState }));
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); setState({ ...initialState }); });
+
+  it('coalesces invalidations into one frame and stops scheduling while idle', () => {
+    const harness = renderEngineHarness();
+
+    harness.engine.invalidate();
+    harness.engine.invalidate();
+
+    expect(harness.requestedFrames).toBe(1);
+    harness.runFrame(16);
+    expect(harness.renderer.render).toHaveBeenCalledTimes(1);
+    expect(harness.hasScheduledFrame).toBe(false);
+  });
+
+  it('keeps scheduling frames only while an animation is active', () => {
+    const harness = renderEngineHarness();
+    harness.startAnimation();
+
+    harness.engine.invalidate();
+    expect(harness.requestedFrames).toBe(1);
+    harness.runFrame(16);
+    expect(harness.requestedFrames).toBe(2);
+    harness.runFrame(16);
+    expect(harness.engine.animator.active).toBe(false);
+    expect(harness.requestedFrames).toBe(2);
+    expect(harness.hasScheduledFrame).toBe(false);
+    expect(harness.renderer.render).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('entering tooth exploration', () => {
   beforeEach(() => {
     setState({ ...initialState });

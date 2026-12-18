@@ -107,7 +107,7 @@ export class Engine {
   private needsRender = true;
   private visualsMoving = true;
   private lastT = performance.now();
-  private raf = 0;
+  private raf: number | null = null;
   private unsub: (() => void)[] = [];
   private explodeCur = 0;
   private bvhQueue: THREE.BufferGeometry[] = [];
@@ -257,13 +257,14 @@ export class Engine {
     document.addEventListener('visibilitychange', this.visibilityChange);
     this.unsub.push(() => document.removeEventListener('visibilitychange', this.visibilityChange));
     this.lastT = performance.now();
-    this.loop();
+    this.invalidate();
   }
 
   dispose() {
     this.disposed = true;
     this.cancelArchPreparation?.();
-    cancelAnimationFrame(this.raf);
+    if (this.raf !== null) cancelAnimationFrame(this.raf);
+    this.raf = null;
     clearTimeout(this.boardTimer);
     clearTimeout(this.explodeTimer);
     this.unsub.forEach((u) => u());
@@ -1486,6 +1487,12 @@ export class Engine {
 
   invalidate() {
     this.needsRender = true;
+    this.scheduleFrame();
+  }
+
+  private scheduleFrame() {
+    if (this.raf !== null || this.disposed || document.hidden || !this.renderer) return;
+    this.raf = requestAnimationFrame(this.loop);
   }
 
   /* ============================================================== loop */
@@ -1560,8 +1567,8 @@ export class Engine {
   }
 
   private loop = () => {
+    this.raf = null;
     if (this.disposed || document.hidden) return;
-    this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
     const dt = Math.min(0.05, (now - this.lastT) / 1000);
     this.lastT = now;
@@ -1601,14 +1608,15 @@ export class Engine {
     this.renderer.render(this.scene, this.rig.camera);
     const r = this.renderer.domElement;
     this.labels?.update(this.rig.camera, r.clientWidth, r.clientHeight, now, !(controlsChanged || animating || fx));
+    if (controlsChanged || animating || fx || growthChanged) this.scheduleFrame();
   };
 
   private visibilityChange = () => {
-    cancelAnimationFrame(this.raf);
+    if (this.raf !== null) cancelAnimationFrame(this.raf);
+    this.raf = null;
     if (document.hidden || this.disposed) return;
     this.lastT = performance.now();
     this.invalidate();
-    this.loop();
   };
 
   /** Animate opacity, highlight, explode offsets and marker. Returns true while anything is moving. */
