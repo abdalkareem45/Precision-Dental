@@ -40,16 +40,19 @@ test('all seven original lectures retain their complete teaching data', () => {
   }
 });
 
-test('every lecture renders six scenes without host-owned headings, routing or completion', () => {
+test('every lecture renders the unified clinical page without technical labels or source controls', () => {
   for (const lecture of LECTURES) {
     const html = renderToStaticMarkup(<Studio lectureId={lecture.id} />);
     for (let scene = 1; scene <= 6; scene++) assert.ok(html.includes('id="prostho-studio-scene-' + scene + '"'));
     assert.ok(html.includes('prostho-studio'));
     assert.ok(html.includes('data-theme="dark"'));
-    assert.ok(html.includes('Within this lecture'));
-    assert.ok(html.includes(sourcePdfUrl(lecture.id)));
-    assert.ok(html.includes('Source PDF'));
-    assert.ok(html.includes('4 Hands-On Modules'));
+    assert.ok(html.includes('Clinical Anatomy &amp; Prosthodontic Models'));
+    assert.ok(html.includes('Clinical Case &amp; Diagnostic Labs'));
+    assert.ok(html.includes('Clinical Concept Check'));
+    assert.ok(html.includes('SELF-ASSESSMENT'));
+    assert.match(html, /<details[^>]*>\s*<summary[^>]*>Learning Objectives/);
+    assert.doesNotMatch(html, /Within this lecture|Source PDF|Source:|Slide \d+/i);
+    assert.doesNotMatch(html, /\b(?:2D|3D)\b|\b(?:Dr\.|Prof\.)/i);
     assert.ok(html.includes('0%') || html.includes('Not attempted'));
     assert.doesNotMatch(html, /<h1\b|<main\b|href="#lecture-|href="#scene-/);
   }
