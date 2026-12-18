@@ -473,6 +473,7 @@ export default function Lec22Geriatric({ isDark, onCompleteQuiz }: LectureModule
       quiz={
         <InteractiveQuizDeck
           lectureTitle={META.title}
+          lectureNumber={META.number}
           questions={QUIZ_QUESTIONS}
           onCompleted={(s, t) => onCompleteQuiz?.(META.id, s, t)}
         />

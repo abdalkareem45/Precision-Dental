@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Maximize2, Minimize2, RotateCcw, Box } from 'lucide-react';
+import { sanitizeStudentFacingCopy } from '../utils/student-facing-copy';
 
 export interface CameraPreset {
   id: string;
@@ -102,7 +103,7 @@ export function ThreeViewport({
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         powerPreference: 'high-performance',
-        alpha: false,
+        alpha: true,
       });
 
       const gl = renderer.getContext();
@@ -112,6 +113,7 @@ export function ThreeViewport({
 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSoftwareGl ? 1 : 2));
       renderer.setSize(width, height);
+      renderer.setClearColor(0x000000, 0);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.08;
       renderer.shadowMap.enabled = !isSoftwareGl;
@@ -120,13 +122,13 @@ export function ThreeViewport({
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
       renderer.domElement.style.touchAction = 'none';
-      renderer.domElement.setAttribute('aria-label', `${title} interactive 3D viewport`);
+      renderer.domElement.setAttribute('aria-label', `${sanitizeStudentFacingCopy(title)} clinical model viewport`);
 
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(isDark ? 0x07132f : 0xf4f1e8);
+      scene.background = null;
 
       pmrem = new THREE.PMREMGenerator(renderer);
       const roomEnv = new RoomEnvironment();
@@ -307,23 +309,24 @@ export function ThreeViewport({
 
   return (
     <section
+      data-pd-model-card="true"
       className={`rounded-2xl border border-[#D5DBE6] dark:border-[#C9A24B]/25 bg-white dark:bg-[#0D1B3E] shadow-sm overflow-hidden flex flex-col ${
         expanded ? 'fixed inset-3 sm:inset-6 z-50 shadow-2xl' : ''
       }`}
     >
       {/* Header strip */}
-      <div className="px-4 py-3 border-b border-[#E6E8EC] dark:border-[#C9A24B]/20 flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F3] dark:bg-[#0A1635]">
+      <div data-pd-model-header="true" className="px-4 py-3 border-b border-[#E6E8EC] dark:border-[#C9A24B]/20 flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F3] dark:bg-[#0A1635]">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#D8B259]">
             <Box className="w-3.5 h-3.5 shrink-0" />
-            <span>3D Interactive Lab</span>
+            <span>CLINICAL MODEL</span>
           </div>
           <h3 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-[#FAF8F3] leading-snug">
-            {title}
+            {sanitizeStudentFacingCopy(title)}
           </h3>
           {subtitle && (
             <p className="text-xs sm:text-sm text-[#3C4D70] dark:text-[#B9C4DC] mt-0.5">
-              {subtitle}
+              {sanitizeStudentFacingCopy(subtitle)}
             </p>
           )}
         </div>
@@ -333,6 +336,7 @@ export function ThreeViewport({
             <button
               key={p.id}
               type="button"
+              aria-pressed={activePreset === p.id}
               onClick={() => applyCamera(p.position, p.target, p.id)}
               className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 activePreset === p.id
@@ -346,8 +350,8 @@ export function ThreeViewport({
           <button
             type="button"
             onClick={resetView}
-            title="Reset 3D camera"
-            aria-label="Reset 3D camera"
+            title="Reset clinical model view"
+            aria-label="Reset clinical model view"
             className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#E6E8EC]/80 text-[#0B1F4D] hover:bg-[#D5DBE6] dark:bg-[#132552] dark:text-[#FAF8F3] dark:hover:bg-[#1E3672] cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
@@ -355,8 +359,8 @@ export function ThreeViewport({
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            title={expanded ? 'Exit expanded 3D view' : 'Expand 3D viewport'}
-            aria-label={expanded ? 'Exit expanded 3D view' : 'Expand 3D viewport'}
+            title={expanded ? 'Close expanded clinical view' : 'Expand clinical model view'}
+            aria-label={expanded ? 'Close expanded clinical view' : 'Expand clinical model view'}
             className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#E6E8EC]/80 text-[#0B1F4D] hover:bg-[#D5DBE6] dark:bg-[#132552] dark:text-[#FAF8F3] dark:hover:bg-[#1E3672] cursor-pointer"
           >
             {expanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -365,7 +369,7 @@ export function ThreeViewport({
       </div>
 
       {/* Main 3D Stage */}
-      <div className="relative w-full">
+      <div data-pd-model-stage="true" className="relative w-full">
         {webglError ? (
           <div className={`${heightClass} flex flex-col items-center justify-center p-6 text-center bg-[#F4F1E8] dark:bg-[#07132F]`}>
             <Box className="w-10 h-10 text-[#C9A24B] mb-2" />
@@ -379,12 +383,13 @@ export function ThreeViewport({
         ) : (
           <div
             ref={containerRef}
+            data-pd-viewport="true"
             className={`w-full ${expanded ? 'h-[58vh]' : heightClass} select-none`}
           />
         )}
 
         {/* Solid (no backdrop-blur) floating micro-instruction chip */}
-        <div className="pointer-events-none absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-md bg-white/95 dark:bg-[#0B1F4D]/95 border border-[#D5DBE6] dark:border-[#C9A24B]/30 text-[11px] font-medium text-[#3C4D70] dark:text-[#B9C4DC]">
+        <div data-pd-label-pill="true" className="pointer-events-none absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-md bg-white/95 dark:bg-[#0B1F4D]/95 border border-[#D5DBE6] dark:border-[#C9A24B]/30 text-[11px] font-medium text-[#3C4D70] dark:text-[#B9C4DC]">
           Drag to orbit · Pinch or scroll to zoom
         </div>
 
@@ -394,6 +399,7 @@ export function ThreeViewport({
             {legend.map((item) => (
               <div
                 key={item.label}
+                data-pd-label-pill="true"
                 className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/95 dark:bg-[#0B1F4D]/95 border border-[#D5DBE6] dark:border-[#C9A24B]/25 text-[11px] font-medium text-[#0B1F4D] dark:text-[#FAF8F3]"
               >
                 <span
@@ -409,7 +415,7 @@ export function ThreeViewport({
 
       {/* Controls & live readout dock */}
       {children && (
-        <div className="p-4 border-t border-[#E6E8EC] dark:border-[#C9A24B]/20 bg-[#FAF8F3]/70 dark:bg-[#0A1635]/80 space-y-3">
+        <div data-pd-model-controls="true" className="p-4 border-t border-[#E6E8EC] dark:border-[#C9A24B]/20 bg-[#FAF8F3]/70 dark:bg-[#0A1635]/80 space-y-3">
           {children}
         </div>
       )}

@@ -40,11 +40,12 @@ export function TwoDSandboxes({
       <div className="p-5 sm:p-6 border-b border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
-            Lecture {lecture.number} 2D Interactive Visuals · 4 Hands-On Modules
+            CLINICAL CASE &amp; DIAGNOSTIC LABS • LECTURE {String(lecture.number).padStart(2, '0')}
           </div>
           <h3 className="text-lg font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] mt-0.5">
-            Explore Landmarks, Prosthesis Designs, Workflows & Diagnostics
+            Clinical Case &amp; Diagnostic Labs
           </h3>
+          <p className="mt-1 text-sm text-[#E6E8EC]">Explore diagnostic flowcharts, clinical tables, and interactive scenarios.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#FAF8F3] in-[.prostho-studio[data-theme=dark]]:bg-[#06112B] border border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/45 rounded-lg">
@@ -325,7 +326,7 @@ function AnatomyExplorerPanel({
   const visibleHotspots = config.hotspots.filter(
     (h) => filterCat === 'all' || h.category === filterCat
   );
-  const selected = config.hotspots.find((h) => h.id === selectedId) ?? visibleHotspots[0];
+  const selected = visibleHotspots.find((h) => h.id === selectedId) ?? visibleHotspots[0];
 
   const handlePick = (hs: AnatomyHotspot2D) => {
     setSelectedId(hs.id);
@@ -389,15 +390,6 @@ function AnatomyExplorerPanel({
                   key={hs.id}
                   onClick={() => handlePick(hs)}
                   className="cursor-pointer"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={hs.label}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handlePick(hs);
-                    }
-                  }}
                 >
                   {isSelected && (
                     <circle cx={hs.x} cy={hs.y} r="6.2" fill="none" stroke="#C9A24B" strokeWidth="1.2" />
@@ -406,6 +398,7 @@ function AnatomyExplorerPanel({
                   <text
                     x={hs.x}
                     y={hs.y + 1.3}
+                    pointerEvents="none"
                     textAnchor="middle"
                     fill="#FAF8F3"
                     fontSize="3.4"
@@ -439,10 +432,13 @@ function AnatomyExplorerPanel({
             All Landmarks ({inspectedIds.length}/{config.hotspots.length} inspected)
           </div>
           <div className="grid grid-cols-1 gap-1.5">
-            {config.hotspots.map((hs, idx) => (
+            {visibleHotspots.map((hs, idx) => (
               <button
                 key={hs.id}
                 type="button"
+                data-pd-anatomy-landmark="true"
+                aria-label={hs.label}
+                aria-pressed={selected?.id === hs.id}
                 onClick={() => handlePick(hs)}
                 className={`text-left px-3 py-2 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                   selected?.id === hs.id
@@ -452,7 +448,7 @@ function AnatomyExplorerPanel({
               >
                 <span>
                   <span className="font-mono text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B] mr-2">
-                    0{idx + 1}.
+                    {String(idx + 1).padStart(2, '0')}.
                   </span>
                   {hs.label}
                 </span>

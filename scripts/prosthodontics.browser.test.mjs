@@ -17,10 +17,12 @@ const stored = (page, key) => page.evaluate(key => JSON.parse(localStorage.getIt
 const text = (scope, value) => scope.getByText(value, { exact: true });
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const studentFacingTitle = value => value
-  .replace(/\b3D\s+Clinical\s+Models\b/gi, 'Clinical topics & cases')
-  .replace(/\b3D\s+models?\b/gi, 'Clinical topics & cases')
-  .replace(/\b(?:2D|3D)\s+(?:Interactive\s+)?(?:Sandboxes?|Labs?|Studios?|Visualizers?|Simulators?)\b/gi, 'Clinical case labs')
-  .replace(/\b(?:2D|3D(?!-Master)|Sandboxes?)\b/gi, '')
+  .replace(/\b(?:2D\s*(?:\/|&|\band\b)\s*3D|3D\s*(?:\/|&|\band\b)\s*2D)\b/gi, 'clinical models and labs')
+  .replace(/\b(?:2D|3D)\s+(?:interactive\s+)?(?:clinical\s+)?(?:models?|viewers?|sandboxes?|labs?|studios?|simulators?|diagrams?|visuals?|visuali[sz]ations?)\b/gi, match =>
+    /models?|viewers?|sandboxes?|studios?|simulators?/i.test(match) ? 'Clinical Model' : 'Clinical Lab')
+  .replace(/\b3D\b/gi, 'clinical model')
+  .replace(/\b2D\b/gi, 'clinical lab')
+  .replace(/\b(Lecture\s+)([1-9])\b/gi, (_match, prefix, number) => `${prefix}${number.padStart(2, '0')}`)
   .replace(/\s{2,}/g, ' ')
   .trim();
 
@@ -29,6 +31,7 @@ async function metadata() {
   const { outputFiles } = await build({
     stdin: {
       contents: `export { LECTURES, createInitialProgress, ACHIEVEMENT_BADGES } from './src/lectures/simulation-studio/data/lectures';
+        export { CLINICAL_CONCEPT_QUESTIONS } from './src/provided-lectures/data/clinicalConceptQuestions';
         export { STORAGE_KEY, THEME_STORAGE_KEY } from './src/lectures/simulation-studio/utils/progress';
         export { SOURCE_PDFS, sourcePdfUrl } from './src/lectures/simulation-studio/utils/assets';`,
       resolveDir: fileURLToPath(source), loader: 'ts',
@@ -126,11 +129,9 @@ async function waitForScrollSettled(page) {
 }
 
 async function jump(page, label, number) {
-  const trigger = button(root(page).getByRole('navigation', { name: 'Within this lecture', exact: true }), label);
-  await trigger.click();
-  assert.equal(await trigger.getAttribute('aria-current'), 'step');
-  await waitForScrollSettled(page);
   const target = scene(page, number);
+  await target.scrollIntoViewIfNeeded();
+  await waitForScrollSettled(page);
   assert.ok(await target.evaluate(element => {
     const box = element.getBoundingClientRect();
     return box.top < innerHeight && box.bottom > 0;
@@ -173,7 +174,7 @@ async function renderedCanvas(page, lecture) {
     const canvas = document.querySelector('.prostho-studio canvas');
     return canvas?.width > 0 && canvas?.height > 0 && window.__prosthoDraws?.get(canvas) > 0;
   }, undefined, { timeout: 12_000 });
-  assert.equal(await text(root(page), '3D WebGL Fallback Active').count(), 0, lecture.id);
+  assert.equal(await text(root(page), 'Clinical model view unavailable').count(), 0, lecture.id);
   return canvas;
 }
 
@@ -217,22 +218,22 @@ async function threeD(page, lecture, data) {
 
 async function twoD(page, lecture, data, fresh = true) {
   const stage = scene(page, 3);
-  const panel = stage.locator(':scope > div').filter({ has: page.getByRole('heading', { name: 'Explore Landmarks, Prosthesis Designs, Workflows & Diagnostics', exact: true }) });
+  const panel = stage.locator(':scope > div').filter({ has: page.getByRole('heading', { name: 'Clinical Case & Diagnostic Labs', exact: true }) });
   const anatomyTab = panel.getByRole('button', { name: new RegExp(`^${escape(tabs[0])}`) });
   await anatomyTab.waitFor({ state: 'visible' });
   assert.equal(await anatomyTab.getAttribute('aria-pressed'), 'true', `${lecture.id}: anatomy visual is selected on open`);
   assert.equal(await anatomyTab.evaluate(button => getComputedStyle(button).backgroundColor), 'rgb(201, 162, 75)');
   const anatomy = lecture.sandbox2DAnatomy;
   const diagram = panel.getByRole('img', { name: anatomy.title, exact: true });
+  await diagram.waitFor({ state: 'visible' });
   for (const [index, hotspot] of anatomy.hotspots.slice(0, 2).entries()) {
-    // Locator.press targets the SVG landmark directly, not browser-chrome Tab traversal.
-    await diagram.getByRole('button', { name: hotspot.label, exact: true }).press(index ? 'Space' : 'Enter');
+    await panel.getByRole('button', { name: hotspot.label, exact: true }).press(index ? 'Space' : 'Enter');
     await text(panel, hotspot.clinicalNote).waitFor();
     if (!index && fresh) await notCompleted(page, data, lecture, '2d-anatomy');
   }
   await activity(page, data, lecture, 'completedSandboxes', '2d-anatomy');
   await button(panel, 'primary').click();
-  assert.equal(await diagram.getByRole('button').count(), anatomy.hotspots.filter(item => item.category === 'primary').length);
+  assert.equal(await panel.locator('[data-pd-anatomy-landmark]').count(), anatomy.hotspots.filter(item => item.category === 'primary').length);
   await button(panel, 'all').click();
   await noOverflow(page, `${lecture.id} anatomy`);
 
@@ -317,26 +318,26 @@ async function assessment(page, lecture, data, negative = false) {
   }
   await noOverflow(page, `${lecture.id} cases`);
   const quiz = await jump(page, 'Assessment', 5);
-  assert.ok(await button(quiz, 'Submit Assessment').isDisabled());
+  assert.ok(await button(quiz, 'Check Answers').isDisabled());
   if (negative) {
     const previous = (await stored(page, data.STORAGE_KEY))[lecture.id];
     const question = lecture.quiz[0];
     await button(quiz, question.options.find(option => option.id !== question.correctOptionId).text).click();
-    await button(quiz, 'Submit Assessment').click();
+    await button(quiz, 'Check Answers').click();
     await text(quiz, `Score: 0/${lecture.quiz.length} (0%)`).waitFor();
     await page.waitForFunction(({ key, id, attempts }) => JSON.parse(localStorage.getItem(key) || '{}')[id]?.quizAttempts === attempts,
       { key: data.STORAGE_KEY, id: lecture.id, attempts: previous.quizAttempts + 1 });
     assert.equal((await stored(page, data.STORAGE_KEY))[lecture.id].quizBestScore, previous.quizBestScore ?? 0, 'A lower score never replaces the best score');
     assert.equal(await text(quiz, 'Unanswered').count(), lecture.quiz.length - 1);
     for (const question of lecture.quiz) assert.ok((await quiz.innerText()).includes(question.explanation));
-    await button(quiz, 'Retry Quiz').click();
+    await button(quiz, 'Reset Quiz').click();
   }
   for (const question of lecture.quiz) {
     // Scope by the card containing its first option; prompts contain a rendered Qn prefix.
     const card = quiz.locator('div.rounded-xl').filter({ has: button(page, question.options[0].text) });
     await button(card, question.options.find(option => option.id === question.correctOptionId).text).click();
   }
-  await button(quiz, 'Submit Assessment').click();
+  await button(quiz, 'Check Answers').click();
   await text(quiz, `Score: ${lecture.quiz.length}/${lecture.quiz.length} (100%)`).waitFor();
   for (const question of lecture.quiz) {
     assert.ok((await quiz.innerText()).includes(question.explanation));
@@ -347,11 +348,11 @@ async function assessment(page, lecture, data, negative = false) {
   await noOverflow(page, `${lecture.id} quiz feedback`);
 }
 
-async function legacy(page, mobile) {
+async function legacy(page, data, mobile) {
   const lectures = [
-    { number: 1, title: 'Classification of Completely Edentulous Patients', section: 'Objective Diagnostic Criteria & Class I–IV Staging' },
-    { number: 2, title: 'Ridge Relationships & Abnormal Jaw Relations', section: 'Resorption Pathways, Skeletal vs. Dental Classes & Cross-Bite Setup' },
-    { number: 3, title: 'Single Complete Denture & Kelly’s Syndrome', section: 'Occlusal Modification, Kelly’s Combination Syndrome & Material Selection' },
+    { number: 1, title: 'Classification of Completely Edentulous Patients', section: 'Clinical objectives & diagnostic criteria' },
+    { number: 2, title: 'Ridge Relationships & Abnormal Jaw Relations', section: 'Clinical objectives & jaw-relation assessment' },
+    { number: 3, title: 'Single Complete Denture & Kelly’s Syndrome', section: 'Clinical objectives & single-denture planning' },
   ];
   for (const lecture of lectures) {
     const { number } = lecture;
@@ -362,7 +363,62 @@ async function legacy(page, mobile) {
     await root(page).waitFor({ state: 'detached' });
     assert.equal(await root(page).count(), 0);
     await page.getByRole('heading', { level: 1, name: lecture.title, exact: true }).waitFor();
-    await page.getByRole('heading', { level: 2, name: lecture.section, exact: true }).waitFor();
+    const objectiveHeading = page.getByRole('heading', { level: 2, name: lecture.section, exact: true, includeHidden: true });
+    await objectiveHeading.waitFor({ state: 'attached' });
+    assert.equal(await objectiveHeading.isVisible(), false, `Lecture ${number}: objectives start collapsed`);
+    assert.equal(await page.getByRole('region', { name: 'Clinical Anatomy & Prosthodontic Models' }).count(), 1);
+    assert.equal(await page.getByRole('region', { name: 'Clinical Case & Diagnostic Labs' }).count(), 1);
+    assert.equal(await page.getByRole('region', { name: 'Clinical Concept Check' }).count(), 1);
+    assert.equal(await page.locator('details[open]').count(), 0);
+    const objectives = page.locator('details').filter({ hasText: 'Learning Objectives' }).first();
+    await objectives.locator('summary').click();
+    await objectiveHeading.waitFor();
+    await objectives.locator('summary').click();
+    assert.equal(await page.locator('.pd-shell-roadmap').isVisible(), false, `${lecture.id}: the old section-pill strip is removed`);
+    const quiz = page.getByRole('region', { name: 'Clinical Concept Check' });
+    assert.match(await quiz.innerText(), new RegExp(`SELF-ASSESSMENT • LECTURE 0${number} • 0/4 ANSWERED`));
+    const questions = quiz.locator('div.rounded-xl');
+    assert.equal(await questions.count(), 4);
+    const firstOption = questions.first().getByRole('button').first();
+    const firstOptionName = await firstOption.innerText();
+    const defaultOption = questions.first().getByRole('button').nth(1);
+    const defaultOptionName = await defaultOption.innerText();
+    assert.equal(await defaultOption.evaluate(option => getComputedStyle(option).backgroundColor), 'rgb(7, 20, 51)');
+    await firstOption.click();
+    const selectedOption = questions.first().getByRole('button', { name: firstOptionName });
+    assert.equal(await selectedOption.getAttribute('aria-pressed'), 'true');
+    await page.waitForFunction(option => getComputedStyle(option).backgroundColor === 'rgb(201, 162, 75)', await selectedOption.elementHandle());
+    assert.equal(await questions.first().getByRole('button', { name: defaultOptionName }).evaluate(option => getComputedStyle(option).color), 'rgb(250, 248, 243)');
+    for (const [questionIndex, question] of data.CLINICAL_CONCEPT_QUESTIONS[number].entries()) {
+      const correctOption = question.options.find(option => option.id === question.correctOptionId);
+      await questions.nth(questionIndex).getByRole('button', { name: correctOption.text, exact: true }).click();
+    }
+    await quiz.getByRole('button', { name: 'Check Answers' }).click();
+    assert.equal(await quiz.getByText(/Correct\./).count(), 4);
+    await quiz.getByRole('button', { name: 'Reset Quiz' }).click();
+    assert.match(await quiz.innerText(), new RegExp(`SELF-ASSESSMENT • LECTURE 0${number} • 0/4 ANSWERED`));
+
+    const model = page.locator('main [data-pd-provided-model-card]').first();
+    const modelLayout = await model.evaluate(element => {
+      const stage = element.querySelector('[data-pd-model-stage]');
+      const controls = element.querySelector('[data-pd-model-controls]');
+      const stageBox = stage.getBoundingClientRect();
+      const controlsBox = controls.getBoundingClientRect();
+      return {
+        background: getComputedStyle(stage).backgroundImage,
+        minHeight: getComputedStyle(stage).minHeight,
+        stageTop: stageBox.top,
+        stageRight: stageBox.right,
+        stageBottom: stageBox.bottom,
+        controlsLeft: controlsBox.left,
+        controlsTop: controlsBox.top,
+      };
+    });
+    assert.match(modelLayout.background, /^radial-gradient\(circle at 50% 42%/);
+    assert.equal(modelLayout.minHeight, '380px');
+    if (mobile) assert.ok(modelLayout.controlsTop >= modelLayout.stageBottom - 1, JSON.stringify(modelLayout));
+    else assert.ok(Math.abs(modelLayout.controlsLeft - modelLayout.stageRight) < 2);
+    assert.doesNotMatch(await page.locator('main').innerText(), /Dr\.|Prof\.|\b(?:2D|3D)\b|Source:|Source PDF|Slide \d+/i);
     assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(number).padStart(2, '0')} of 23`));
     await noOverflow(page, `${mobile ? 'Mobile' : 'Desktop'} replacement lecture ${number}`);
   }
@@ -429,6 +485,11 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   const subjectsUrl = new URL(await allSubjects.getAttribute('href'), page.url()).href;
   assert.ok(subjectsUrl.startsWith(`${server.origin}${previewPrefix}`));
   assert.equal(await page.locator('[data-subject-lecture-card]').count(), 23);
+  assert.equal(await page.locator('[data-subject-curriculum-overview]').count(), 1);
+  assert.equal(await page.locator('[data-prosthodontic-icon]').count(), 23);
+  assert.equal(await page.locator('[data-subject-lecture-directory="Prosthodontics"]').getByText(/All 23 lectures organized for complete dentures, removable partial dentures, occlusion, implant prosthodontics, and maxillofacial rehabilitation\./).count(), 1);
+  const lectureBadges = await page.locator('[data-subject-lecture-directory="Prosthodontics"] [data-lecture-badge]').allTextContents();
+  assert.deepEqual(lectureBadges, Array.from({ length: 23 }, (_, index) => `LECTURE ${String(index + 1).padStart(2, '0')}`));
   for (let number = 1; number <= 10; number++) {
     assert.equal(await page.locator(`main a[href="#lecture-${number}"]`).count(), 1);
   }
@@ -447,6 +508,8 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
     assert.equal(new URL(page.url()).hash, `#${lecture.id}`);
     assert.match(await page.locator('[data-pd-open-drawer]').innerText(), new RegExp(`Lecture ${String(lecture.number).padStart(2, '0')} of 23`));
     assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, `${lecture.id}: source PDF action is hidden`);
+    assert.equal(await page.locator('main h1').count(), 1, `${lecture.id}: one page-level heading`);
+    assert.equal(await page.locator('.pd-shell-roadmap').isVisible(), false, `${lecture.id}: no top section-pill roadmap`);
     const response = await context.request.get(new URL(lecture.sourcePdfUrl, page.url()).href);
     assert.equal(response.status(), 200, `${lecture.id}: source PDF is deployed`);
     assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
@@ -465,8 +528,52 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
     await select(page, lecture);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await ready(page, lecture);
+    const lectureMain = page.locator('main');
+    const visibleCopy = await lectureMain.innerText();
+    assert.match(visibleCopy, new RegExp(`5TH-YEAR CURRICULUM\\s*•\\s*PROSTHODONTICS\\s*•\\s*LECTURE\\s*${String(lecture.number).padStart(2, '0')}`, 'i'));
+    assert.doesNotMatch(visibleCopy, /Dr\.|Prof\.|\b(?:2D|3D)\b|Source:|Source PDF|Slide \d+|References & Clinical Limitations/i, `${lecture.id}: student copy is clean`);
+    assert.equal(await lectureMain.getByRole('region', { name: 'Clinical Anatomy & Prosthodontic Models' }).count(), 1);
+    assert.equal(await lectureMain.getByRole('region', { name: 'Clinical Case & Diagnostic Labs' }).count(), 1);
+    const objectives = root(page).locator('details').filter({ hasText: 'Learning Objectives' }).first();
+    assert.equal(await objectives.getAttribute('open'), null, `${lecture.id}: objectives start collapsed`);
+    assert.match(visibleCopy, /SELF-ASSESSMENT\s*•\s*LECTURE\s*\d{2}\s*•\s*0\/\d+ ANSWERED/i);
+    const modelLayout = await root(page).locator('[data-pd-model-card]').first().evaluate(element => {
+      const stage = element.querySelector('[data-pd-studio-stage]');
+      const viewport = element.querySelector('[data-pd-viewport]');
+      const controls = element.querySelector('[data-pd-model-controls]');
+      const stageBox = stage.getBoundingClientRect();
+      const viewportBox = viewport.getBoundingClientRect();
+      const controlsBox = controls.getBoundingClientRect();
+      return {
+        background: getComputedStyle(stage).backgroundImage,
+        minHeight: getComputedStyle(stage).minHeight,
+        stageGrid: getComputedStyle(stage).gridTemplateColumns,
+        viewportWidth: getComputedStyle(viewport).width,
+        stageLeft: stageBox.left,
+        stageWidth: stageBox.width,
+        viewportLeft: viewportBox.left,
+        viewportRight: viewportBox.right,
+        viewportTop: viewportBox.top,
+        controlsLeft: controlsBox.left,
+        controlsWidth: controlsBox.width,
+        controlsTop: controlsBox.top,
+      };
+    });
+    assert.match(modelLayout.background, /^radial-gradient\(circle at 50% 42%/);
+    assert.equal(modelLayout.minHeight, '380px');
+    if (page.viewportSize().width < 900) assert.ok(modelLayout.controlsTop > modelLayout.viewportTop);
+    else assert.ok(Math.abs(modelLayout.controlsLeft - modelLayout.viewportRight) < 2, JSON.stringify(modelLayout));
+    await objectives.locator('summary').click();
+    assert.notEqual(await objectives.getAttribute('open'), null);
+    await objectives.locator('summary').click();
     await page.waitForFunction(key => localStorage.getItem(key) !== null, data.STORAGE_KEY);
-    assert.deepEqual((await stored(page, data.STORAGE_KEY))[lecture.id], data.createInitialProgress()[lecture.id], 'Loading a lecture does not earn progress');
+    const openingProgress = (await stored(page, data.STORAGE_KEY))[lecture.id];
+    assert.deepEqual(
+      { ...openingProgress, visitedScenes: [] },
+      data.createInitialProgress()[lecture.id],
+      'Opening a lecture does not complete an activity'
+    );
+    assert.ok(openingProgress.visitedScenes.length > 0, 'At least one visible section is recorded');
     assert.equal(await root(page).locator('a[href*=".pdf"]:visible').count(), 0, `${lecture.id}: source PDF action is hidden`);
     const url = new URL(data.sourcePdfUrl(lecture.id), subjectUrl);
     assert.ok(url.pathname.startsWith(`${previewPrefix}pros-main/assets/prostho-studio/`), `${lecture.id}: source stays within the subject base`);
@@ -477,7 +584,9 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
       await response.dispose();
       fetchedPdfs.add(url.href);
     }
+    await objectives.locator('summary').click();
     for (const objective of lecture.journeyMap.objectives) await text(scene(page, 1), objective).waitFor();
+    await objectives.locator('summary').click();
     await threeD(page, lecture, data);
     await twoD(page, lecture, data);
     await assessment(page, lecture, data, index === 0);
@@ -493,7 +602,7 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
     assert.equal(earned[lecture.id].quizBestScore, 100);
     assert.equal(earned[lecture.id].quizAttempts, lecture.id === 'lecture-4' ? 2 : 1);
   }
-  await button(root(page), 'Progress').click();
+  await button(root(page), 'Study progress').click();
   const dialog = page.getByRole('dialog', { name: 'Prosthodontics Mastery & Achievement Badges', exact: true });
   await dialog.waitFor();
   for (const lecture of data.LECTURES) {
@@ -521,7 +630,7 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   assert.equal(await root(page).getAttribute('data-theme'), 'dark');
   assert.deepEqual(await stored(page, data.STORAGE_KEY), earned, 'Every lecture persists across reload');
 
-  await legacy(page, false);
+  await legacy(page, data, false);
   await select(page, first);
   await page.goBack();
   assert.equal(new URL(page.url()).hash, '#lecture-3');
@@ -547,11 +656,11 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
     }
     assert.equal(await root(page).getAttribute('data-theme'), 'dark');
   }
-  await button(root(page), 'Progress').click();
+  await button(root(page), 'Study progress').click();
   await dialog.waitFor();
   await noOverflow(page, 'Mobile progress dialog');
   await button(dialog, 'Continue Learning').click();
-  await legacy(page, true);
+  await legacy(page, data, true);
   await page.locator('[data-pd-all-lectures]').click();
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
   await noOverflow(page, 'Mobile overview');
@@ -563,14 +672,24 @@ test('Prosthodontics: 23 lecture positions, 12 atlas modules, seven rendered stu
   await page.getByRole('heading', { level: 1, name: 'Prosthodontics', exact: true }).waitFor();
   await select(page, first);
   assert.equal(await root(page).getAttribute('data-theme'), 'dark');
-  await button(root(page), 'Progress').click();
+  await button(root(page), 'Study progress').click();
   await button(dialog, 'Reset All Progress').click();
   await page.waitForFunction(({ key, initial }) => localStorage.getItem(key) === JSON.stringify(initial),
     { key: data.STORAGE_KEY, initial: data.createInitialProgress() });
+  const resetSnapshot = await stored(page, data.STORAGE_KEY);
+  for (const lecture of data.LECTURES) {
+    const progress = resetSnapshot[lecture.id];
+    assert.deepEqual({ ...progress, visitedScenes: [] }, data.createInitialProgress()[lecture.id]);
+    assert.ok(progress.visitedScenes.every(scene => /^scene-[1-6]$/.test(scene)));
+  }
   await button(dialog, 'Close progress dialog').click();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await ready(page, first);
-  assert.deepEqual(await stored(page, data.STORAGE_KEY), data.createInitialProgress(), 'Reset persists without awarding passive progress');
+  const reloadedProgress = await stored(page, data.STORAGE_KEY);
+  for (const lecture of data.LECTURES) {
+    assert.deepEqual({ ...reloadedProgress[lecture.id], visitedScenes: [] }, data.createInitialProgress()[lecture.id]);
+    assert.ok(reloadedProgress[lecture.id].visitedScenes.every(scene => /^scene-[1-6]$/.test(scene)));
+  }
   assert.equal(await page.evaluate(key => localStorage.getItem(key), data.THEME_STORAGE_KEY), 'dark', 'Progress reset preserves the fixed dark brand theme');
   assert.deepEqual(await page.evaluate(keys => Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])), Object.keys(unrelated)), unrelated, 'Studio progress/theme/reset leave unrelated storage untouched');
 });
@@ -590,6 +709,6 @@ test('Prosthodontics student view hides internal storyboard documentation', { ti
   await page.goto(`${server.origin}${previewPrefix}pros-main/index.html#${lecture.id}`, { waitUntil: 'domcontentloaded' });
   await ready(page, lecture);
   assert.equal(await root(page).getByText(/Complete Pedagogical Storyboard|Section-by-Section Storyboard|UI Screen Map & Technical Specification/).count(), 0);
-  assert.equal(await scene(page, 6).getByText('Lecture Review', { exact: true }).count(), 1);
+  assert.equal(await scene(page, 6).getByText('Clinical Review', { exact: true }).count(), 1);
   assert.equal(await scene(page, 6).getByText(/Scene 06|Technical Stack|Visual Asset Plan/).count(), 0);
 });

@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { LectureModule, SceneId } from '../types/prosthodontics';
+import { sanitizeStudentFacingCopy } from '../../../utils/student-facing-copy';
 
 interface ConceptSectionProps {
   lecture: LectureModule;
@@ -12,10 +13,10 @@ export function ConceptSection({ lecture, onSelectScene }: ConceptSectionProps) 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
-            Scene 02 · Visual Concept Exploration
+            CLINICAL FOUNDATIONS
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] mt-1">
-            Core Clinical Principles — Lecture {lecture.number}
+            Core Clinical Principles — Lecture {String(lecture.number).padStart(2, '0')}
           </h2>
         </div>
 
@@ -24,7 +25,7 @@ export function ConceptSection({ lecture, onSelectScene }: ConceptSectionProps) 
           onClick={() => onSelectScene('scene-3')}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:bg-[#C9A24B] text-white in-[.prostho-studio[data-theme=dark]]:text-[#0B1F4D] hover:bg-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:hover:bg-[#E0BC64] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <span>Open 3D & 2D Lab</span>
+          <span>Explore clinical models</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
@@ -38,15 +39,15 @@ export function ConceptSection({ lecture, onSelectScene }: ConceptSectionProps) 
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-[#0B1F4D]/65 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/70">
                 <span className="font-mono font-semibold text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
-                  0{idx + 1}
+                  {String(idx + 1).padStart(2, '0')}
                 </span>
-                <span>{concept.visualTag}</span>
+                <span>{sanitizeStudentFacingCopy(concept.visualTag)}</span>
               </div>
               <h3 className="text-base font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3]">
-                {concept.title}
+                {sanitizeStudentFacingCopy(concept.title)}
               </h3>
               <p className="text-sm text-[#0B1F4D]/80 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/85 leading-relaxed">
-                {concept.summary}
+                {sanitizeStudentFacingCopy(concept.summary)}
               </p>
             </div>
 
@@ -58,10 +59,10 @@ export function ConceptSection({ lecture, onSelectScene }: ConceptSectionProps) 
                     className="min-w-0 bg-[#FAF8F3] in-[.prostho-studio[data-theme=dark]]:bg-[#06112B] rounded-lg p-2.5 border border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/40"
                   >
                     <div className="text-[11px] text-[#0B1F4D]/65 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/70">
-                      {param.label}
+                      {sanitizeStudentFacingCopy(param.label)}
                     </div>
-                    <div className="break-words text-xs font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] font-mono tabular-nums mt-0.5">
-                      {param.value}
+                    <div data-pd-measurement="true" className="break-words text-xs font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] font-mono tabular-nums mt-0.5">
+                      {sanitizeStudentFacingCopy(param.value)}
                     </div>
                   </div>
                 ))}
@@ -70,7 +71,7 @@ export function ConceptSection({ lecture, onSelectScene }: ConceptSectionProps) 
                 <span className="font-semibold text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
                   Clinical Key:{' '}
                 </span>
-                {concept.clinicalTakeaway}
+                {sanitizeStudentFacingCopy(concept.clinicalTakeaway)}
               </div>
             </div>
           </article>

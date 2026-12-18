@@ -474,6 +474,7 @@ export default function Lec18CopyDenture({ isDark, onCompleteQuiz }: LectureModu
       quiz={
         <InteractiveQuizDeck
           lectureTitle={META.title}
+          lectureNumber={META.number}
           questions={QUIZ_QUESTIONS}
           onCompleted={(s, t) => onCompleteQuiz?.(META.id, s, t)}
         />

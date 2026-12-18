@@ -1,6 +1,7 @@
 import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LectureModule } from '../types/prosthodontics';
+import { sanitizeStudentFacingCopy } from '../../../utils/student-facing-copy';
 
 interface ChallengeQuizSectionProps {
   lecture: LectureModule;
@@ -44,14 +45,14 @@ export function ChallengeQuizSection({
   };
 
   return (
-    <section className="space-y-6">
+    <section aria-label="Clinical Concept Check" className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
-            Scene 05 · Challenge & Knowledge Check
+            SELF-ASSESSMENT • LECTURE {String(lecture.number).padStart(2, '0')} • {answeredCount}/{total} ANSWERED
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] mt-1">
-            Clinical Reasoning Assessment — Lecture {lecture.number}
+            Clinical Concept Check
           </h2>
         </div>
 
@@ -91,7 +92,7 @@ export function ChallengeQuizSection({
                   <span className="font-mono text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B] mr-2 tabular-nums">
                     Q{idx + 1}.
                   </span>
-                  {q.question}
+                  {sanitizeStudentFacingCopy(q.question)}
                 </div>
                 {submitted && (
                   <span className="text-xs font-semibold shrink-0 text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
@@ -125,10 +126,11 @@ export function ChallengeQuizSection({
                       key={opt.id}
                       type="button"
                       disabled={submitted}
+                      aria-pressed={isPicked}
                       onClick={() => handleSelectOption(q.id, opt.id)}
                       className={`w-full text-left p-3.5 rounded-lg border text-xs sm:text-sm transition-colors cursor-pointer disabled:cursor-default ${styleClass}`}
                     >
-                      {opt.text}
+                      {sanitizeStudentFacingCopy(opt.text)}
                     </button>
                   );
                 })}
@@ -176,7 +178,7 @@ export function ChallengeQuizSection({
             <div className="text-xs sm:text-sm text-[#0B1F4D]/80 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/80">
               {unansweredCount > 0
                 ? `${unansweredCount} question${unansweredCount > 1 ? 's' : ''} remaining (unanswered items score 0 upon submission).`
-                : 'All questions answered. Submit to view rationales and record your score.'}
+                : 'All questions answered. Check your answers to view rationales and record your score.'}
             </div>
             <button
               type="button"
@@ -184,7 +186,7 @@ export function ChallengeQuizSection({
               onClick={handleSubmit}
               className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:bg-[#C9A24B] text-white in-[.prostho-studio[data-theme=dark]]:text-[#0B1F4D] hover:bg-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:hover:bg-[#E0BC64] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shrink-0"
             >
-              Submit Assessment
+              Check Answers
             </button>
           </>
         ) : (
@@ -194,16 +196,9 @@ export function ChallengeQuizSection({
                 Score: {correctCount}/{total} ({percent}%)
               </div>
               <p className="text-xs text-[#0B1F4D]/70 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/70">
-                Educational self-check only; quiz performance reflects module comprehension and does not establish clinical competence.
+                Quiz results support self-study review and do not establish clinical competence.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:bg-[#C9A24B] text-white in-[.prostho-studio[data-theme=dark]]:text-[#0B1F4D] hover:bg-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:hover:bg-[#E0BC64] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Retry Quiz
-            </button>
           </>
         )}
       </div>

@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CameraPreset, ThemeMode } from '../../types/lecture';
 import { Eye, EyeOff, RotateCcw } from 'lucide-react';
+import { sanitizeStudentFacingCopy } from '../../../utils/student-facing-copy';
 
 export interface ThreeSceneContext {
   scene: THREE.Scene;
@@ -111,9 +112,6 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
   useEffect(() => {
     const refs = sceneRefs.current;
     if (!refs) return;
-    const bgHex = theme === 'dark' ? 0x081533 : 0xf2efe6;
-    refs.scene.background = new THREE.Color(bgHex);
-    refs.scene.fog = new THREE.FogExp2(bgHex, 0.016);
     refs.groundPlaneMat.opacity = theme === 'dark' ? 0.55 : 0.32;
     refs.requestRender();
   }, [theme]);
@@ -140,14 +138,15 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
-        alpha: false,
+        alpha: true,
       });
     } catch {
-      setWebglError('3D WebGL context could not be initialized on this device.');
+      setWebglError('The clinical model could not be initialized on this device.');
       return;
     }
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
@@ -166,9 +165,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
     renderer.setSize(width, height, false);
 
     const scene = new THREE.Scene();
-    const initBg = themeRef.current === 'dark' ? 0x081533 : 0xf2efe6;
-    scene.background = new THREE.Color(initBg);
-    scene.fog = new THREE.FogExp2(initBg, 0.016);
+    scene.background = null;
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -408,7 +405,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
       e.preventDefault();
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
-      setWebglError('3D graphics context paused. Tap Reset View to restore.');
+      setWebglError('Clinical model view paused. Select Reset View to restore it.');
     };
     const handleContextRestored = () => {
       setWebglError(null);
@@ -451,77 +448,77 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
   };
 
   return (
-    <div className={`relative w-full ${heightClass} overflow-hidden select-none bg-[#F2EFE6] dark:bg-[#081533]`}>
-      {/* Isolated WebGL canvas mount */}
-      <div ref={mountRef} className="w-full h-full" />
+    <div data-pd-model-card="true" data-pd-provided-model-card="true" className="w-full overflow-hidden select-none bg-[#F2EFE6] dark:bg-[#081533]">
+      <div data-pd-model-stage="true" className={`relative w-full min-h-[380px] ${heightClass}`}>
+        <div ref={mountRef} data-pd-viewport="true" className="w-full h-full" />
 
-      {webglError && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-[#FAF8F3] dark:bg-[#0B1F4D]">
-          <p className="text-sm font-semibold text-[#0B1F4D] dark:text-[#FAF8F3]">{webglError}</p>
-          {caption && (
-            <p className="mt-2 text-xs text-[#4A5A78] dark:text-[#B8C5E0] max-w-md">{caption}</p>
-          )}
-        </div>
-      )}
-
-      {/* Top-Left Minimal Spec / Live Readout */}
-      {topLeftOverlay && (
-        <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[85%] sm:max-w-sm">
-          <div className="pointer-events-auto rounded-lg border border-[#D8DCE6] dark:border-[#1E356B] bg-white/95 dark:bg-[#0B1F4D]/95 px-3 py-2 shadow-sm">
-            {topLeftOverlay}
+        {webglError && (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-[#FAF8F3] dark:bg-[#0B1F4D]">
+            <p className="text-sm font-semibold text-[#0B1F4D] dark:text-[#FAF8F3]">{webglError}</p>
+            {caption && (
+              <p className="mt-2 text-xs text-[#4A5A78] dark:text-[#B8C5E0] max-w-md">{sanitizeStudentFacingCopy(caption)}</p>
+            )}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Top-Right Camera Presets + Reset */}
-      <div className="absolute top-3 right-3 z-10 flex flex-wrap items-center justify-end gap-1.5">
-        {presets.map((preset) => {
-          const isActive = activePresetId === preset.id;
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => onSelectPreset?.(preset.id)}
-              className={`min-h-[36px] px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                isActive
-                  ? 'bg-[#1B3A8C] text-white border-[#1B3A8C] dark:bg-[#C9A24B] dark:text-[#0B1F4D] dark:border-[#C9A24B]'
-                  : 'bg-white/95 dark:bg-[#0B1F4D]/95 text-[#0B1F4D] dark:text-[#FAF8F3] border-[#D8DCE6] dark:border-[#243E7D] hover:border-[#1B3A8C] dark:hover:border-[#C9A24B]'
-              }`}
-            >
-              {preset.label}
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          onClick={handleResetView}
-          aria-label="Reset 3D Camera View"
-          title="Reset 3D Camera View"
-          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-md border border-[#D8DCE6] dark:border-[#243E7D] bg-white/95 dark:bg-[#0B1F4D]/95 text-[#0B1F4D] dark:text-[#FAF8F3] hover:border-[#1B3A8C] dark:hover:border-[#C9A24B] cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-        </button>
+        {topLeftOverlay && (
+          <div data-pd-label-pill="true" className="pointer-events-none absolute top-3 left-3 z-10 max-w-[85%] sm:max-w-sm">
+            <div className="pointer-events-auto rounded-lg border border-[#D8DCE6] dark:border-[#1E356B] bg-white/95 dark:bg-[#0B1F4D]/95 px-3 py-2 shadow-sm">
+              {topLeftOverlay}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Collapsible Bottom Control Dock (no backdrop-blur over WebGL) */}
-      {dockContent && (
-        <div className="absolute inset-x-3 bottom-3 z-10 flex flex-col items-center pointer-events-none">
+      <div data-pd-model-controls="true" className="flex flex-col gap-3 p-3">
+        <div className="flex flex-wrap items-center justify-start gap-1.5">
+          {presets.map((preset) => {
+            const isActive = activePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onSelectPreset?.(preset.id)}
+                className={`min-h-[36px] px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#1B3A8C] text-white border-[#1B3A8C] dark:bg-[#C9A24B] dark:text-[#0B1F4D] dark:border-[#C9A24B]'
+                    : 'bg-white/95 dark:bg-[#0B1F4D]/95 text-[#0B1F4D] dark:text-[#FAF8F3] border-[#D8DCE6] dark:border-[#243E7D] hover:border-[#1B3A8C] dark:hover:border-[#C9A24B]'
+                }`}
+              >
+                {sanitizeStudentFacingCopy(preset.label)}
+              </button>
+            );
+          })}
           <button
             type="button"
-            onClick={() => setDockCollapsed((c) => !c)}
-            className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-semibold border border-[#D8DCE6] dark:border-[#243E7D] bg-white/95 dark:bg-[#0B1F4D]/95 text-[#0B1F4D] dark:text-[#FAF8F3] shadow-sm cursor-pointer"
+            onClick={handleResetView}
+            aria-label="Reset clinical model view"
+            title="Reset clinical model view"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-md border border-[#D8DCE6] dark:border-[#243E7D] bg-white/95 dark:bg-[#0B1F4D]/95 text-[#0B1F4D] dark:text-[#FAF8F3] hover:border-[#1B3A8C] dark:hover:border-[#C9A24B] cursor-pointer"
           >
-            {dockCollapsed ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-            <span>{dockCollapsed ? 'Show Controls' : 'Hide Controls'}</span>
+            <RotateCcw className="w-3.5 h-3.5" />
           </button>
-
-          {!dockCollapsed && (
-            <div className="pointer-events-auto w-full max-w-4xl rounded-xl border border-[#D8DCE6] dark:border-[#243E7D] bg-white/95 dark:bg-[#0B1F4D]/95 px-4 py-3 shadow-md">
-              {dockContent}
-            </div>
-          )}
         </div>
-      )}
+
+        {dockContent && (
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => setDockCollapsed((c) => !c)}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-[11px] font-semibold border border-[#D8DCE6] dark:border-[#243E7D] bg-white/95 dark:bg-[#0B1F4D]/95 text-[#0B1F4D] dark:text-[#FAF8F3] shadow-sm cursor-pointer"
+            >
+              {dockCollapsed ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              <span>{dockCollapsed ? 'Show Controls' : 'Hide Controls'}</span>
+            </button>
+            {!dockCollapsed && (
+              <div className="rounded-xl border border-[#D8DCE6] dark:border-[#243E7D] bg-white/95 dark:bg-[#0B1F4D]/95 px-3 py-3 shadow-md">
+                {dockContent}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

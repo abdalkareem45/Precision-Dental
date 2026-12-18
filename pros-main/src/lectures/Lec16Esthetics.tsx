@@ -516,6 +516,7 @@ export default function Lec16Esthetics({ isDark, onCompleteQuiz }: LectureModule
       quiz={
         <InteractiveQuizDeck
           lectureTitle={META.title}
+          lectureNumber={META.number}
           questions={QUIZ_QUESTIONS}
           onCompleted={(s, t) => onCompleteQuiz?.(META.id, s, t)}
         />

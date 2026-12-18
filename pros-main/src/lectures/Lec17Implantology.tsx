@@ -532,6 +532,7 @@ export default function Lec17Implantology({ isDark, onCompleteQuiz }: LectureMod
       quiz={
         <InteractiveQuizDeck
           lectureTitle={META.title}
+          lectureNumber={META.number}
           questions={QUIZ_QUESTIONS}
           onCompleted={(s, t) => onCompleteQuiz?.(META.id, s, t)}
         />

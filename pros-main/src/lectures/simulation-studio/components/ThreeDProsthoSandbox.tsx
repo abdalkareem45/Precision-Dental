@@ -21,9 +21,6 @@ const CAMERA_PRESETS: Record<CameraPreset, { pos: [number, number, number]; labe
   sagittal: { pos: [3.8, 0.65, 0.1], label: 'Sagittal Profile' },
 };
 
-const DARK_BG_HEX = 0x081636;
-const LIGHT_BG_HEX = 0xf2efe7;
-
 export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDProsthoSandboxProps) {
   const { sandbox3D } = lecture;
   const sandbox3DRef = useRef(sandbox3D);
@@ -45,9 +42,6 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<CameraPreset>('isometric');
-
-  const isDarkRef = useRef(isDark);
-  isDarkRef.current = isDark;
 
   const sceneRef = useRef<THREE.Scene | null>(null);
 
@@ -113,6 +107,7 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
+        alpha: true,
       });
     } catch {
       setWebglError('WebGL is unavailable in this browser context. Use the anatomical hotspot list below.');
@@ -124,6 +119,7 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
     const height = Math.max(container.clientHeight, 360);
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
@@ -134,10 +130,8 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    const bgHex = isDarkRef.current ? DARK_BG_HEX : LIGHT_BG_HEX;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(bgHex);
-    scene.fog = new THREE.FogExp2(bgHex, 0.045);
+    scene.background = null;
     sceneRef.current = scene;
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -373,17 +367,8 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
     };
   }, [lecture.id, sandbox3D.hotspots, onInteract]);
 
-  // Dynamically switch Three.js backdrop & fog on dark/light toggle without rebuilding WebGL
+  // Keep the model renderer synchronized with shell theme changes.
   useEffect(() => {
-    const scene = sceneRef.current;
-    if (!scene) return;
-    const hex = isDark ? DARK_BG_HEX : LIGHT_BG_HEX;
-    if (scene.background instanceof THREE.Color) {
-      scene.background.setHex(hex);
-    }
-    if (scene.fog instanceof THREE.FogExp2) {
-      scene.fog.color.setHex(hex);
-    }
     requestRenderRef.current();
   }, [isDark]);
 
@@ -413,12 +398,12 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
   };
 
   return (
-    <div className="bg-white in-[.prostho-studio[data-theme=dark]]:bg-[#0B1F4D] border border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/50 rounded-xl overflow-hidden transition-colors">
+    <div data-pd-model-card="true" className="bg-white in-[.prostho-studio[data-theme=dark]]:bg-[#0B1F4D] border border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/50 rounded-xl overflow-hidden transition-colors">
       {/* Header strip outside canvas */}
-      <div className="p-5 sm:p-6 border-b border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div data-pd-model-header="true" className="p-5 sm:p-6 border-b border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
-            Lecture {lecture.number} 3D Interactive Visual · Drag to orbit 360° · Scroll to zoom · Click pins
+            Lecture {String(lecture.number).padStart(2, '0')} · Clinical Model · Drag to orbit · Scroll to zoom · Select a marker
           </div>
           <h3 className="text-lg sm:text-xl font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] mt-1">
             {sandbox3D.title}
@@ -433,6 +418,7 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
             <button
               key={presetKey}
               type="button"
+              aria-pressed={activePreset === presetKey}
               onClick={() => applyCameraPreset(presetKey)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] ${
                 activePreset === presetKey
@@ -456,19 +442,20 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
       </div>
 
       {/* 3D Viewport with Isolated Mount Container & Collapsible Bottom Dock */}
-      <div className="relative h-[480px] sm:h-[540px] w-full bg-[#F2EFE7] in-[.prostho-studio[data-theme=dark]]:bg-[#081636]">
+      <div data-pd-studio-stage="true" className="relative h-[480px] sm:h-[540px] w-full bg-[#F2EFE7] in-[.prostho-studio[data-theme=dark]]:bg-[#081636]">
         {/* Isolated WebGL mount container */}
         <div
           ref={mountRef}
+          data-pd-viewport="true"
           className="w-full h-full"
-          aria-label={`Interactive 3D anatomical model for ${sandbox3D.title}`}
+          aria-label={`Interactive clinical anatomical model for ${sandbox3D.title}`}
         />
 
         {webglError && (
           <div className="absolute inset-0 flex items-center justify-center p-6 bg-[#FAF8F3] in-[.prostho-studio[data-theme=dark]]:bg-[#06112B] text-center">
             <div className="max-w-md space-y-2">
               <div className="text-sm font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3]">
-                3D WebGL Fallback Active
+                Clinical model view unavailable
               </div>
               <p className="text-xs text-[#0B1F4D]/75 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/80">{webglError}</p>
             </div>
@@ -487,7 +474,7 @@ export function ThreeDProsthoSandbox({ lecture, isDark, onInteract }: ThreeDPros
         )}
 
         {/* Collapsible Bottom Control Dock (Zero Viewport Occlusion) */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(920px,94%)] z-10 flex flex-col items-center">
+        <div data-pd-model-controls="true" className="flex min-w-0 flex-col gap-3 p-4 bg-[#071433] border-l border-white/10">
           <button
             type="button"
             onClick={() => setDockCollapsed((v) => !v)}

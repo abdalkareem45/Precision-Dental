@@ -46,6 +46,8 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
       ? 'All 12 lectures organized for clinical rotations, laboratory workflows, and exam review.'
       : subject === 'Endodontics'
         ? 'All 13 lectures organized for clinical rotations, root canal workflows, and exam review.'
+        : subject === 'Prosthodontics'
+          ? 'All 23 lectures organized for complete dentures, removable partial dentures, occlusion, implant prosthodontics, and maxillofacial rehabilitation.'
         : subject === 'Oral & Maxillofacial Surgery'
           ? 'All 22 lectures organized for surgical anatomy, maxillofacial trauma, pathology, and exam review.'
         : subject === 'Orthodontics'
@@ -90,6 +92,14 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
     }, element('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
       element('path', { d: 'M8 3C6 3 5 4.5 5 7c0 3 2 5 2.5 9 .2 1.5.8 2.5 1.5 2.5.5 0 1-1 1.5-3.5.5-2 1.5-2 2 0 .5 2.5 1 3.5 1.5 3.5.7 0 1.3-1 1.5-2.5C17 12 19 10 19 7c0-2.5-1-4-3-4s-3 1-4 1-2-1-4-1Z' }),
       element('path', { d: 'M12 5v8' }))) : null,
+    subject === 'Prosthodontics' ? element('span', {
+      style: { display: 'grid', width: '30px', height: '30px', marginLeft: 'auto', placeItems: 'center', border: '1px solid rgba(201, 162, 75, 0.35)', borderRadius: '8px', background: 'rgba(201, 162, 75, 0.12)', color: '#C9A24B' },
+      'data-prosthodontic-icon': '',
+      'aria-hidden': 'true',
+    }, element('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      element('path', { d: 'M4 13c1.8-3.1 4.4-4.7 8-4.7s6.2 1.6 8 4.7' }),
+      element('path', { d: 'M5.2 14.2c.7 2.4 2.5 4 4.5 4 1 0 1.6-.6 2.3-.6s1.3.6 2.3.6c2 0 3.8-1.6 4.5-4' }),
+      element('path', { d: 'M7 12.5h10M8 14.4v2m8-2v2' }))) : null,
     subject === 'Orthodontics' ? element('span', {
       style: { display: 'grid', width: '30px', height: '30px', marginLeft: 'auto', placeItems: 'center', border: '1px solid rgba(201, 162, 75, 0.35)', borderRadius: '8px', background: 'rgba(201, 162, 75, 0.12)', color: '#C9A24B' },
       'data-orthodontic-icon': '',
@@ -117,7 +127,7 @@ export function createLectureDirectory(react, subject, lectures, onSelect) {
       style: { marginTop: 'auto', color: '#C9A24B', fontSize: '13px', fontWeight: 700 },
       'data-lecture-open': '',
     }, lecture.unavailable ? 'Module In Preparation' : 'Open lecture →'));
-  }).concat(['Endodontics', 'Oral & Maxillofacial Surgery', 'Orthodontics', 'Pediatric Dentistry', 'Periodontics', 'Preventive Dentistry'].includes(subject) ? [element('a', {
+  }).concat(['Endodontics', 'Oral & Maxillofacial Surgery', 'Orthodontics', 'Pediatric Dentistry', 'Periodontics', 'Preventive Dentistry', 'Prosthodontics'].includes(subject) ? [element('a', {
     key: 'curriculum-overview',
     href: '../index.html',
     style: cardStyle,

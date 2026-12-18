@@ -1,16 +1,15 @@
-import { Suspense, useCallback, useEffect, useReducer, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { ChallengeQuizSection } from './components/ChallengeQuizSection';
 import { ClinicalCasesSection } from './components/ClinicalCasesSection';
 import { ConceptSection } from './components/ConceptSection';
 import { HeroScene } from './components/HeroScene';
-import { PrecisionLogo } from './components/PrecisionLogo';
 import { ProgressModal } from './components/ProgressModal';
 import { ThreeDProsthoSandbox } from './components/ThreeDProsthoSandbox';
-import { TopNav } from './components/TopNav';
 import { TwoDSandboxes } from './components/TwoDSandboxes';
 import { getLectureById } from './data/lectures';
 import type { LectureId, SceneId } from './types/prosthodontics';
 import { loadStoredProgress, loadStoredTheme, progressReducer, STORAGE_KEY, THEME_STORAGE_KEY } from './utils/progress';
+import { sanitizeStudentCopyTree } from '../../utils/student-facing-copy';
 import './index.css';
 
 export interface SimulationStudioProps { lectureId: LectureId }
@@ -47,9 +46,52 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
   dispatch: React.Dispatch<import('./utils/progress').ProgressAction>;
   isDark: boolean;
 }) {
-  const lecture = getLectureById(lectureId);
+  const lecture = useMemo(() => sanitizeStudentCopyTree(getLectureById(lectureId)), [lectureId]);
   const [activeScene, setActiveScene] = useState<SceneId>('scene-1');
   const [progressModalOpen, setProgressModalOpen] = useState(false);
+  useEffect(() => {
+    let lastVisitedScene = '';
+    let scrollFrame = 0;
+    const sceneElements = Array.from({ length: 6 }, (_, index) =>
+      document.getElementById(`prostho-studio-scene-${index + 1}`)
+    ).filter((element): element is HTMLElement => Boolean(element));
+    const markSceneVisited = (element: HTMLElement) => {
+      const scene = element.id.replace('prostho-studio-', '') as SceneId;
+      if (lastVisitedScene === scene) return;
+      lastVisitedScene = scene;
+      setActiveScene(scene);
+      dispatch({ type: 'visit', lectureId, scene });
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        markSceneVisited(entry.target as HTMLElement);
+      });
+    }, { rootMargin: '0px', threshold: 0 });
+
+    const trackScrollPosition = () => {
+      scrollFrame = 0;
+      const readingLine = window.innerHeight * 0.35;
+      const currentSection = sceneElements.find((section) => {
+        const bounds = section.getBoundingClientRect();
+        return bounds.top <= readingLine && bounds.bottom > readingLine;
+      });
+      if (currentSection) markSceneVisited(currentSection);
+    };
+    const handleScroll = () => {
+      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(trackScrollPosition);
+    };
+
+    sceneElements.forEach((section) => observer.observe(section));
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    trackScrollPosition();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
+    };
+  }, [dispatch, lectureId]);
   const handleSelectScene = useCallback((scene: SceneId) => {
     setActiveScene(scene);
     dispatch({ type: 'visit', lectureId, scene });
@@ -68,16 +110,7 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
 
   return (
     <div data-theme={isDark ? 'dark' : 'light'} className="prostho-studio min-h-screen flex flex-col bg-[#FAF8F3] data-[theme=dark]:bg-[#06112B] text-[#0B1F4D] data-[theme=dark]:text-[#FAF8F3] transition-colors">
-      <Suspense fallback={<p role="status" className="p-8 text-center text-sm text-[#E6E8EC]">Loading clinical lecture content…</p>}>
-      <Suspense fallback={<p role="status" className="px-4 py-3 text-center text-sm text-[#E6E8EC]">Loading clinical navigation…</p>}>
-        <TopNav
-          activeScene={activeScene}
-          onSelectScene={handleSelectScene}
-          onOpenProgress={() => setProgressModalOpen(true)}
-        />
-      </Suspense>
-
-      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-14">
+      <div className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12">
         {/* Scene 1: Overview & Learning Journey Map */}
         <div id="prostho-studio-scene-1">
           <Suspense fallback={<p role="status" className="p-6 text-sm text-[#E6E8EC]">Loading clinical overview…</p>}>
@@ -85,6 +118,7 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
               lecture={lecture}
               activeScene={activeScene}
               onSelectScene={handleSelectScene}
+              onOpenProgress={() => setProgressModalOpen(true)}
             />
           </Suspense>
         </div>
@@ -97,13 +131,13 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
         </div>
 
         {/* Scene 3: Lecture Interactive Visuals */}
-        <div id="prostho-studio-scene-3" className="space-y-8">
+        <div id="prostho-studio-scene-3" role="region" aria-label="Clinical Anatomy & Prosthodontic Models" className="space-y-8">
           <div>
             <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
-              Scene 03 · Anatomical Landmark & Stress Explorer
+              Clinical Anatomy & Prosthodontic Models
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] mt-1">
-              Lecture {lecture.number} · Clinical Anatomy & Biomechanics
+              Lecture {String(lecture.number).padStart(2, '0')} · Clinical Anatomy & Prosthodontic Models
             </h2>
           </div>
 
@@ -125,7 +159,7 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
         </div>
 
         {/* Scene 4: Tiered Clinical Cases (Beginner, Intermediate, Advanced) */}
-        <div id="prostho-studio-scene-4">
+        <div id="prostho-studio-scene-4" role="region" aria-label="Clinical Case & Diagnostic Labs">
           <Suspense fallback={<p role="status" className="p-6 text-sm text-[#E6E8EC]">Loading clinical cases…</p>}>
             <ClinicalCasesSection
               lecture={lecture}
@@ -146,47 +180,19 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
           </Suspense>
         </div>
 
-        {/* Scene 6: Student Review & References */}
+        {/* Learning outcomes */}
         <div id="prostho-studio-scene-6">
           <section className="space-y-5 rounded-xl border border-[#E6E8EC] bg-white p-6 in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/50 in-[.prostho-studio[data-theme=dark]]:bg-[#0B1F4D]">
             <div>
-              <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">Lecture Review</div>
+              <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">Clinical Review</div>
               <h2 className="mt-1 text-xl font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3]">Key Learning Outcomes</h2>
             </div>
             <ul className="space-y-2 text-sm leading-relaxed text-[#334155] in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]">
               {lecture.journeyMap.expectedOutcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
             </ul>
-            <div className="border-t border-[#E6E8EC] pt-4 in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/45">
-              <h3 className="mb-2 text-sm font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3]">References & Clinical Limitations</h3>
-              <ul className="space-y-1 text-xs leading-relaxed text-[#475569] in-[.prostho-studio[data-theme=dark]]:text-[#CBD5E1]">
-                {lecture.referencesAndLimitations.map((reference) => <li key={reference}>• {reference}</li>)}
-              </ul>
-            </div>
           </section>
         </div>
       </div>
-
-      <Suspense fallback={null}>
-      <footer className="border-t border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/45 bg-white in-[.prostho-studio[data-theme=dark]]:bg-[#0B1F4D] mt-12 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <PrecisionLogo className="w-10 h-10 shrink-0" />
-            <div>
-              <div className="text-sm font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3]">
-                Precision Dental · Prosthodontics Interactive Platform
-              </div>
-              <div className="text-xs text-[#0B1F4D]/70 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/75">
-                Advanced Dentistry For A Brighter Tomorrow · Lectures 4–10
-              </div>
-            </div>
-          </div>
-
-          <p className="text-xs text-[#0B1F4D]/70 in-[.prostho-studio[data-theme=dark]]:text-[#E6E8EC]/75 max-w-xl leading-relaxed">
-            Educational visualizations, clinical guides, and case simulations support dental study only. They are not clinically validated medical devices, and quiz scores do not establish clinical competence or replace qualified faculty supervision.
-          </p>
-        </div>
-      </footer>
-      </Suspense>
 
       <Suspense fallback={null}>
         <ProgressModal
@@ -195,7 +201,6 @@ function LectureView({ lectureId, progress, dispatch, isDark }: SimulationStudio
           onClose={() => setProgressModalOpen(false)}
           onResetAll={handleResetAllProgress}
         />
-      </Suspense>
       </Suspense>
     </div>
   );

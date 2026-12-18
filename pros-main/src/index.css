@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: Inter, Montserrat, system-ui, sans-serif;
+  --font-sans: Montserrat, sans-serif;
   --font-arabic: Tajawal, sans-serif;
   --color-maxblue: #1E3A8A;
   --color-slatenavy: #0F172A;
@@ -16,7 +16,7 @@
     html { scroll-behavior: auto !important; }
   }
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: Montserrat, sans-serif;
     background: #F8FAFC; color: #0F172A;
     -webkit-font-smoothing: antialiased;
     margin: 0; overflow-x: hidden;
@@ -78,3 +78,332 @@
     background: #1E3A8A; border: 3px solid #fff;
     box-shadow: 0 2px 6px rgba(15,23,42,.25); cursor: pointer;
   }
+
+/* Prosthodontics clinical curriculum system */
+.prosthodontics-app {
+  --pd-navy: #0B1F4D;
+  --pd-inset: #071433;
+  --pd-royal: #1B3A8C;
+  --pd-gold: #C9A24B;
+  --pd-ivory: #FAF8F3;
+  --pd-marble: #E6E8EC;
+  --pd-border: rgba(230, 232, 236, 0.16);
+  color-scheme: dark;
+  background: var(--pd-navy);
+  color: var(--pd-ivory);
+  font-family: Montserrat, sans-serif;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) {
+  color: var(--pd-ivory);
+  font-family: Montserrat, sans-serif;
+}
+
+.prosthodontics-app .prostho-studio {
+  max-width: 1200px;
+  margin-inline: auto;
+  background: var(--pd-navy) !important;
+  color: var(--pd-ivory) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) :is(h1, h2, h3, h4) {
+  color: var(--pd-ivory);
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [class*="text-slate-600"],
+.prosthodontics-app :is(main, .prostho-studio) [class*="text-gray-"],
+.prosthodontics-app :is(main, .prostho-studio) [class*="text-[#0B1F4D"],
+.prosthodontics-app :is(main, .prostho-studio) [class*="text-[#3C4D70"],
+.prosthodontics-app :is(main, .prostho-studio) [class*="text-[#334155"] {
+  color: var(--pd-marble) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, details) {
+  border-color: var(--pd-border) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, div, li, td, th)[class*="bg-white"],
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, div, li, td, th)[class*="bg-[#FAF8F3"],
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, div, li, td, th)[class*="bg-[#F5F0E6"],
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, div, li, td, th)[class*="bg-[#EAB308"],
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, div, li, td, th)[class*="bg-[#FFFFFF"],
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, div, li, td, th)[class*="bg-amber-"],
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, div, li, td, th)[class*="bg-yellow-"],
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, div, li, td, th)[class*="bg-cyan-"],
+.prosthodontics-app :is(main, .prostho-studio) :is(header, section, article, aside, div, li, td, th)[class*="bg-blue-50"] {
+  border-color: var(--pd-border) !important;
+  background-color: var(--pd-inset) !important;
+  color: var(--pd-ivory) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) :is(p, span, button, label, td, th, [data-pd-annotation], [data-pd-label-pill]) {
+  font-size: max(13px, 0.8125rem) !important;
+  line-height: 1.45;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) button {
+  min-height: 40px;
+  border: 1px solid rgba(230, 232, 236, 0.22) !important;
+  background-color: var(--pd-inset) !important;
+  color: var(--pd-ivory) !important;
+  opacity: 1 !important;
+  font-size: max(14px, 0.875rem) !important;
+  position: relative;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) button:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) button > * {
+  position: relative;
+  z-index: 1;
+  color: inherit !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [data-state="active"], .active, .is-active, .selected, .is-selected),
+.prosthodontics-app :is(main, .prostho-studio) button[class*="bg-blue-"],
+.prosthodontics-app :is(main, .prostho-studio) button[class*="bg-cyan-"],
+.prosthodontics-app :is(main, .prostho-studio) button[class*="bg-emerald-"],
+.prosthodontics-app :is(main, .prostho-studio) button[class*="bg-rose-"] {
+  border-color: var(--pd-gold) !important;
+  background-color: var(--pd-gold) !important;
+  color: var(--pd-navy) !important;
+  font-weight: 700 !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [data-state="active"], .active, .is-active, .selected, .is-selected) > *,
+.prosthodontics-app :is(main, .prostho-studio) button[class*="bg-blue-"] > *,
+.prosthodontics-app :is(main, .prostho-studio) button[class*="bg-cyan-"] > *,
+.prosthodontics-app :is(main, .prostho-studio) button[class*="bg-emerald-"] > *,
+.prosthodontics-app :is(main, .prostho-studio) button[class*="bg-rose-"] > * {
+  color: var(--pd-navy) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) button:hover:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]):not([data-state="active"]) {
+  border-color: var(--pd-royal) !important;
+  background-color: var(--pd-royal) !important;
+  color: var(--pd-ivory) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) button::before,
+.prosthodontics-app :is(main, .prostho-studio) button::after {
+  display: none !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-model-card] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.857fr) minmax(300px, 1fr);
+  align-items: start;
+  overflow: visible;
+  background: var(--pd-inset) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-provided-model-card] {
+  grid-template-rows: minmax(380px, auto);
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-provided-model-card] [data-pd-model-stage],
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-provided-model-card] [data-pd-model-controls] {
+  grid-row: 1;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-model-header] {
+  grid-column: 1 / -1;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-model-stage] {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(380px, auto);
+  align-content: start;
+  min-height: 380px;
+  height: auto !important;
+  overflow: visible;
+  background: radial-gradient(circle at 50% 42%, #162F6B 0%, #09183B 72%, #061029 100%) !important;
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-model-stage] [class*="absolute"] {
+  background-color: rgba(7, 20, 51, 0.92) !important;
+  color: var(--pd-ivory) !important;
+  border-color: rgba(201, 162, 75, 0.45) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-model-stage] [data-pd-viewport] {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 380px;
+  height: 100% !important;
+  background: transparent !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-model-stage] canvas,
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-viewport] canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  background: transparent !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-model-controls] {
+  grid-column: 2;
+  grid-row: 2;
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  align-items: stretch !important;
+  padding: 16px;
+  background: var(--pd-inset) !important;
+  color: var(--pd-ivory) !important;
+}
+
+.prosthodontics-app .prostho-studio [data-pd-studio-stage] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.857fr) minmax(300px, 1fr);
+  grid-template-rows: minmax(380px, auto);
+  min-height: 380px;
+  height: auto !important;
+  background: radial-gradient(circle at 50% 42%, #162F6B 0%, #09183B 72%, #061029 100%) !important;
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+}
+
+.prosthodontics-app .prostho-studio [data-pd-studio-stage] [data-pd-viewport] {
+  grid-column: 1;
+  grid-row: 1;
+  width: auto !important;
+  min-height: 380px;
+  height: 100% !important;
+  background: transparent !important;
+}
+
+.prosthodontics-app .prostho-studio [data-pd-studio-stage] [data-pd-model-controls] {
+  grid-column: 2;
+  grid-row: 1;
+  position: static !important;
+  inset: auto !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  min-width: 0;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  align-self: stretch;
+  overflow: auto;
+  border-left: 1px solid var(--pd-border);
+  background: var(--pd-inset) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) svg text,
+.prosthodontics-app :is(main, .prostho-studio) svg tspan {
+  fill: var(--pd-ivory) !important;
+  font-family: Montserrat, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) svg [data-pd-measurement],
+.prosthodontics-app :is(main, .prostho-studio) svg text[data-pd-measurement] {
+  fill: var(--pd-gold) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-measurement] {
+  color: var(--pd-gold) !important;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) svg line,
+.prosthodontics-app :is(main, .prostho-studio) svg path[stroke="#0B1F4D"],
+.prosthodontics-app :is(main, .prostho-studio) svg path[stroke="#000"],
+.prosthodontics-app :is(main, .prostho-studio) svg path[stroke="#1E293B"] {
+  stroke: var(--pd-marble);
+  stroke-width: 1.5px;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) [data-pd-label-pill] {
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  border-radius: 6px;
+  background: rgba(7, 20, 51, 0.92);
+  color: var(--pd-ivory);
+  padding: 4px 10px;
+}
+
+.prosthodontics-app :is(main, .prostho-studio) input[type="range"]::-webkit-slider-thumb,
+.prosthodontics-app :is(main, .prostho-studio) input[type="range"]::-moz-range-thumb {
+  border-color: var(--pd-navy);
+  background: var(--pd-gold);
+}
+
+@media (max-width: 900px) {
+  .prosthodontics-app :is(main, .prostho-studio) [data-pd-model-card] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prosthodontics-app :is(main, .prostho-studio) [data-pd-model-stage],
+  .prosthodontics-app :is(main, .prostho-studio) [data-pd-model-controls],
+  .prosthodontics-app .prostho-studio [data-pd-studio-stage] {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .prosthodontics-app .prostho-studio [data-pd-studio-stage] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(380px, auto) auto;
+  }
+
+  .prosthodontics-app .prostho-studio [data-pd-studio-stage] [data-pd-model-controls] {
+    grid-column: 1;
+    grid-row: 2;
+    border-left: 0;
+    border-top: 1px solid var(--pd-border);
+  }
+
+  .prosthodontics-app :is(main, .prostho-studio) [data-pd-model-controls] {
+    border-top: 1px solid var(--pd-border);
+  }
+}
+
+@media (forced-colors: active) {
+  .prosthodontics-app :is(main, .prostho-studio) [data-pd-model-stage] {
+    border: 1px solid CanvasText;
+  }
+
+  .prosthodontics-app :is(main, .prostho-studio) button:not(:disabled) {
+    border: 1px solid ButtonText !important;
+    background: ButtonFace !important;
+    color: ButtonText !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .prosthodontics-app :is(main, .prostho-studio) [data-pd-provided-model-card] {
+    grid-template-rows: minmax(380px, auto) auto;
+  }
+
+  .prosthodontics-app :is(main, .prostho-studio) [data-pd-provided-model-card] [data-pd-model-stage] {
+    grid-row: 1;
+  }
+
+  .prosthodontics-app :is(main, .prostho-studio) [data-pd-provided-model-card] [data-pd-model-controls] {
+    grid-row: 2;
+  }
+}
+
+@media (pointer: coarse) {
+  .prosthodontics-app :is(main, .prostho-studio) button {
+    min-block-size: 44px;
+  }
+}

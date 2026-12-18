@@ -4,6 +4,8 @@ import { LECTURES_CATALOG } from './data/lecturesCatalog';
 import type { LectureId as AtlasLectureId, LectureModuleProps } from './types/lecture';
 import { mountLectureShell, updateLectureShell } from '../../scripts/precision-lecture-shell.js';
 import { createLectureDirectory } from '../../scripts/lecture-directory.js';
+import { BrandMark } from './provided-lectures/components/BrandMark';
+import { sanitizeStudentFacingCopy } from './utils/student-facing-copy';
 
 type SimulationStudioLectureId = (typeof STUDIO_LECTURES)[number]['id'];
 type SimulationStudioComponent = ComponentType<{ lectureId: SimulationStudioLectureId }>;
@@ -67,13 +69,13 @@ const PROVIDED_LECTURE_COMPONENTS = {
 const lectures: LectureNavigationItem[] = [
   ...foundations,
   ...STUDIO_LECTURES.map(lecture => ({
-    id: lecture.id, number: lecture.number, title: lecture.title, summary: lecture.hero.subheadline,
+    id: lecture.id, number: lecture.number, title: sanitizeStudentFacingCopy(lecture.title), summary: sanitizeStudentFacingCopy(lecture.hero.subheadline),
   })),
   ...LECTURES_CATALOG.map(lecture => ({
     id: lecture.id,
     number: lecture.number,
-    title: lecture.title,
-    summary: lecture.clinicalFocus,
+    title: sanitizeStudentFacingCopy(lecture.title),
+    summary: sanitizeStudentFacingCopy(lecture.clinicalFocus),
     tabLabel: lecture.tabLabel.replace(/^Lec/, 'Lecture'),
   })),
 ];
@@ -147,7 +149,7 @@ export default function SubjectApp() {
 
   useEffect(() => {
     document.title = lecture
-      ? `${lecture.tabLabel ?? `Lecture ${lecture.number}`}: ${lecture.title} | Precision Dental`
+      ? `${sanitizeStudentFacingCopy(lecture.tabLabel ?? `Lecture ${lecture.number}`)}: ${sanitizeStudentFacingCopy(lecture.title)} | Precision Dental`
       : 'Prosthodontics | Precision Dental';
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [lecture]);
@@ -199,7 +201,7 @@ export default function SubjectApp() {
       subjectKey: 'prosthodontics',
       count: 23,
       lectures: shellLectures,
-      hideSelectors: ['#root > div > nav[aria-label="Prosthodontics lectures"]', '#root [data-pd-legacy-header]', '#root [aria-label="Toggle studio dark theme"]'],
+      hideSelectors: ['#root > div > nav[aria-label="Prosthodontics lectures"]', '#root [data-pd-legacy-header]', '#root [aria-label="Toggle studio dark theme"]', '.pd-shell-roadmap'],
     });
     window.addEventListener('precision-dental:shell-navigate', handleShellNavigation);
     return () => {
@@ -210,35 +212,35 @@ export default function SubjectApp() {
 
   useEffect(() => {
     const shellItem = shellLectures.find(item => item.number === lecturePosition);
-    updateLectureShell(shellItem?.id ?? null, lecture?.title ?? 'Choose a lecture to begin');
+    updateLectureShell(shellItem?.id ?? null, sanitizeStudentFacingCopy(lecture?.title ?? 'Choose a lecture to begin'));
   }, [lecture, lecturePosition]);
 
   return (
-    <div className="min-h-screen bg-[#102563] text-white">
+    <div className="prosthodontics-app min-h-screen bg-[#0B1F4D] text-[#FAF8F3]" data-pd-subject="prosthodontics">
 
       <Suspense fallback={<p role="status" className="p-8 text-center">Loading lecture content…</p>}>
         {foundation ? (
-          <main className="mx-auto w-full max-w-[1440px] px-3 py-5 sm:px-6 sm:py-7">
+          <main className="mx-auto w-full max-w-[1200px] px-3 py-5 sm:px-6 sm:py-7">
             <div className="mb-6">
-              <p className="text-sm font-bold text-maxblue">Lecture {foundation.number}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#C9A24B]">5TH-YEAR CURRICULUM • PROSTHODONTICS • LECTURE {String(foundation.number).padStart(2, '0')}</p>
               <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{foundation.title}</h1>
-              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">{foundation.summary}</p>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">{sanitizeStudentFacingCopy(foundation.summary)}</p>
             </div>
             {ProvidedLecture && <ProvidedLecture theme={isDark ? 'dark' : 'light'} />}
           </main>
         ) : studio ? (
           <main>
-            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-              <p className="text-sm font-bold text-maxblue">Lecture {String(studio.number).padStart(2, '0')}</p>
-              <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{studio.title}</h1>
-              <p className="mt-2 text-sm text-slate-600">{studio.hero.subheadline}</p>
+            <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#C9A24B]">5TH-YEAR CURRICULUM • PROSTHODONTICS • LECTURE {String(studio.number).padStart(2, '0')}</p>
+              <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{sanitizeStudentFacingCopy(studio.title)}</h1>
+              <p className="mt-2 text-sm text-slate-600">{sanitizeStudentFacingCopy(studio.hero.subheadline)}</p>
             </div>
             <Suspense fallback={<p role="status" className="px-4 py-6 text-center text-sm text-slate-400">Loading clinical case labs…</p>}>
               <SimulationStudio lectureId={studio.id} />
             </Suspense>
           </main>
         ) : atlasLecture && AtlasComponent ? (
-          <main className="mx-auto w-full max-w-[1440px] px-3 py-5 sm:px-6 sm:py-7">
+          <main className="mx-auto w-full max-w-[1200px] px-3 py-5 sm:px-6 sm:py-7">
             <AtlasComponent key={atlasLecture.id} isDark={isDark} onCompleteQuiz={handleCompleteQuiz} />
           </main>
         ) : (
@@ -258,6 +260,19 @@ export default function SubjectApp() {
           </main>
         )}
       </Suspense>
+      <footer className="mt-auto border-t border-white/15 bg-[#071433]">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center gap-3">
+            <BrandMark className="h-9 w-9 shrink-0" />
+            <div>
+              <p className="text-sm font-bold tracking-wide text-[#FAF8F3]">PRECISION DENTAL</p>
+              <p className="font-arabic text-sm font-bold text-[#C9A24B]" lang="ar" dir="rtl">دقة الأسنان</p>
+              <p className="mt-1 text-xs text-[#E6E8EC]">Precision Dental — 5th-Year Curriculum • Prosthodontics (23 Lectures)</p>
+            </div>
+          </div>
+          <p className="max-w-xl text-xs leading-relaxed text-[#E6E8EC]">For educational purposes only. Clinical decisions require professional assessment and current clinical guidance.</p>
+        </div>
+      </footer>
     </div>
   );
 }

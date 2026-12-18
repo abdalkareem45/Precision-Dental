@@ -1,0 +1,41 @@
+#root .prosthodontics-app main button[aria-pressed="true"],
+#root .prosthodontics-app main button[aria-selected="true"],
+#root .prosthodontics-app main button[aria-checked="true"],
+#root .prosthodontics-app main button[data-state="active"],
+#root .prosthodontics-app .prostho-studio button[aria-pressed="true"],
+#root .prosthodontics-app .prostho-studio button[aria-selected="true"],
+#root .prosthodontics-app .prostho-studio button[aria-checked="true"],
+#root .prosthodontics-app .prostho-studio button[data-state="active"],
+#root .prosthodontics-app main button[class*="bg-blue-"],
+#root .prosthodontics-app main button[class*="bg-cyan-"],
+#root .prosthodontics-app main button[class*="bg-emerald-"],
+#root .prosthodontics-app main button[class*="bg-rose-"],
+#root .prosthodontics-app .prostho-studio button[class*="bg-blue-"],
+#root .prosthodontics-app .prostho-studio button[class*="bg-cyan-"],
+#root .prosthodontics-app .prostho-studio button[class*="bg-emerald-"],
+#root .prosthodontics-app .prostho-studio button[class*="bg-rose-"] {
+  border-color: #C9A24B !important;
+  background-color: #C9A24B !important;
+  color: #0B1F4D !important;
+  font-weight: 700 !important;
+}
+
+#root .prosthodontics-app main button[aria-pressed="true"] > *,
+#root .prosthodontics-app main button[aria-selected="true"] > *,
+#root .prosthodontics-app main button[aria-checked="true"] > *,
+#root .prosthodontics-app main button[data-state="active"] > *,
+#root .prosthodontics-app .prostho-studio button[aria-pressed="true"] > *,
+#root .prosthodontics-app .prostho-studio button[aria-selected="true"] > *,
+#root .prosthodontics-app .prostho-studio button[aria-checked="true"] > *,
+#root .prosthodontics-app .prostho-studio button[data-state="active"] > * {
+  color: #0B1F4D !important;
+}
+
+@media (forced-colors: active) {
+  #root .prosthodontics-app main button,
+  #root .prosthodontics-app .prostho-studio button {
+    border-color: ButtonText !important;
+    background: ButtonFace !important;
+    color: ButtonText !important;
+  }
+}

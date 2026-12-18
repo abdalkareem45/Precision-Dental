@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { CheckCircle2, HelpCircle, RotateCcw, XCircle } from 'lucide-react';
 import { QuizQuestion } from '../types/lecture';
+import { sanitizeStudentFacingCopy } from '../utils/student-facing-copy';
 
 interface InteractiveQuizDeckProps {
   lectureTitle: string;
+  lectureNumber: number;
   questions: QuizQuestion[];
   onCompleted?: (score: number, total: number) => void;
 }
 
 export function InteractiveQuizDeck({
   lectureTitle,
+  lectureNumber,
   questions,
   onCompleted,
 }: InteractiveQuizDeckProps) {
@@ -53,17 +56,18 @@ export function InteractiveQuizDeck({
 
   return (
     <section
-      aria-label={`Knowledge check for ${lectureTitle}`}
+      aria-label="Clinical Concept Check"
+      data-lecture-title={sanitizeStudentFacingCopy(lectureTitle)}
       className="rounded-2xl border border-[#D5DBE6] dark:border-[#C9A24B]/25 bg-white dark:bg-[#0D1B3E] shadow-sm overflow-hidden"
     >
       <div className="px-4 sm:px-5 py-3.5 border-b border-[#E6E8EC] dark:border-[#C9A24B]/20 bg-[#FAF8F3] dark:bg-[#0A1635] flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#D8B259]">
             <HelpCircle className="w-3.5 h-3.5" />
-            <span>Applied Knowledge Check</span>
+            <span>SELF-ASSESSMENT • LECTURE {String(lectureNumber).padStart(2, '0')} • {answeredCount}/{questions.length} ANSWERED</span>
           </div>
           <h3 className="text-base sm:text-lg font-bold text-[#0B1F4D] dark:text-[#FAF8F3] mt-0.5">
-            {lectureTitle} — Clinical Self-Check
+            Clinical Concept Check
           </h3>
         </div>
 
@@ -82,7 +86,7 @@ export function InteractiveQuizDeck({
             className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 bg-[#E6E8EC]/80 hover:bg-[#D5DBE6] text-[#0B1F4D] dark:bg-[#132552] dark:text-[#FAF8F3] dark:hover:bg-[#1E3672] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
+            <span>Reset Quiz</span>
           </button>
         </div>
       </div>
@@ -103,7 +107,7 @@ export function InteractiveQuizDeck({
                   <span className="font-mono-tabular text-[#1B3A8C] dark:text-[#D8B259] mr-2">
                     Q{idx + 1}.
                   </span>
-                  {q.prompt}
+                  {sanitizeStudentFacingCopy(q.prompt)}
                 </p>
                 {!isRevealed && picked && (
                   <button
@@ -145,12 +149,13 @@ export function InteractiveQuizDeck({
                       key={opt.id}
                       type="button"
                       disabled={isRevealed}
+                      aria-pressed={isPicked}
                       onClick={() => handleSelect(q.id, opt.id)}
                       className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm flex items-center justify-between gap-2 transition-colors ${
                         isRevealed ? 'cursor-default' : 'cursor-pointer'
                       } ${stateClasses}`}
                     >
-                      <span>{opt.text}</span>
+                      <span>{sanitizeStudentFacingCopy(opt.text)}</span>
                       {isRevealed && isRightOpt && (
                         <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       )}
@@ -176,10 +181,7 @@ export function InteractiveQuizDeck({
                       : isCorrect
                       ? 'Correct.'
                       : 'Review reasoning:'}{' '}
-                    <span className="font-normal">{q.explanation}</span>
-                  </p>
-                  <p className="text-[11px] opacity-80 mt-1 font-mono-tabular">
-                    Source: {q.sourceRef}
+                    <span className="font-normal">{sanitizeStudentFacingCopy(q.explanation)}</span>
                   </p>
                 </div>
               )}
@@ -189,14 +191,14 @@ export function InteractiveQuizDeck({
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <p className="text-xs text-[#3C4D70] dark:text-[#B9C4DC]">
-            Note: Self-check scores support concept review and do not establish clinical competence.
+            Quiz results support self-study review and do not establish clinical competence.
           </p>
           <button
             type="button"
             onClick={handleSubmitAll}
             className="min-h-[44px] px-5 py-2.5 rounded-xl font-semibold text-sm bg-[#1B3A8C] text-white hover:bg-[#142c6b] dark:bg-[#C9A24B] dark:text-[#060F26] dark:hover:bg-[#d7b564] cursor-pointer transition-colors"
           >
-            {submittedAll ? 'All Answers Checked' : 'Grade All Questions'}
+            Check Answers
           </button>
         </div>
       </div>

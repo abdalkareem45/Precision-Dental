@@ -3,7 +3,13 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const site = fileURLToPath(new URL('../_site/', import.meta.url));
+const site = process.env.PREVIEW_SITE_DIR
+  ? path.resolve(process.env.PREVIEW_SITE_DIR)
+  : fileURLToPath(new URL('../_site/', import.meta.url));
+const fallbackSite = process.env.PREVIEW_FALLBACK_SITE_DIR
+  ? path.resolve(process.env.PREVIEW_FALLBACK_SITE_DIR)
+  : null;
+const sitePathPrefix = (process.env.PREVIEW_SITE_PATH_PREFIX ?? '').replace(/^\/+|\/+$/g, '');
 export const previewPrefix = '/precision-dental/';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
@@ -16,9 +22,20 @@ export async function startPreviewServer() {
         return;
       }
       let relative = decodeURIComponent(url.pathname.slice(previewPrefix.length));
+      let requestRoot = site;
+      if (sitePathPrefix) {
+        if (relative === sitePathPrefix) relative = '';
+        else if (relative.startsWith(`${sitePathPrefix}/`)) relative = relative.slice(sitePathPrefix.length + 1);
+        else if (fallbackSite) requestRoot = fallbackSite;
+        else {
+          response.writeHead(404).end();
+          return;
+        }
+      }
       if (!relative || relative.endsWith('/')) relative += 'index.html';
-      const filename = path.resolve(site, relative);
-      if (!filename.startsWith(path.resolve(site) + path.sep)) {
+      const resolvedRoot = path.resolve(requestRoot);
+      const filename = path.resolve(resolvedRoot, relative);
+      if (!filename.startsWith(resolvedRoot + path.sep)) {
         response.writeHead(403).end();
         return;
       }

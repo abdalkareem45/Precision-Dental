@@ -40,14 +40,14 @@ export function ClinicalCasesSection({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="text-xs font-medium text-[#1B3A8C] in-[.prostho-studio[data-theme=dark]]:text-[#C9A24B]">
-            Scene 04 · Applied Clinical Decision Making
+            CLINICAL CASE &amp; DIAGNOSTIC LABS
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:text-[#FAF8F3] mt-1">
-            Tiered Clinical Cases — Lecture {lecture.number}
+            Clinical Case &amp; Diagnostic Labs · Lecture {String(lecture.number).padStart(2, '0')}
           </h2>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-white in-[.prostho-studio[data-theme=dark]]:bg-[#0B1F4D] border border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/50 rounded-lg">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 p-1 bg-white in-[.prostho-studio[data-theme=dark]]:bg-[#0B1F4D] border border-[#E6E8EC] in-[.prostho-studio[data-theme=dark]]:border-[#1B3A8C]/50 rounded-lg">
           {(['Beginner', 'Intermediate', 'Advanced'] as const).map((tier) => {
             const c = lecture.clinicalCases.find((item) => item.tier === tier);
             const isSolved = c ? solvedCases.includes(c.id) : false;
@@ -56,6 +56,7 @@ export function ClinicalCasesSection({
               <button
                 key={tier}
                 type="button"
+                aria-pressed={isCurrent}
                 onClick={() => setActiveTier(tier)}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isCurrent
@@ -138,6 +139,7 @@ export function ClinicalCasesSection({
                   <button
                     key={opt.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => handleChoose(activeCase, opt.id)}
                     className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] ${
                       isSelected

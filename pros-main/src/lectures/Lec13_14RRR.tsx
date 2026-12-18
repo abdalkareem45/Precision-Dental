@@ -559,6 +559,7 @@ export default function Lec13_14RRR({ isDark, onCompleteQuiz }: LectureModulePro
       quiz={
         <InteractiveQuizDeck
           lectureTitle={META.title}
+          lectureNumber={META.number}
           questions={QUIZ_QUESTIONS}
           onCompleted={(s, t) => onCompleteQuiz?.(META.id, s, t)}
         />

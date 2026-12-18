@@ -1,4 +1,5 @@
 import { Layers } from 'lucide-react';
+import { sanitizeStudentFacingCopy } from '../utils/student-facing-copy';
 
 interface SandboxCardProps {
   title: string;
@@ -10,7 +11,7 @@ interface SandboxCardProps {
 export function SandboxCard({
   title,
   subtitle,
-  badgeText = '2D Interactive Demo',
+  badgeText = 'CLINICAL LAB',
   children,
 }: SandboxCardProps) {
   return (
@@ -18,14 +19,14 @@ export function SandboxCard({
       <div className="px-4 py-3 border-b border-[#E6E8EC] dark:border-[#C9A24B]/20 bg-[#FAF8F3] dark:bg-[#0A1635]">
         <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1B3A8C] dark:text-[#D8B259]">
           <Layers className="w-3.5 h-3.5 shrink-0" />
-          <span>{badgeText}</span>
+          <span>{sanitizeStudentFacingCopy(badgeText)}</span>
         </div>
         <h3 className="text-base font-bold text-[#0B1F4D] dark:text-[#FAF8F3] mt-0.5 leading-snug">
-          {title}
+          {sanitizeStudentFacingCopy(title)}
         </h3>
         {subtitle && (
           <p className="text-xs sm:text-sm text-[#3C4D70] dark:text-[#B9C4DC] mt-0.5">
-            {subtitle}
+            {sanitizeStudentFacingCopy(subtitle)}
           </p>
         )}
       </div>

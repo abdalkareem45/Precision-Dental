@@ -513,6 +513,7 @@ export default function Lec19ImplantMaterials({ isDark, onCompleteQuiz }: Lectur
       quiz={
         <InteractiveQuizDeck
           lectureTitle={META.title}
+          lectureNumber={META.number}
           questions={QUIZ_QUESTIONS}
           onCompleted={(s, t) => onCompleteQuiz?.(META.id, s, t)}
         />
