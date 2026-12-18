@@ -76,13 +76,13 @@ function renderSubjectLanding(template, subject) {
   return Object.entries(values).reduce((html, [placeholder, value]) => html.replaceAll(placeholder, value), template);
 }
 
-function npm(args, cwd) {
+function npm(args, cwd, env = process.env) {
   // Use cmd explicitly on Windows because npm is normally a .cmd shim.
   const command = process.platform === 'win32' ? 'cmd.exe' : 'npm';
   const commandArgs = process.platform === 'win32'
     ? ['/d', '/s', '/c', `npm ${args.join(' ')}`]
     : args;
-  const result = spawnSync(command, commandArgs, { cwd, stdio: 'inherit' });
+  const result = spawnSync(command, commandArgs, { cwd, stdio: 'inherit', env });
   if (result.error) throw result.error;
   if (result.status !== 0) {
     throw new Error(`npm ${args.join(' ')} failed in ${cwd} (exit ${result.status})`);
@@ -214,6 +214,24 @@ export default defineConfig(async (env) => {
   }
 }
 
+async function buildViteSubpath(module) {
+  const source = await resolveModuleSource(root, module);
+  console.log(`\n=== ${module.name}: ${path.relative(root, source)} ===`);
+  npm(['ci', '--no-audit', '--no-fund'], source);
+  const env = {
+    ...process.env,
+    DS_BASE: `/${module.directory}/`,
+    DS_SITE_URL: module.siteUrl,
+    VITE_DS_REPO_URL: module.upstreamUrl
+  };
+  npm(['run', 'build'], source, env);
+  const builtIndex = path.join(source, 'dist', 'index.html');
+  if (!existsSync(builtIndex)) {
+    throw new Error(`${module.name} did not produce dist/index.html`);
+  }
+  await cp(path.join(source, 'dist'), path.join(output, module.directory), { recursive: true });
+}
+
 try {
   // Resolve sources before deleting the previous site's generated output.
   for (const module of modules) {
@@ -271,7 +289,10 @@ try {
     );
   }
   npm(['exec', '--prefix', 'scripts', '--', 'tailwindcss', '-i', 'scripts/landing.css', '-o', '_site/landing.css', '--minify'], root);
-  for (const module of modules) await buildModule(module);
+  for (const module of modules) {
+    if (module.buildStrategy === 'vite-subpath') await buildViteSubpath(module);
+    else await buildModule(module);
+  }
   await writeFile(path.join(output, '.nojekyll'), '');
   console.log('\nProduction site ready in _site/. Run: node --test scripts/pages.test.mjs');
 } catch (error) {

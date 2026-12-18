@@ -10,9 +10,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 
 test('all build targets map to existing extracted Vite apps', async () => {
   const modules = JSON.parse(await readFile(path.join(root, 'scripts/modules.json'), 'utf8'));
-  assert.equal(modules.length, 12);
-  assert.equal(new Set(modules.map(module => module.directory)).size, 12);
-  assert.equal(new Set(modules.map(module => module.source)).size, 12);
+  assert.equal(modules.length, 13);
+  assert.equal(new Set(modules.map(module => module.directory)).size, 13);
+  assert.equal(new Set(modules.map(module => module.source)).size, 13);
   for (const module of modules) {
     assert.equal(await resolveModuleSource(root, module), path.resolve(root, module.source));
   }

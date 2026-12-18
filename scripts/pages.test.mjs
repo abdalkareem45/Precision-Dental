@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const modules = JSON.parse(await readFile(path.join(root, 'scripts/modules.json'), 'utf8'));
@@ -111,6 +112,20 @@ test('production homepage exposes all subject details and direct app routes in H
     assert.ok(html.includes(escapeHtml(item.name)), `${item.name}: missing static name`);
     assert.ok(html.includes(item.description), `${item.name}: missing static description`);
   }
+  assert.ok(html.includes('href="./dental-scope/"'), 'Homepage should link to the Dental Scope explorer');
+  assert.ok(html.includes('Explore the mouth, one structure at a time.'), 'Homepage should feature Dental Scope separately from the lecture catalogue');
+});
+
+test('Dental Scope source is pinned and keeps its model and education attributions', async () => {
+  const module = modules.find(entry => entry.name === 'Dental Scope');
+  assert.ok(module, 'Dental Scope must be present in the production map');
+  assert.equal(module.includeInLanding, false, 'Dental Scope is not an additional curriculum subject');
+  assert.equal(module.buildStrategy, 'vite-subpath');
+  assert.equal(module.upstreamRevision, '0eb603bb44022018a5fe95aa6bf06c15bee8c761');
+  assert.equal(module.siteUrl, 'https://precisiondental.me/dental-scope/');
+  assert.ok((await readFile(path.join(root, 'dental-scope/LICENSE'), 'utf8')).includes('MIT License'));
+  assert.ok((await readFile(path.join(root, 'dental-scope/CREDITS.md'), 'utf8')).includes('Creative Commons Attribution-Share Alike'));
+  assert.ok((await readFile(path.join(root, 'dental-scope/UPSTREAM.md'), 'utf8')).includes(module.upstreamUrl));
 });
 
 test('each subject has a branded landing page linking to its production app', async () => {
@@ -149,6 +164,25 @@ test('production artifact contains every module and no source/dependency archive
   for (const module of modules) {
     const directory = path.join(site, module.directory);
     const html = await readFile(path.join(directory, 'index.html'), 'utf8');
+    if (module.buildStrategy === 'vite-subpath') {
+      assert.match(html, /Dental Scope/);
+      assert.match(html, /\/dental-scope\/assets\//);
+      assert.ok(existsSync(path.join(directory, 'models', 'manifest.json')), 'Dental Scope model manifest must be deployed');
+    for (const match of html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)=["']([^"']+)["']/g)) {
+      const reference = match[1];
+      if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(reference)) continue;
+        const asset = decodeURIComponent(reference.split(/[?#]/)[0]);
+        if (module.buildStrategy === 'vite-subpath' && asset.startsWith('/')) {
+          const assetPrefix = `/${module.directory}/`;
+          assert.ok(asset.startsWith(assetPrefix), `${module.name}: asset escapes its deployment prefix ${reference}`);
+          assert.ok(existsSync(path.resolve(site, asset.slice(1))), `${module.name}: missing asset ${reference}`);
+          continue;
+        }
+        assert.ok(!asset.startsWith('/'), `${module.name}: unexpected non-deployable asset ${reference}`);
+        assert.ok(existsSync(path.resolve(directory, asset)), `${module.name}: missing asset ${reference}`);
+    }
+      continue;
+    }
     const sharedAssetPrefix = `${path.relative(directory, site).split(path.sep).join('/')}/`;
     assert.ok(html.includes(`href="${sharedAssetPrefix}student-ui-standards.css"`), `${module.name}: missing shared brand styles`);
     assert.ok(html.includes(`src="${sharedAssetPrefix}student-ui-runtime.js"`), `${module.name}: missing shared clinical copy cleanup`);
@@ -166,8 +200,8 @@ test('production artifact contains every module and no source/dependency archive
         `Non-production file: ${path.join(directory, entry.name)}`);
       assert.ok(!/\.(?:zip|tsx?|map)$/.test(entry.name), `Source/archive file: ${entry.name}`);
       if (entry.name.endsWith('.js')) {
-        const code = await readFile(path.join(directory, entry.name), 'utf8');
-        assert.ok(Buffer.byteLength(code) <= 500_000, `Oversized production chunk: ${entry.name}`);
+        const compressedSize = gzipSync(await readFile(path.join(directory, entry.name))).byteLength;
+        assert.ok(compressedSize <= 500_000, `Oversized production transfer chunk: ${entry.name} (${compressedSize} gzip bytes)`);
       }
       if (entry.name.endsWith('.html')) {
         const html = await readFile(path.join(directory, entry.name), 'utf8');

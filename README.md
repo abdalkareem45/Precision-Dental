@@ -1,7 +1,9 @@
 # Precision Dental
 
 A static dental-learning website with a shared subject launcher and nine subjects,
-deployed to GitHub Pages from twelve Vite build targets. All targets are
+deployed to GitHub Pages from thirteen Vite build targets, including the standalone
+Dental Scope anatomy explorer. The explorer is linked from the homepage without
+changing the nine-subject curriculum catalogue. All targets are
 maintained as extracted source; ZIP files are local backups, not build inputs.
 
 - [Deployment, testing, and security guide](DEPLOYMENT.md)
@@ -30,6 +32,7 @@ without updating the explicit source mapping.
 | Periodontics | `perio-1-2-3-4-5-6-7-8--main/perio-1-2-3-4-5-6-7-8--main/` |
 | Preventive Dentistry | `prevention-1-9--main/prevention-1-9--main/` |
 | Prosthodontics | `pros-main/` |
+| Dental Scope — standalone anatomy explorer | `dental-scope/` |
 
 Also commit:
 
@@ -47,7 +50,7 @@ apps are maintained in `oral-med-12-main/lecture-1-10/`,
 `oral-med-12-main/lecture-11-20/`, and `oral-med-12-main/lecture-21-29/`;
 Lecture 14 has a reserved tab because its source was not included in the supplied
 archives. The separate Oral Medicine Explorer and previous lecture app have been
-removed. Keep npm `package-lock.json` files for all twelve Vite build targets and
+removed. Keep npm `package-lock.json` files for all thirteen Vite build targets and
 for the build/test tools in `scripts/`.
 
 Pediatric Dentistry preserves its existing modules in a 25-position curriculum;
@@ -129,7 +132,7 @@ and supporting files (including the quoted folder with a space):
 git --no-optional-locks status
 git --no-pager branch --show-current
 git --no-pager remote -v
-git add -- index.html lunch.js subject.html .gitignore README.md DEPLOYMENT.md REPOSITORY_CONTENTS.md scripts .github .zed crown endo-1-main "oral surgery" oral-med-12-main orthodontics-main peidatiric-10-main perio-1-2-3-4-5-6-7-8--main prevention-1-9--main pros-main
+git add -- index.html lunch.js subject.html subject-page.html subjects.json brand-mark.svg site.css theme.js .gitignore README.md DEPLOYMENT.md REPOSITORY_CONTENTS.md scripts .github .zed crown endo-1-main "oral surgery" oral-med-12-main orthodontics-main peidatiric-10-main perio-1-2-3-4-5-6-7-8--main prevention-1-9--main pros-main dental-scope
 git --no-pager diff --cached --stat
 git --no-pager diff --cached --name-status
 git --no-pager diff --cached

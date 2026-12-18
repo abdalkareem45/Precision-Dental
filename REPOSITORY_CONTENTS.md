@@ -6,7 +6,7 @@ This lists the current intended source files, not Git's tracked status. It exclu
 dependencies, generated builds, ZIP backups, duplicate extractions, local secrets,
 and npm-unused Bun lockfiles. No files are deleted by this command.
 
-960 files. Regenerate after adding lectures or other files.
+1190 files. Regenerate after adding lectures or other files.
 
 ```text
 website/
@@ -15,6 +15,7 @@ website/
 |       \-- deploy.yml
 +-- .idea/
 |   +-- .gitignore
+|   +-- highlightedFiles.xml
 |   +-- modules.xml
 |   +-- vcs.xml
 |   +-- website.iml
@@ -60,6 +61,7 @@ website/
 |   |   |       |   |   +-- VisualLearningGrid.tsx
 |   |   |       |   |   \-- VisualLearningGridSkeleton.tsx
 |   |   |       |   +-- BrandMark.tsx
+|   |   |       |   +-- clinicalLabEyebrow.ts
 |   |   |       |   \-- ProgressDashboard.tsx
 |   |   |       +-- data/
 |   |   |       |   +-- lectures.ts
@@ -122,6 +124,238 @@ website/
 |   +-- package.json
 |   +-- README.md
 |   +-- tsconfig.json
+|   \-- vite.config.ts
++-- dental-scope/
+|   +-- public/
+|   |   +-- models/
+|   |   |   +-- teeth/
+|   |   |   |   +-- tooth-11.glb
+|   |   |   |   +-- tooth-12.glb
+|   |   |   |   +-- tooth-13.glb
+|   |   |   |   +-- tooth-14.glb
+|   |   |   |   +-- tooth-15.glb
+|   |   |   |   +-- tooth-16.glb
+|   |   |   |   +-- tooth-17.glb
+|   |   |   |   +-- tooth-18.glb
+|   |   |   |   +-- tooth-21.glb
+|   |   |   |   +-- tooth-22.glb
+|   |   |   |   +-- tooth-23.glb
+|   |   |   |   +-- tooth-24.glb
+|   |   |   |   +-- tooth-25.glb
+|   |   |   |   +-- tooth-26.glb
+|   |   |   |   +-- tooth-27.glb
+|   |   |   |   +-- tooth-28.glb
+|   |   |   |   +-- tooth-31.glb
+|   |   |   |   +-- tooth-32.glb
+|   |   |   |   +-- tooth-33.glb
+|   |   |   |   +-- tooth-34.glb
+|   |   |   |   +-- tooth-35.glb
+|   |   |   |   +-- tooth-36.glb
+|   |   |   |   +-- tooth-37.glb
+|   |   |   |   +-- tooth-38.glb
+|   |   |   |   +-- tooth-41.glb
+|   |   |   |   +-- tooth-42.glb
+|   |   |   |   +-- tooth-43.glb
+|   |   |   |   +-- tooth-44.glb
+|   |   |   |   +-- tooth-45.glb
+|   |   |   |   +-- tooth-46.glb
+|   |   |   |   +-- tooth-47.glb
+|   |   |   |   \-- tooth-48.glb
+|   |   |   +-- context.glb
+|   |   |   +-- core.glb
+|   |   |   +-- manifest.json
+|   |   |   \-- neurovascular.glb
+|   |   +-- favicon.ico
+|   |   +-- favicon.png
+|   |   +-- favicon.svg
+|   |   \-- og-image.png
+|   +-- src/
+|   |   +-- anatomy/
+|   |   |   +-- categories.ts
+|   |   |   +-- development.test.ts
+|   |   |   +-- development.ts
+|   |   |   +-- feedback.test.ts
+|   |   |   +-- feedbackStructures.ts
+|   |   |   +-- nerveViews.test.ts
+|   |   |   +-- nerveViews.ts
+|   |   |   +-- notation.test.ts
+|   |   |   +-- notation.ts
+|   |   |   +-- paranasal.ts
+|   |   |   +-- passages.ts
+|   |   |   +-- registry.ts
+|   |   |   +-- structures.test.ts
+|   |   |   +-- structures.ts
+|   |   |   +-- study.test.ts
+|   |   |   +-- surfaceFeatures.ts
+|   |   |   +-- triangleBudgets.test.ts
+|   |   |   +-- triangleBudgets.ts
+|   |   |   \-- types.ts
+|   |   +-- app/
+|   |   |   +-- about-text.ts
+|   |   |   +-- about.ts
+|   |   |   +-- contact.test.ts
+|   |   |   +-- contact.ts
+|   |   |   +-- credits.ts
+|   |   |   +-- guide.test.ts
+|   |   |   +-- guide.ts
+|   |   |   +-- lint.test.ts
+|   |   |   +-- repo.test.ts
+|   |   |   +-- repo.ts
+|   |   |   +-- router.test.ts
+|   |   |   +-- router.ts
+|   |   |   +-- seo.test.ts
+|   |   |   +-- seo.ts
+|   |   |   +-- tour.test.ts
+|   |   |   +-- tour.ts
+|   |   |   +-- tourTargets.test.ts
+|   |   |   \-- viewport.ts
+|   |   +-- content/
+|   |   |   +-- de/
+|   |   |   |   +-- structures.json
+|   |   |   |   \-- teeth.json
+|   |   |   +-- en/
+|   |   |   |   +-- structures.json
+|   |   |   |   \-- teeth.json
+|   |   |   +-- es/
+|   |   |   |   +-- structures.json
+|   |   |   |   \-- teeth.json
+|   |   |   +-- la/
+|   |   |   |   +-- structures.json
+|   |   |   |   \-- teeth.json
+|   |   |   +-- sv/
+|   |   |   |   +-- structures.json
+|   |   |   |   \-- teeth.json
+|   |   |   +-- canal-counts.json
+|   |   |   +-- canalFrequency.ts
+|   |   |   +-- content.ts
+|   |   |   +-- coverage.test.ts
+|   |   |   +-- descriptionCoverage.ts
+|   |   |   +-- developmentAnatomy.ts
+|   |   |   +-- feedbackAnatomy.ts
+|   |   |   +-- hyoidAttachments.ts
+|   |   |   +-- supportingAnatomy.ts
+|   |   |   +-- toothGuides.test.ts
+|   |   |   +-- toothGuides.ts
+|   |   |   \-- vesselReferences.ts
+|   |   +-- engine/
+|   |   |   +-- animator.ts
+|   |   |   +-- assets.test.ts
+|   |   |   +-- assets.ts
+|   |   |   +-- camera.test.ts
+|   |   |   +-- camera.ts
+|   |   |   +-- DevelopmentScene.test.ts
+|   |   |   +-- DevelopmentScene.ts
+|   |   |   +-- Engine.test.ts
+|   |   |   +-- Engine.ts
+|   |   |   +-- explode.test.ts
+|   |   |   +-- explode.ts
+|   |   |   +-- framing.test.ts
+|   |   |   +-- framing.ts
+|   |   |   +-- jawMotion.ts
+|   |   |   +-- labelPoint.test.ts
+|   |   |   +-- labelPoint.ts
+|   |   |   +-- labels.ts
+|   |   |   +-- layout.test.ts
+|   |   |   +-- layout.ts
+|   |   |   +-- materials.test.ts
+|   |   |   +-- materials.ts
+|   |   |   +-- recede.test.ts
+|   |   |   +-- recede.ts
+|   |   |   +-- renderQuality.test.ts
+|   |   |   +-- renderQuality.ts
+|   |   |   +-- section.ts
+|   |   |   +-- selection.test.ts
+|   |   |   +-- SurfaceFeatureLayer.test.ts
+|   |   |   +-- SurfaceFeatureLayer.ts
+|   |   |   +-- toothShading.test.ts
+|   |   |   \-- toothShading.ts
+|   |   +-- i18n/
+|   |   |   +-- anatomy.ts
+|   |   |   +-- contact.ts
+|   |   |   +-- de.ts
+|   |   |   +-- development.ts
+|   |   |   +-- en.ts
+|   |   |   +-- es.ts
+|   |   |   +-- exploration.ts
+|   |   |   +-- feedback.ts
+|   |   |   +-- feedbackNames.ts
+|   |   |   +-- i18n.test.ts
+|   |   |   +-- index.ts
+|   |   |   +-- interface.ts
+|   |   |   +-- la.ts
+|   |   |   +-- lang.ts
+|   |   |   +-- quiz.ts
+|   |   |   +-- study.ts
+|   |   |   +-- sv.ts
+|   |   |   \-- tour.ts
+|   |   +-- modes/
+|   |   |   +-- modes.test.ts
+|   |   |   +-- modes.ts
+|   |   |   +-- quiz.test.ts
+|   |   |   \-- quiz.ts
+|   |   +-- search/
+|   |   |   +-- search.test.ts
+|   |   |   \-- search.ts
+|   |   +-- state/
+|   |   |   +-- dissectLevels.test.ts
+|   |   |   +-- dissectLevels.ts
+|   |   |   +-- sceneTransitions.ts
+|   |   |   +-- store.test.ts
+|   |   |   +-- store.ts
+|   |   |   +-- visibility.test.ts
+|   |   |   \-- visibility.ts
+|   |   +-- styles/
+|   |   |   +-- app.css
+|   |   |   +-- precision-dental.css
+|   |   |   \-- tokens.css
+|   |   +-- ui/
+|   |   |   +-- flags/
+|   |   |   |   \-- es.png
+|   |   |   +-- App.tsx
+|   |   |   +-- CameraControls.tsx
+|   |   |   +-- CanalFrequency.tsx
+|   |   |   +-- ContactDialog.tsx
+|   |   |   +-- context.ts
+|   |   |   +-- CreditsDialog.tsx
+|   |   |   +-- DetailPanel.tsx
+|   |   |   +-- DevelopmentControls.tsx
+|   |   |   +-- Dock.tsx
+|   |   |   +-- GuidedTour.tsx
+|   |   |   +-- HyoidConnections.tsx
+|   |   |   +-- icons.tsx
+|   |   |   +-- JawMotionControls.tsx
+|   |   |   +-- LanguageSwitcher.tsx
+|   |   |   +-- LayersPanel.tsx
+|   |   |   +-- NerveControls.tsx
+|   |   |   +-- Overlays.tsx
+|   |   |   +-- PanelHandle.tsx
+|   |   |   +-- QuizMode.tsx
+|   |   |   +-- SearchPanel.tsx
+|   |   |   +-- SinusControls.tsx
+|   |   |   +-- StructureTree.test.ts
+|   |   |   +-- StructureTree.tsx
+|   |   |   +-- SurfaceFeatureControls.tsx
+|   |   |   +-- TopBar.tsx
+|   |   |   +-- useKeyboard.ts
+|   |   |   +-- useViewportInsets.ts
+|   |   |   \-- VesselControls.tsx
+|   |   +-- main.tsx
+|   |   \-- vite-env.d.ts
+|   +-- .gitignore
+|   +-- AGENTS.md
+|   +-- CODE_OF_CONDUCT.md
+|   +-- CONTRIBUTING.md
+|   +-- CREDITS.md
+|   +-- eslint.config.mjs
+|   +-- index.html
+|   +-- LICENSE
+|   +-- package-lock.json
+|   +-- package.json
+|   +-- playwright.config.ts
+|   +-- README.md
+|   +-- tsconfig.eslint.json
+|   +-- tsconfig.json
+|   +-- UPSTREAM.md
 |   \-- vite.config.ts
 +-- endo-1-main/
 |   +-- public/
@@ -251,6 +485,7 @@ website/
 |   |   |   |   |   \-- lecture.ts
 |   |   |   |   +-- App.tsx
 |   |   |   |   +-- curriculum.css
+|   |   |   |   +-- LectureNumberContext.tsx
 |   |   |   |   +-- progress.ts
 |   |   |   |   \-- README.md
 |   |   |   +-- lecture-02/
@@ -823,7 +1058,8 @@ website/
 |       |   |   |   +-- Lec7TraumaExamFractures.tsx
 |       |   |   |   +-- Lec8VitalPulpImmature.tsx
 |       |   |   |   +-- Lec9ReactionsToTrauma.tsx
-|       |   |   |   \-- LecSystemicSpecialNeeds.tsx
+|       |   |   |   +-- LecSystemicSpecialNeeds.tsx
+|       |   |   |   \-- PediatricSelfAssessment.tsx
 |       |   |   +-- sandboxes2d/
 |       |   |   |   +-- AnatomyMap2D.tsx
 |       |   |   |   +-- CaseQuiz2D.tsx
@@ -1100,6 +1336,8 @@ website/
 |       |   +-- types/
 |       |   |   +-- dental.ts
 |       |   |   \-- lecture.ts
+|       |   +-- utils/
+|       |   |   \-- student-facing-label.ts
 |       |   +-- App.tsx
 |       |   +-- index.css
 |       |   \-- main.tsx
@@ -1112,6 +1350,8 @@ website/
 |       +-- tsconfig.json
 |       \-- vite.config.ts
 +-- pros-main/
+|   +-- pros-main/
+|   |   \-- src/
 |   +-- public/
 |   |   \-- assets/
 |   |       +-- aistudio/
@@ -1198,6 +1438,8 @@ website/
 |   |   |   |   |   \-- ThreeViewport.tsx
 |   |   |   |   +-- BrandMark.tsx
 |   |   |   |   \-- SandboxShell.tsx
+|   |   |   +-- data/
+|   |   |   |   \-- clinicalConceptQuestions.ts
 |   |   |   +-- lectures/
 |   |   |   |   +-- lecture1/
 |   |   |   |   |   +-- AcpWorksheet2D.tsx
@@ -1231,10 +1473,12 @@ website/
 |   |   +-- types/
 |   |   |   \-- lecture.ts
 |   |   +-- utils/
-|   |   |   \-- dentalGeometry.ts
+|   |   |   +-- dentalGeometry.ts
+|   |   |   \-- student-facing-copy.ts
 |   |   +-- App.tsx
 |   |   +-- index.css
 |   |   +-- main.tsx
+|   |   +-- prosthodontics-interactions.css
 |   |   \-- SubjectApp.tsx
 |   +-- .env.example
 |   +-- .gitignore
@@ -1246,14 +1490,18 @@ website/
 |   +-- tsconfig.json
 |   \-- vite.config.ts
 +-- scripts/
+|   +-- scripts/
 |   +-- build-pages.mjs
 |   +-- crown.browser.test.mjs
+|   +-- dental-scope.browser.test.mjs
 |   +-- dependency-fixes.mjs
 |   +-- dependency-fixes.test.mjs
 |   +-- endodontics-additional.browser.test.mjs
 |   +-- endodontics-curriculum.browser.test.mjs
 |   +-- endodontics.browser.test.mjs
 |   +-- landing.css
+|   +-- lecture-directory.d.ts
+|   +-- lecture-directory.js
 |   +-- list-repository.mjs
 |   +-- module-source.mjs
 |   +-- module-source.test.mjs
@@ -1267,14 +1515,22 @@ website/
 |   +-- pages.test.mjs
 |   +-- pediatric-dentistry.browser.test.mjs
 |   +-- periodontics.browser.test.mjs
+|   +-- precision-lecture-shell.d.ts
+|   +-- precision-lecture-shell.js
 |   +-- prepare-modules.py
 |   +-- prevention.browser.test.mjs
 |   +-- preview-server.mjs
 |   +-- prosthodontics.browser.test.mjs
+|   +-- run-browser-test.mjs
+|   +-- specialty-shell.browser.test.mjs
+|   +-- student-title-sanitizer.ts
+|   +-- student-ui-runtime.js
+|   +-- student-ui-standards.css
 |   +-- subjects.browser.test.mjs
 |   +-- vite-pages-options.mjs
 |   \-- vite-pages-options.test.mjs
 +-- .gitignore
++-- brand-mark.svg
 +-- DEPLOYMENT.md
 +-- index.html
 +-- lunch.js

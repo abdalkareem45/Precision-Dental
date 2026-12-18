@@ -6,7 +6,7 @@ inventory. Run commands below from the `website/` repository root.
 
 ## Source layout and public URLs
 
-All twelve Vite build targets are maintained as extracted source trees, with their
+All thirteen Vite build targets are maintained as source trees, with their
 `package.json` and `package-lock.json` files committed. No ZIP extraction is
 required for setup or CI. `scripts/modules.json` explicitly maps each `source`
 path to its existing public `directory`; these values serve different purposes.
@@ -24,6 +24,7 @@ must keep working.
 | Periodontics | `perio-1-2-3-4-5-6-7-8--main/perio-1-2-3-4-5-6-7-8--main/` | `perio-1-2-3-4-5-6-7-8--main/` |
 | Preventive Dentistry | `prevention-1-9--main/prevention-1-9--main/` | `prevention-main/` |
 | Prosthodontics | `pros-main/` | `pros-main/` |
+| Dental Scope (standalone anatomy explorer) | `dental-scope/` | `dental-scope/` |
 
 The nested paths and spelling above reflect the actual extracted layout; keep
 those wrappers unless deliberately updating the source mapping. The build
@@ -36,6 +37,13 @@ The Oral Medicine portal contains three additional hidden build targets at
 `oral-med-12-main/` directory and are loaded by the portal's numbered tabs; they
 are not separate launcher subjects. Lecture 14 has no source in the supplied
 archives and is shown as unavailable.
+
+Dental Scope is linked from the homepage as a separate anatomy tool at
+`/dental-scope/`, not as a tenth curriculum subject. Its Vite build uses an
+explicit subpath base so model assets, generated anatomy pages, and shareable
+tooth routes continue to work under GitHub Pages. The upstream revision is pinned
+in `scripts/modules.json`; MIT source-code terms and separate model/education
+attributions are retained in `dental-scope/`.
 
 Endodontics contains nine integrated modules in `endo-1-main/`. Preserve that
 app rather than replacing it with the old nested copy or raw Lecture 2 export.
@@ -61,7 +69,8 @@ The homepage is `index.html`; the build renders its nine searchable subject card
 and catalog-derived lecture totals from `subjects.json` into static HTML. Each card
 links to a branded subject overview at a readable route such as
 `/crown-and-bridge/`, generated from `subject-page.html`. Those pages link to the
-existing app directories. The legacy `subject.html?id=LAUNCH_CODE` shortcut remains
+existing app directories. Dental Scope has a separate feature panel and navigation
+link to its own route. The legacy `subject.html?id=LAUNCH_CODE` shortcut remains
 available and validates IDs before redirecting. Relative links retain the repository
 prefix on project Pages. Tailwind styles are compiled locally into
 `_site/landing.css`; the shared navy/gold app stylesheet and clinical-copy
@@ -101,14 +110,14 @@ mapping after reviewing the intended app. Do not use `.build-sources/` as a fix.
 
 `build-pages.mjs` validates sources before replacing the previous generated site.
 It installs the locked build tools if the Tailwind CLI is missing and compiles
-`scripts/landing.css` into `_site/landing.css`. For each of the twelve mapped targets,
+`scripts/landing.css` into `_site/landing.css`. For each of the thirteen mapped targets,
 it then:
 
 1. Uses the explicit `source` path, not the public `directory` as a source lookup.
 2. Applies the narrow compatibility fix and install-script policy from
    `scripts/dependency-fixes.mjs`, then runs
    `npm install --no-audit --no-fund`. npm updates lockfiles normally. Review and
-   commit relevant manifest/lockfile changes for all twelve maintained targets.
+   commit relevant manifest/lockfile changes for all thirteen maintained targets.
 3. Applies the known Three.js shadow-map/Clock migrations, including Timer
    updates and disposal, and compiles local styles for the standalone
    Periodontics mechanics page. These targeted migrations operate on maintained
@@ -284,7 +293,7 @@ git --no-pager diff --cached --name-status
 git --no-pager diff --cached
 ```
 
-Commit the twelve complete maintained build targets, including source assets,
+Commit the thirteen complete maintained build targets, including source assets,
 configuration, package manifests and every app's `package-lock.json`, plus the
 `scripts/` manifest/lockfile and tooling. Do not stage private `.env` files;
 review `.env.example` and any public assets for secrets too.
@@ -368,10 +377,11 @@ This uses official **GitHub Actions artifact deployment**, not a `gh-pages`
 source branch. Only `_site/` is uploaded. Source trees, ZIPs, build scripts,
 dependencies, and `.github/` are not uploaded as source directories. Assets in an
 app's `public/` directory can still be copied into the build, so inspect those
-contents. There is no deploy branch to clean or force-push. Keep all twelve build
+contents. There is no deploy branch to clean or force-push. Keep all thirteen build
 trees and npm lockfiles on the source branch so a clean checkout can rebuild.
-The module build uses `npm install`; committing lockfiles does not make it a
-strict `npm ci` install. Review updates rather than assuming locks never change.
+The twelve curriculum targets use `npm install` and may update their lockfiles;
+Dental Scope uses `npm ci` and its committed lockfile. Review any generated source
+or lockfile changes rather than assuming builds are side-effect-free.
 
 ## Recovering from a failed or interrupted build
 
@@ -380,7 +390,7 @@ strict `npm ci` install. Review updates rather than assuming locks never change.
 - Known Vite/esbuild `ERESOLVE`: rerun with the current compatibility scripts;
   do not bypass dependency validation with force flags.
 - Interrupted installation/build: rerun the build. It may take several minutes
-  across all twelve targets; review resulting maintained-source/lockfile changes.
+  across all thirteen targets; review resulting maintained-source/lockfile changes.
 
 ```sh
 python scripts/prepare-modules.py
@@ -394,7 +404,9 @@ not a separate navigation failure. No archive re-extraction is necessary.
 
 ## Module-specific deployment and security checks
 
-- `base: './'` fixes Vite-generated asset paths. Hardcoded runtime fetch/image
+- `base: './'` fixes Vite-generated asset paths for the curriculum apps. Dental
+  Scope intentionally builds with `/dental-scope/`; its runtime asset paths must
+  retain that prefix. Hardcoded runtime fetch/image
   paths such as `/assets/photo.png` still need source changes. Prefer imports for
   bundled assets and `import.meta.env.BASE_URL` for public assets. Test under
   the actual repository prefix.

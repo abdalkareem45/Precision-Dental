@@ -1,0 +1,98 @@
+:root {
+  --bg-0: #0b1f4d;
+  --bg-1: #071433;
+  --stage-0: #162f6b;
+  --stage-1: #061029;
+  --panel: rgba(7, 20, 51, 0.94);
+  --panel-solid: #071433;
+  --panel-border: rgba(230, 232, 236, 0.16);
+  --panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  --ink: #faf8f3;
+  --muted: #e6e8ec;
+  --faint: #b9c4dc;
+  --line: rgba(230, 232, 236, 0.14);
+  --hover: rgba(201, 162, 75, 0.1);
+  --press: rgba(201, 162, 75, 0.18);
+  --accent: #c9a24b;
+  --accent-ink: #0b1f4d;
+  --accent-soft: rgba(201, 162, 75, 0.16);
+  --accent-glow: rgba(201, 162, 75, 0.42);
+  --highlight: #1b3a8c;
+  --focus: #c9a24b;
+  --label-bg: rgba(7, 20, 51, 0.92);
+  --label-ink: #faf8f3;
+  --label-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+  color-scheme: dark;
+}
+
+:root[data-theme='dark'] {
+  --bg-0: #0b1f4d;
+  --bg-1: #071433;
+  --stage-0: #162f6b;
+  --stage-1: #061029;
+  --panel: rgba(7, 20, 51, 0.94);
+  --panel-solid: #071433;
+  --panel-border: rgba(230, 232, 236, 0.16);
+  --ink: #faf8f3;
+  --muted: #e6e8ec;
+  --faint: #b9c4dc;
+  --line: rgba(230, 232, 236, 0.14);
+  --hover: rgba(201, 162, 75, 0.1);
+  --press: rgba(201, 162, 75, 0.18);
+  --accent: #c9a24b;
+  --accent-ink: #0b1f4d;
+  --accent-soft: rgba(201, 162, 75, 0.16);
+  --accent-glow: rgba(201, 162, 75, 0.42);
+  --highlight: #1b3a8c;
+  --focus: #c9a24b;
+  --label-bg: rgba(7, 20, 51, 0.92);
+  --label-ink: #faf8f3;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg-0: #f7f5f0;
+  --bg-1: #f7f5f1;
+  --stage-0: #efebe3;
+  --stage-1: #f7f5f0;
+  --panel: rgba(250, 248, 244, 0.94);
+  --panel-solid: #faf8f4;
+  --panel-border: rgba(28, 24, 18, 0.16);
+  --ink: #17150f;
+  --muted: #58534a;
+  --faint: #6f695d;
+  --line: rgba(28, 24, 18, 0.12);
+  --hover: rgba(28, 24, 18, 0.05);
+  --press: rgba(28, 24, 18, 0.1);
+  --accent: #c9a24b;
+  --accent-ink: #0b1f4d;
+  --accent-soft: rgba(201, 162, 75, 0.14);
+  --accent-glow: rgba(201, 162, 75, 0.38);
+  --highlight: #1b3a8c;
+  --focus: #1b3a8c;
+  --label-bg: rgba(250, 248, 244, 0.95);
+  --label-ink: #17150f;
+  color-scheme: light;
+}
+
+.ds-stage {
+  background: radial-gradient(circle at 50% 42%, #162f6b 0%, #09183b 72%, #061029 100%);
+}
+
+.pd-home-link {
+  border-color: rgba(201, 162, 75, 0.48);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pd-home-link:hover,
+.pd-home-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.pd-home-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}

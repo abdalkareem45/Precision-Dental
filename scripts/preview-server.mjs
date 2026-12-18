@@ -17,13 +17,20 @@ export async function startPreviewServer() {
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://localhost');
-      if (!url.pathname.startsWith(previewPrefix)) {
+      const isRootPage = url.pathname === '/' || url.pathname === '/index.html';
+      const isDentalScopePath = url.pathname === '/dental-scope' || url.pathname.startsWith('/dental-scope/');
+      if (!isRootPage && !isDentalScopePath && !url.pathname.startsWith(previewPrefix)) {
         response.writeHead(404).end();
         return;
       }
-      let relative = decodeURIComponent(url.pathname.slice(previewPrefix.length));
-      let requestRoot = site;
-      if (sitePathPrefix) {
+      let relative = decodeURIComponent(isRootPage
+        ? url.pathname.slice(1)
+        : isDentalScopePath
+          ? url.pathname.slice(1)
+          : url.pathname.slice(previewPrefix.length));
+      if (url.pathname === '/dental-scope') relative = 'dental-scope/';
+      let requestRoot = fallbackSite && (isRootPage || isDentalScopePath) ? fallbackSite : site;
+      if (sitePathPrefix && !isRootPage && !isDentalScopePath) {
         if (relative === sitePathPrefix) relative = '';
         else if (relative.startsWith(`${sitePathPrefix}/`)) relative = relative.slice(sitePathPrefix.length + 1);
         else if (fallbackSite) requestRoot = fallbackSite;

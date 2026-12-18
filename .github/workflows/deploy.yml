@@ -35,7 +35,7 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Validate extracted module sources
         run: python scripts/prepare-modules.py
-      - name: Install and build all 12 targets
+      - name: Install and build all 13 targets
         run: node scripts/build-pages.mjs
       - name: Type-check maintained subject apps
         run: |
@@ -49,6 +49,7 @@ jobs:
           npm --prefix crown run lint
           npm --prefix "oral surgery" run lint
           npm --prefix prevention-1-9--main/prevention-1-9--main run lint
+          npm --prefix dental-scope run lint
       - name: Audit maintained apps and build tools
         run: |
           npm audit --prefix endo-1-main --audit-level=high
@@ -59,6 +60,9 @@ jobs:
           npm audit --prefix pros-main --audit-level=high
           npm audit --prefix scripts --audit-level=high
           npm audit --prefix crown --audit-level=high
+          npm audit --prefix dental-scope --audit-level=high
+      - name: Verify Dental Scope model catalogue and application tests
+        run: npm --prefix dental-scope test
       - name: Verify imported Orthodontics content
         run: node --test orthodontics-main/orthodontics-main/src/lectures/lectures-04-07/content.test.mjs
       - name: Install test browser
@@ -122,6 +126,8 @@ jobs:
             echo "::error file=scripts/subjects.browser.test.mjs,line=1,title=Subject browser test failure::$diagnostic"
           fi
           exit "$test_status"
+      - name: Test Dental Scope homepage link, application, and navigation
+        run: node scripts/run-browser-test.mjs scripts/dental-scope.browser.test.mjs
       - name: Test Oral Surgery and specialty studios
         run: |
           set +e

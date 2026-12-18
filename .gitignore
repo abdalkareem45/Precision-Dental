@@ -33,5 +33,5 @@ bun.lockb
 __pycache__/
 *.pyc
 
-# Keep all ten active source trees and their npm lockfiles tracked.
+# Keep all thirteen mapped app targets and their npm lockfiles tracked.
 # Only _site/ is uploaded to GitHub Pages.
