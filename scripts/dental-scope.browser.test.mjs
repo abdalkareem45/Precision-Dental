@@ -72,7 +72,7 @@ test('homepage launches the branded Dental Scope app and its return link works',
     const homeHref = await returnLink.getAttribute('href');
     assert.ok(homeHref);
     await returnLink.focus();
-    const homeNavigation = page.waitForURL(homeHref, { waitUntil: 'domcontentloaded' });
+    const homeNavigation = page.waitForURL(homeHref);
     await page.keyboard.press('Enter');
     await homeNavigation;
     await page.locator('#subjects-grid').waitFor();
