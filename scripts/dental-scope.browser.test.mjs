@@ -72,10 +72,10 @@ test('homepage launches the branded Dental Scope app and its return link works',
     const homeHref = await returnLink.getAttribute('href');
     assert.ok(homeHref);
     await returnLink.focus();
-    const homeNavigation = page.waitForURL(homeHref);
+    const expectedHomeUrl = new URL(homeHref, page.url()).href;
     await page.keyboard.press('Enter');
-    await homeNavigation;
-    await page.locator('#subjects-grid').waitFor();
+    await page.waitForFunction((url) => window.location.href === url, expectedHomeUrl);
+    await page.locator('#subjects-grid').waitFor({ state: 'visible' });
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
     assert.deepEqual(pageErrors, [], 'Dental Scope should not produce uncaught browser errors');
