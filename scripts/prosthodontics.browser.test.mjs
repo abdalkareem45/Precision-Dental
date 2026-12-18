@@ -219,7 +219,8 @@ async function twoD(page, lecture, data, fresh = true) {
   const panel = stage.locator(':scope > div').filter({ has: page.getByRole('heading', { name: 'Explore Landmarks, Prosthesis Designs, Workflows & Diagnostics', exact: true }) });
   const anatomyTab = panel.getByRole('button', { name: new RegExp(`^${escape(tabs[0])}`) });
   await anatomyTab.waitFor({ state: 'visible' });
-  await anatomyTab.click();
+  assert.equal(await anatomyTab.getAttribute('aria-pressed'), 'true', `${lecture.id}: anatomy visual is selected on open`);
+  assert.equal(await anatomyTab.evaluate(button => getComputedStyle(button).backgroundColor), 'rgb(201, 162, 75)');
   const anatomy = lecture.sandbox2DAnatomy;
   const diagram = panel.getByRole('img', { name: anatomy.title, exact: true });
   for (const [index, hotspot] of anatomy.hotspots.slice(0, 2).entries()) {
@@ -275,11 +276,15 @@ async function twoD(page, lecture, data, fresh = true) {
   for (const [index, item] of lecture.sandbox2DDiagnostic.items.entries()) {
     const card = panel.locator('div.rounded-xl').filter({ has: text(page, item.finding) });
     if (!index && item.distractorDiagnoses.length) {
-      await button(card, item.distractorDiagnoses[0]).click();
+      const distractor = button(card, item.distractorDiagnoses[0]);
+      await distractor.press('Enter');
+      assert.equal(await distractor.getAttribute('aria-pressed'), 'true');
       assert.ok((await card.getByRole('status').innerText()).includes('Re-evaluate:'));
       if (fresh) await notCompleted(page, data, lecture, '2d-diagnostic');
     }
-    await button(card, item.correctDiagnosis).click();
+    const correctChoice = button(card, item.correctDiagnosis);
+    await correctChoice.press('Enter');
+    assert.equal(await correctChoice.getAttribute('aria-pressed'), 'true');
     assert.ok((await card.getByRole('status').innerText()).includes(item.management));
     if (fresh && index < lecture.sandbox2DDiagnostic.items.length - 1) await notCompleted(page, data, lecture, '2d-diagnostic');
   }

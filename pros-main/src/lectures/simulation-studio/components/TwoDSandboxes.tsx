@@ -56,6 +56,7 @@ export function TwoDSandboxes({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
+                aria-pressed={isSelected}
                 className={`px-3 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] ${
                   isSelected
                     ? 'bg-[#0B1F4D] in-[.prostho-studio[data-theme=dark]]:bg-[#C9A24B] text-white in-[.prostho-studio[data-theme=dark]]:text-[#0B1F4D]'
@@ -841,6 +842,7 @@ function DiagnosticMatrixPanel({
                       key={choice}
                       type="button"
                       onClick={() => handleSelect(item.id, choice)}
+                      aria-pressed={isPicked}
                       className={`px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
                         isPicked
                           ? isCorrect
