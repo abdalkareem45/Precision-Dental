@@ -167,7 +167,8 @@ async function changeRange(slider) {
 async function renderedCanvas(page, lecture) {
   const canvas = scene(page, 3).locator('canvas');
   assert.equal(await canvas.count(), 1, `${lecture.id}: one WebGL canvas`);
-  await canvas.scrollIntoViewIfNeeded();
+  await canvas.evaluate(element => element.scrollIntoView({ behavior: 'auto', block: 'center' }));
+  await waitForScrollSettled(page);
   await page.waitForFunction(() => {
     const canvas = document.querySelector('.prostho-studio canvas');
     return canvas?.width > 0 && canvas?.height > 0 && window.__prosthoDraws?.get(canvas) > 0;
