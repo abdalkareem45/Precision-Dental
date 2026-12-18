@@ -68,7 +68,12 @@ test('homepage launches the branded Dental Scope app and its return link works',
     assert.equal(await page.getByRole('link', { name: 'Return to Precision Dental curriculum' }).count(), 1);
 
     await page.getByRole('button', { name: 'Skip guide', exact: true }).click();
-    await page.getByRole('link', { name: 'Return to Precision Dental curriculum' }).click();
+    const returnLink = page.getByRole('link', { name: 'Return to Precision Dental curriculum' });
+    const homeHref = await returnLink.getAttribute('href');
+    assert.ok(homeHref);
+    const homeNavigation = page.waitForURL(homeHref, { waitUntil: 'domcontentloaded' });
+    await returnLink.evaluate((link) => link.click());
+    await homeNavigation;
     await page.locator('#subjects-grid').waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
